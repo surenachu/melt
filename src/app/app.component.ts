@@ -1,6 +1,7 @@
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from './services/auth.service';
+import { ThemeMode, ThemeService } from './services/theme.service';
 
 @Component({
   selector: 'app-root',
@@ -15,6 +16,12 @@ import { AuthService } from './services/auth.service';
 })
 export class AppComponent {
   readonly auth = inject(AuthService);
+  readonly theme = inject(ThemeService);
+  readonly themeOptions: { value: ThemeMode; label: string }[] = [
+    { value: 'system', label: 'System' },
+    { value: 'light', label: 'Light' },
+    { value: 'dark', label: 'Dark' }
+  ];
 
   // The sidebar and profile icon are shown only when someone is logged in.
   readonly signedIn = computed(() => !!this.auth.session() && !!this.auth.profile());

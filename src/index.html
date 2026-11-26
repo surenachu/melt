@@ -10,6 +10,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com">
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <!-- Apply the saved light/dark choice before the app loads, so the page
+       doesn't flash the wrong theme. ThemeService takes over afterwards. -->
+  <script>
+    try {
+      var t = localStorage.getItem('melt-theme');
+      if (t === 'light' || t === 'dark') document.documentElement.classList.add('theme-' + t);
+    } catch (e) {}
+  </script>
 </head>
 <body class="mat-typography">
   <app-root></app-root>

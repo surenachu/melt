@@ -8,35 +8,56 @@
 // Material component reads. Orange matches the Melt brand colour.
 @use '@angular/material' as mat;
 
+// Light / dark theme
+// `color-scheme` decides which theme is shown:
+//   html               -> follows the device setting (System)
+//   html.theme-light   -> always light
+//   html.theme-dark    -> always dark
+// ThemeService adds the class; an inline script in index.html adds it
+// before the app starts, so the page never flashes the wrong theme.
+// Every colour below uses light-dark(lightValue, darkValue), which picks
+// a value based on color-scheme. Material's theme-type 'color-scheme'
+// does the same for all Material components.
 html {
-  color-scheme: light; // light theme only for now
+  color-scheme: light dark;
   @include mat.theme((
     color: (
       primary: mat.$orange-palette,
-      tertiary: mat.$red-palette
+      tertiary: mat.$red-palette,
+      theme-type: color-scheme
     ),
     typography: Roboto,
     density: 0
   ));
+
+  &.theme-light {
+    color-scheme: light;
+  }
+
+  &.theme-dark {
+    color-scheme: dark;
+  }
 }
 
 // ---------------------------------------------------------------------
-// App design tokens (used by our own styles)
+// App design tokens (used by our own styles): light-dark(light, dark)
 // ---------------------------------------------------------------------
 :root {
-  --brand: #c2410c;
-  --brand-dark: #9a3412;
-  --text: #1f2937;
-  --muted: #6b7280;
-  --bg: #f5f5f4;
-  --surface: #ffffff;
-  --border: #e5e7eb;
-  --danger: #b91c1c;
-  --danger-bg: #fee2e2;
-  --warn: #92400e;
-  --warn-bg: #fef3c7;
-  --ok: #166534;
-  --ok-bg: #dcfce7;
+  --brand: light-dark(#c2410c, #fb923c);
+  --brand-dark: light-dark(#9a3412, #fdba74); // primary button hover
+  --on-brand: light-dark(#ffffff, #1c1917); // text on a brand-coloured fill
+  --text: light-dark(#1f2937, #e7e5e4);
+  --muted: light-dark(#6b7280, #a8a29e);
+  --bg: light-dark(#f5f5f4, #141210);
+  --surface: light-dark(#ffffff, #1f1c1a);
+  --border: light-dark(#e5e7eb, #3a3633);
+  --danger: light-dark(#b91c1c, #f87171);
+  --danger-bg: light-dark(#fee2e2, #3b1517);
+  --warn: light-dark(#92400e, #fbbf24);
+  --warn-bg: light-dark(#fef3c7, #3a2a0c);
+  --ok: light-dark(#166534, #4ade80);
+  --ok-bg: light-dark(#dcfce7, #11291b);
+  --shadow: light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.4));
   --radius: 8px;
   --header-height: 56px;
   --page-top-gap: 24px; // space under the header; shared by .page and the tab bar
@@ -115,7 +136,7 @@ body {
 .btn-primary {
   background: var(--brand);
   border-color: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
 
   &:hover:not(:disabled) {
     background: var(--brand-dark);
@@ -150,6 +171,7 @@ body {
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface);
+    color: var(--text); // inputs don't inherit text colour by default
 
     &:focus {
       outline: 2px solid var(--brand);
@@ -172,6 +194,7 @@ body {
   gap: 8px;
   font-size: 0.9rem;
   cursor: pointer;
+  accent-color: var(--brand); // checkbox tick colour
 }
 
 .alert {

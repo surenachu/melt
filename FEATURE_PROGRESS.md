@@ -25,6 +25,7 @@ A history of every feature: what was built in each development round and what wa
 | 3 | Version control (git) | Setup | Phase 1 | Done | 2026-11-26 |
 | 4 | Project documentation | Setup | Phase 4 | Done | 2026-11-26 |
 | 16 | Angular Material (UI library) | Setup | Phase 1 | Done | 2026-11-26 |
+| 17 | Dark theme | Setup | Phase 1 | Done | 2026-11-26 |
 | 5 | Auth, login & roles (owner / staff) | 1 | Phase 2 | Done | 2026-11-26 |
 | 6 | Raw materials (Ingredients + Pantry tabs) | 1 | Phase 3 | Done | 2026-11-26 |
 | 7 | Stock in | 1 | Phase 2 | Done | 2026-11-26 |
@@ -99,6 +100,15 @@ A history of every feature: what was built in each development round and what wa
 - `index.html`: Roboto and Material Icons fonts from Google Fonts; `mat-typography` class on body.
 - Verified: production build and unit tests pass.
 - Not done yet: existing screens (Login, Pantry, Ingredients, Stock In, app shell) still use our own CSS; they need migrating to Material components.
+
+## 17. Dark theme
+
+### Phase 1 — 2026-11-26 — Done
+- Whole-app light and dark themes. The default is **System**, which follows the device setting. A **Theme** switch (System / Light / Dark) is in the profile menu, saved per browser in localStorage (key `melt-theme`).
+- How it works: every design token in `styles.scss` uses `light-dark(light, dark)`, and the Material theme uses `theme-type: color-scheme`. `html` has `color-scheme: light dark`; the classes `theme-light` and `theme-dark` force one theme. `ThemeService` toggles the class; an inline script in `index.html` applies the saved choice before Angular starts, so the page doesn't flash the wrong theme.
+- New tokens: `--on-brand` (text on orange fills; dark text in dark mode, because the dark-mode orange is lighter) and `--shadow`. All hard-coded colours (`#fff`, `rgb(...)`) were replaced with tokens. Inputs now set `color: var(--text)`, and checkboxes use `accent-color`.
+- Tests: `theme.service.spec.ts` (4 tests). Verified that the built CSS keeps `light-dark()`.
+- Browser support: `light-dark()` needs Chrome/Edge 123+, Firefox 120+ or Safari 17.5+ (2024 or later).
 
 ## 5. Auth, login & roles (owner / staff)
 

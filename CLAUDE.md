@@ -89,6 +89,7 @@ Naming (decided by the developer, 2026-11-26): in the UI, raw materials are call
 - `src/app/guards/auth.guards.ts`: `authGuard` (needs session + profile) and `guestGuard` (login page). Guards only control what is shown; RLS is the real security.
 - `src/app/pages/<screen>/`: one standalone component per screen. Use signals for state, reactive forms, and the `@if`/`@for` control flow.
 - App shell (`app.component`): a header on every page ("Melt" centred; profile icon menu with name, role and Sign out on the right when logged in). Below the header is `.tab-bar`: the tabs in a centred row, each a separate capsule with no shared background (active = filled brand orange). Page content goes below it. Add each new screen's link to its `<nav>`. Header height is `--header-height` in styles.scss.
+- Theming: light and dark. Never hard-code colours. Use the tokens in `styles.scss` (`--text`, `--surface`, `--brand`, `--on-brand`, `--shadow`, ...), each defined with `light-dark(light, dark)`. Add a dark value for any new token. `ThemeService` (System/Light/Dark, in the profile menu) sets `html.theme-light` or `html.theme-dark`.
 - `src/styles.scss`: shared design (CSS variables, `.btn`, `.card`, `.field`, tables, `.badge`). Component SCSS holds only screen-specific styles (budget 4 kB).
 - Owner-only UI is hidden with `isOwner()`, but the database must also enforce every rule.
 - Bundle budget raised to 750 kB warning / 1.5 MB error because supabase-js is large.
