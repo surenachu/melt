@@ -14,6 +14,16 @@
   align-items: start;
 }
 
+// Line the checkbox up with the inputs next to it (they have a label above).
+.status-field {
+  align-self: end;
+  min-height: 38px;
+}
+
+tr.inactive td {
+  color: var(--muted);
+}
+
 .hint {
   margin: 12px 0 0;
   font-size: 0.85rem;

@@ -19,8 +19,8 @@ export interface RawMaterial {
 export type NewRawMaterial = Pick<RawMaterial, 'name' | 'unit'>;
 
 // What the owner can change:
-//   Ingredients tab -> name, unit
+//   Ingredients tab -> name, unit, is_active (status)
 //   Pantry tab      -> low_stock_threshold (alert level)
 // current_stock and cost_per_unit are never sent: database triggers keep
 // them up to date.
-export type RawMaterialUpdate = Partial<Pick<RawMaterial, 'name' | 'unit' | 'low_stock_threshold'>>;
+export type RawMaterialUpdate = Partial<Pick<RawMaterial, 'name' | 'unit' | 'is_active' | 'low_stock_threshold'>>;

@@ -27,10 +27,21 @@
             }
           </select>
         </label>
+
+        @if (editingId() !== null) {
+          <label class="checkbox status-field">
+            <input type="checkbox" formControlName="is_active" />
+            Active
+          </label>
+        }
       </div>
 
       @if (editingId() === null) {
-        <p class="muted hint">New ingredients start with 0 in stock. Add stock through Stock In.</p>
+        <p class="muted hint">New ingredients start as Active with 0 in stock. Add stock through Stock In.</p>
+      } @else {
+        <p class="muted hint">
+          Inactive ingredients keep their history but are hidden from Pantry and from Stock In, Waste and Stock Count.
+        </p>
       }
 
       @if (formError()) {
@@ -62,6 +73,7 @@
           <tr>
             <th>Name</th>
             <th>Unit</th>
+            <th>Status</th>
             @if (isOwner()) {
               <th></th>
             }
@@ -69,9 +81,16 @@
         </thead>
         <tbody>
           @for (m of ingredients(); track m.id) {
-            <tr>
+            <tr [class.inactive]="!m.is_active">
               <td>{{ m.name }}</td>
               <td>{{ m.unit }}</td>
+              <td>
+                @if (m.is_active) {
+                  <span class="badge badge-ok">Active</span>
+                } @else {
+                  <span class="badge">Inactive</span>
+                }
+              </td>
               @if (isOwner()) {
                 <td class="num">
                   <button type="button" class="btn btn-small" (click)="openEdit(m)">Edit</button>

@@ -27,7 +27,7 @@ A history of every feature: what was built in each development round and what wa
 | 16 | Angular Material (UI library) | Setup | Phase 1 | Done | 2026-11-26 |
 | 17 | Dark theme | Setup | Phase 1 | Done | 2026-11-26 |
 | 5 | Auth, login & roles (owner / staff) | 1 | Phase 2 | Done | 2026-11-26 |
-| 6 | Raw materials (Ingredients + Pantry tabs) | 1 | Phase 4 | Done | 2026-11-26 |
+| 6 | Raw materials (Ingredients + Pantry tabs) | 1 | Phase 5 | Done | 2026-11-26 |
 | 7 | Stock in | 1 | Phase 2 | Done | 2026-11-26 |
 | 8 | Waste log | 1 | Phase 1 | In progress | 2026-11-26 |
 | 9 | Stock count | 1 | Phase 1 | In progress | 2026-11-26 |
@@ -203,6 +203,12 @@ A history of every feature: what was built in each development round and what wa
   - **No opening stock on add.** New ingredients start at 0; the first stock is entered through Stock In, or through Stock Count once it's built (a count sets stock to what's on the shelf).
 - `RawMaterialUpdate` is now a partial of name, unit and `low_stock_threshold`. `NewRawMaterial` is name and unit only.
 - Retiring an ingredient (`is_active`) has no UI for now. The column still exists, and Pantry and Stock In still hide inactive ingredients.
+
+### Phase 5 — 2026-11-26 — Done
+- Ingredient **status** added back, at the developer's request ("useful in later implementations"). The Ingredients table now shows Name, Unit, Status (Active / Inactive badge; inactive rows greyed out) and Edit.
+- The Edit form has an "Active" checkbox and a note explaining what inactive means. Add doesn't show it: new ingredients are Active (database default).
+- Inactive ingredients keep their history but are hidden from Pantry and from the Stock In dropdown. Waste Log and Stock Count must do the same.
+- `RawMaterialUpdate` now includes `is_active`.
 
 ## 7. Stock in
 
