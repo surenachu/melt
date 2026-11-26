@@ -166,7 +166,7 @@
   gap: 4px;
   max-width: 100%;
   overflow-x: auto; // many tabs on a phone: scroll sideways
-  padding: 6px 8px;
+  padding: 8px 10px; // room for the active tab's glow (the scrolling tray clips overflow)
   background: var(--tray-bg);
   border: 1px solid var(--tray-border);
   border-radius: 999px;
@@ -193,36 +193,32 @@
       outline-offset: -2px;
     }
 
-    // Soft light rising from the bottom edge.
+    // Soft light inside the capsule, brightest at the bottom.
     &::before {
       content: '';
       position: absolute;
-      left: 10%;
-      right: 10%;
-      bottom: 0;
-      height: 80%;
-      background: radial-gradient(ellipse 50% 100% at 50% 100%, var(--tray-glow-soft), transparent 75%);
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(ellipse 70% 90% at 50% 100%, var(--tray-glow-soft), transparent 80%);
       opacity: 0;
       transition: opacity 0.3s;
       pointer-events: none;
     }
 
-    // The bright glowing line itself.
+    // Glowing capsule outline around the whole active tab:
+    // a thin bright edge, a halo outside and a faint glow inside.
     &::after {
       content: '';
       position: absolute;
-      left: 50%;
-      bottom: 4px;
-      width: 0;
-      height: 2px;
-      border-radius: 2px;
-      background: var(--tray-glow);
+      inset: 0;
+      border-radius: inherit;
+      border: 1px solid var(--tray-glow-edge);
       box-shadow:
-        0 0 6px 1px var(--tray-glow),
-        0 0 16px 3px var(--tray-glow-soft);
-      transform: translateX(-50%);
+        0 0 8px 1px var(--tray-glow-soft),
+        inset 0 0 10px var(--tray-glow-soft);
       opacity: 0;
-      transition: width 0.3s ease, opacity 0.3s;
+      transform: scale(0.85);
+      transition: opacity 0.3s, transform 0.3s ease;
       pointer-events: none;
     }
 
@@ -235,8 +231,8 @@
       }
 
       &::after {
-        width: 55%;
         opacity: 1;
+        transform: scale(1);
       }
 
       .tab-label {

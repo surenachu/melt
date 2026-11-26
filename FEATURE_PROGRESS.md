@@ -149,6 +149,10 @@ A history of every feature: what was built in each development round and what wa
 - Replaced the left sidebar with a horizontal tab bar: a floating card centred below the header with the tabs in a row, and the page content below it. Same layout on every screen size; on phones the tabs scroll sideways.
 - Class renamed from `.sidebar` to `.tab-bar`, and the app shell switched from a two-column grid to a single column.
 
+### Phase 12 — 2026-11-26 — Done
+- The glow under the active tab was replaced by a **glowing capsule around the whole active tab**: a thin bright white edge (`--tray-glow-edge`), a soft halo outside, and a faint light inside that is brightest at the bottom (`--tray-glow-soft`). It isn't a solid fill. When a tab becomes active, the capsule fades in and grows slightly.
+- Tray padding went to 8px 10px so the halo isn't cut off (a scrolling container clips anything that spills over its edges).
+
 ### Phase 11 — 2026-11-26 — Done
 - Tabs replaced by an **icon tray**, based on a reference image from the developer (its idea, not its colours). It's a dark rounded tray (dark in both themes) centred below the header.
   - Inactive tabs show only an outlined icon, with a Material tooltip giving the name.
