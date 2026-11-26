@@ -126,16 +126,17 @@
           }
         </tbody>
       </table>
-      <mat-paginator
-        [length]="total()"
-        [pageIndex]="pageIndex()"
-        [pageSize]="pageSize()"
-        [pageSizeOptions]="pageSizeOptions"
-        [showFirstLastButtons]="true"
-        [disabled]="pageLoading()"
-        (page)="onPage($event)"
-        aria-label="Delivery pages"
-      />
     </div>
+    <mat-paginator
+      class="floating-paginator"
+      [length]="total()"
+      [pageIndex]="pageIndex()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="pageSizeOptions"
+      [showFirstLastButtons]="true"
+      [disabled]="pageLoading()"
+      (page)="onPage($event)"
+      aria-label="Delivery pages"
+    />
   }
 </section>

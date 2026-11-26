@@ -26,7 +26,7 @@ A history of every feature: what was built in each development round and what wa
 | 4 | Project documentation | Setup | Phase 4 | Done | 2026-11-26 |
 | 16 | Angular Material (UI library) | Setup | Phase 1 | Done | 2026-11-26 |
 | 17 | Dark theme | Setup | Phase 1 | Done | 2026-11-26 |
-| 18 | Table pagination | Setup | Phase 1 | Done | 2026-11-26 |
+| 18 | Table pagination | Setup | Phase 2 | Done | 2026-11-26 |
 | 5 | Auth, login & roles (owner / staff) | 1 | Phase 2 | Done | 2026-11-26 |
 | 6 | Raw materials (Ingredients + Pantry tabs) | 1 | Phase 6 | Done | 2026-11-26 |
 | 7 | Stock in | 1 | Phase 2 | Done | 2026-11-26 |
@@ -110,6 +110,10 @@ A history of every feature: what was built in each development round and what wa
   - **Stock In**: paging happens in the database. `StockInService.listPage(pageIndex, pageSize)` uses `.range()` plus `count: 'exact'`, so only one page is downloaded. This also removes the old 50-delivery limit: all history can be browsed. Supplier suggestions now come from a separate `suppliers()` query (previously taken from the loaded rows). After adding, it jumps to page 1; after deleting the last row on a page, it steps back a page; while a page loads, the rows fade.
 - The paginator has a transparent background (`mat.paginator-overrides`) and a divider line, so it sits inside the table card in both themes.
 - The bundle went over the 750 kB budget, so **all routes are now lazy-loaded** (`loadComponent`). The first download is about 676 kB; each screen is a separate 1–4 kB chunk.
+
+### Phase 2 — 2026-11-26 — Done
+- The paginator is no longer attached to the table's bottom edge (developer's request). It now **floats below the table** as a separate centred capsule (`.floating-paginator` in styles.scss): fit-content width, fully rounded ends, its own surface background, a border and a shadow, with a 16px gap above. It scrolls sideways on very narrow phones.
+- In all three templates, `<mat-paginator class="floating-paginator">` now comes after the `.table-wrap` card instead of inside it. The Material paginator background override is now `var(--surface)` (it was transparent).
 
 ## 17. Dark theme
 

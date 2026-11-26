@@ -102,15 +102,16 @@
           }
         </tbody>
       </table>
-      <mat-paginator
-        [length]="pager.length()"
-        [pageIndex]="pager.pageIndex()"
-        [pageSize]="pager.pageSize()"
-        [pageSizeOptions]="pageSizeOptions"
-        [showFirstLastButtons]="true"
-        (page)="pager.onPage($event)"
-        aria-label="Pantry pages"
-      />
     </div>
+    <mat-paginator
+      class="floating-paginator"
+      [length]="pager.length()"
+      [pageIndex]="pager.pageIndex()"
+      [pageSize]="pager.pageSize()"
+      [pageSizeOptions]="pageSizeOptions"
+      [showFirstLastButtons]="true"
+      (page)="pager.onPage($event)"
+      aria-label="Pantry pages"
+    />
   }
 </section>
