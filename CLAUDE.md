@@ -102,6 +102,8 @@ Naming (decided by the developer, 2026-11-26): in the UI, raw materials are call
 
 ## Deployment
 - GitHub: https://github.com/surenachu/melt (private), remote `origin`, branch `main`. First push 2026-11-26. Push from this sandbox needs `$env:GIT_TERMINAL_PROMPT='1'; $env:GCM_INTERACTIVE='always'` so Git Credential Manager can use the saved login.
+- **Live site: https://melt-self.vercel.app** (Vercel production domain, Hobby plan, project "melt"). First deployed 2026-11-26.
+- Supabase Auth URL Configuration: Site URL = https://melt-self.vercel.app; Redirect URLs = https://melt-self.vercel.app/** and http://localhost:4200/** (needed for invite and password-reset email links).
 - Hosting: Vercel, connected to the GitHub repo (Angular is detected automatically; build `ng build`, output `dist/melt/browser`). Each push to `main` redeploys.
 - `vercel.json` rewrites every path to `/index.html` so refreshing or opening deep links (/pantry, /stock-in…) works. Real files (JS, CSS, icons) are still served directly.
 - Supabase > Authentication > URL Configuration must list the live Vercel address (Site URL + Redirect URLs), or login on the live site fails.

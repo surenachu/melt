@@ -28,6 +28,7 @@ A history of every feature: what was built in each development round and what wa
 | 17 | Dark theme | Setup | Phase 1 | Done | 2026-11-26 |
 | 18 | Table pagination | Setup | Phase 2 | Done | 2026-11-26 |
 | 19 | Quantity column alignment | Setup | Phase 3 | Done | 2026-11-26 |
+| 20 | Deployment (GitHub + Vercel) | Setup | Phase 1 | Done | 2026-11-26 |
 | 5 | Auth, login & roles (owner / staff) | 1 | Phase 2 | Done | 2026-11-26 |
 | 6 | Raw materials (Ingredients + Pantry tabs) | 1 | Phase 6 | Done | 2026-11-26 |
 | 7 | Stock in | 1 | Phase 2 | Done | 2026-11-26 |
@@ -102,6 +103,15 @@ A history of every feature: what was built in each development round and what wa
 - `index.html`: Roboto and Material Icons fonts from Google Fonts; `mat-typography` class on body.
 - Verified: production build and unit tests pass.
 - Not done yet: existing screens (Login, Pantry, Ingredients, Stock In, app shell) still use our own CSS; they need migrating to Material components.
+
+## 20. Deployment (GitHub + Vercel)
+
+### Phase 1 — 2026-11-26 — Done
+- Secret check before the first push: the only key in the repo is the Supabase **publishable** key (safe in the browser; RLS protects data). There's no `sb_secret_`, service-role key, DB password or `.env` in the code or its history.
+- Pushed to a **private** GitHub repo: https://github.com/surenachu/melt (`origin/main`).
+- Deployed on **Vercel** (Hobby): **https://melt-self.vercel.app**. Angular preset, `ng build`, output `dist/melt/browser`. Every push to `main` redeploys automatically.
+- Added `vercel.json`, which rewrites all paths to `/index.html` so refreshing or opening a deep link works. Verified live: `/`, `/pantry`, `/stock-count` and an unknown path all return 200 with the app.
+- Supabase Auth URL Configuration set to the live address (Site URL + Redirect URLs, plus localhost:4200 for development).
 
 ## 19. Quantity column alignment
 
