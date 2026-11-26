@@ -192,7 +192,7 @@ A history of every feature: what was built in each development round and what wa
 - Split the Raw Materials screen into two tabs (developer chose the names):
   - **Ingredients** (`/ingredients`): the master list. The owner adds ingredients (name, unit, alert level, opening stock) and edits them (name, unit, alert level, active). Staff can view only. Every other screen picks ingredients from this list.
   - **Pantry** (`/pantry`, the new landing page): read-only current stock with OK / Low / Negative badges, a count of low items, and a Refresh button. Active ingredients only.
-- `/raw-materials` redirects to `/pantry`. Tab order: Pantry, Ingredients, Stock In.
+- `/raw-materials` redirects to `/pantry`. Tab order: Pantry, Ingredients, Stock In (later changed to Ingredients, Pantry, Stock In at the developer's request; Pantry stays the landing page).
 - Stock In wording changed from "raw material" to "ingredient".
 - No database change: the `raw_materials` table, `RawMaterialsService` and `RawMaterial` model keep their names. The UI word is "Ingredient".
 

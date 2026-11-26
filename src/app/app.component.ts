@@ -23,8 +23,8 @@ export class AppComponent {
   // Tabs in the icon tray. Add new screens here. Icon names come from
   // Material Icons (outlined): https://fonts.google.com/icons
   readonly tabs = [
-    { path: '/pantry', label: 'Pantry', icon: 'kitchen' },
     { path: '/ingredients', label: 'Ingredients', icon: 'egg' },
+    { path: '/pantry', label: 'Pantry', icon: 'kitchen' },
     { path: '/stock-in', label: 'Stock In', icon: 'local_shipping' }
   ];
   readonly themeOptions: { value: ThemeMode; label: string }[] = [
