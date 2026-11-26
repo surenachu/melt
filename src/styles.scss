@@ -290,6 +290,50 @@ table {
   color: var(--muted);
 }
 
+/* Number input with its unit inside the box, used inside table cells:
+     <span class="unit-input"><input type="number" ... /><span class="unit-suffix">kg</span></span>
+   The whole thing is one bordered box, so its right edge lines up with a
+   right-aligned column header. */
+.unit-input {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+
+  input {
+    width: 84px;
+    min-width: 0;
+    padding: 5px 6px 5px 10px;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    outline: none;
+  }
+
+  .unit-suffix {
+    width: 3.6em; // same slot as .qty-unit, so every box is the same width
+    padding-right: 8px;
+    font-size: 0.85em;
+    color: var(--muted);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--brand);
+    outline-offset: -1px;
+  }
+
+  &:has(input.ng-touched.ng-invalid) {
+    border-color: var(--danger);
+  }
+}
+
 // Paginator floating below a table: a capsule aligned to the right edge of
 // the table, with its own shadow, separate from the table card.
 .floating-paginator.mat-mdc-paginator {

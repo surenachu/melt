@@ -27,7 +27,7 @@ A history of every feature: what was built in each development round and what wa
 | 16 | Angular Material (UI library) | Setup | Phase 1 | Done | 2026-11-26 |
 | 17 | Dark theme | Setup | Phase 1 | Done | 2026-11-26 |
 | 18 | Table pagination | Setup | Phase 2 | Done | 2026-11-26 |
-| 19 | Quantity column alignment | Setup | Phase 1 | Done | 2026-11-26 |
+| 19 | Quantity column alignment | Setup | Phase 2 | Done | 2026-11-26 |
 | 5 | Auth, login & roles (owner / staff) | 1 | Phase 2 | Done | 2026-11-26 |
 | 6 | Raw materials (Ingredients + Pantry tabs) | 1 | Phase 6 | Done | 2026-11-26 |
 | 7 | Stock in | 1 | Phase 2 | Done | 2026-11-26 |
@@ -109,6 +109,11 @@ A history of every feature: what was built in each development round and what wa
 - Problem (reported by the developer): in right-aligned quantity columns, units of different lengths (kg / L / pieces / slices) pushed the numbers to different positions.
 - New shared `<app-qty [value] [unit]>` component (`components/qty/`). It renders the number and the unit as separate parts; the unit sits in a fixed-width (3.6em), left-aligned, muted slot (`.qty-unit` in styles.scss), so every number ends at the same place. Digits use `tabular-nums` (also on all `.num` cells), so decimals line up.
 - Used in Pantry (on hand, alert at), Stock In and Waste Log (quantity), and Stock Count (sheet's expected; history's expected and counted). Inline inputs (Pantry alert edit, count sheet, count correction) put their unit in the same `.qty-unit` slot. 3 tests.
+
+### Phase 2 — 2026-11-26 — Done
+- Problem (developer's screenshot of Stock Count): in the Counted column the input box with a loose unit label after it didn't line up with the right-aligned "COUNTED" header, and looked messy.
+- New shared `.unit-input` style (styles.scss): the unit sits **inside** the input box as a suffix (`[   9.5  kg ]`), so it's one bordered box of fixed width whose right edge lines up with the header. It has a focus ring on the whole box and a red border when invalid (`:has()`).
+- Used for the Stock Count sheet, Stock Count history correction and the Pantry alert-level edit. The old per-screen `.count-input` / `.alert-edit` styles were removed.
 
 ## 18. Table pagination
 
