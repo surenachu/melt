@@ -107,6 +107,7 @@ html {
   --tray-active: #ffffff;
   --tray-glow-edge: rgb(255 255 255 / 0.55); // capsule outline
   --tray-glow-soft: rgb(255 255 255 / 0.16); // halo + inner light
+  --tray-scroll-hint: rgb(255 255 255 / 0.28); // edge glow: "more tabs this way" (phones)
   --radius: 12px; // matches the Material fields
   --header-height: 64px;
   --page-top-gap: 24px; // space under the header; shared by .page and the tab bar

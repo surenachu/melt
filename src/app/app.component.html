@@ -39,7 +39,7 @@
   @if (signedIn()) {
     <div class="tab-bar">
       <!-- Icon tray: only the active tab shows its name; a glow sits under it. -->
-      <nav class="tray" aria-label="Main">
+      <nav class="tray" aria-label="Main" #tray>
         @for (tab of tabs(); track tab.path) {
           <a
             [routerLink]="tab.path"

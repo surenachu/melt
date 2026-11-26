@@ -29,7 +29,7 @@ A history of every feature: what was built in each development round and what wa
 | 18 | Table pagination | Setup | Phase 3 | Done | 2026-11-26 |
 | 19 | Quantity column alignment | Setup | Phase 4 | Done | 2026-11-27 |
 | 20 | Deployment (GitHub + Vercel) | Setup | Phase 1 | Done | 2026-11-26 |
-| 5 | Auth, login & roles (owner / staff) | 1 | Phase 2 | Done | 2026-11-26 |
+| 5 | Auth, login & roles (owner / staff) | 1 | Phase 13 | Done | 2026-11-27 |
 | 6 | Raw materials (Ingredients + Pantry tabs) | 1 | Phase 6 | Done | 2026-11-26 |
 | 7 | Stock in | 1 | Phase 2 | Done | 2026-11-26 |
 | 8 | Waste log | 1 | Phase 2 | Done | 2026-11-26 |
@@ -225,6 +225,12 @@ A history of every feature: what was built in each development round and what wa
 ### Phase 7 — 2026-11-26 — Done
 - Replaced the left sidebar with a horizontal tab bar: a floating card centred below the header with the tabs in a row, and the page content below it. Same layout on every screen size; on phones the tabs scroll sideways.
 - Class renamed from `.sidebar` to `.tab-bar`, and the app shell switched from a two-column grid to a single column.
+
+### Phase 13 — 2026-11-27 — Done
+- Proper sideways scrolling for the tab tray on phones (developer's request; 7 tabs no longer fit):
+  - The scrollbar is hidden. Tabs snap into place (`scroll-snap`), never squash (`flex-shrink: 0`), and swiping the tray doesn't swipe the page (`overscroll-behavior-x: contain`).
+  - **Edge hints**: a soft white glow at the left or right edge when more tabs are that way, and it disappears at each end. This is pure CSS ("scroll shadows" with `background-attachment: local`), with no scroll listeners. New token `--tray-scroll-hint`.
+  - **Active tab scrolled into view**: after every navigation (`NavigationEnd` + `afterNextRender`), the active tab is centred in the tray. Only the tray scrolls, never the page. It does nothing when all the tabs fit (computers) and respects reduced motion.
 
 ### Phase 12 — 2026-11-26 — Done
 - The glow under the active tab was replaced by a **glowing capsule around the whole active tab**: a thin bright white edge (`--tray-glow-edge`), a soft halo outside, and a faint light inside that is brightest at the bottom (`--tray-glow-soft`). It isn't a solid fill. When a tab becomes active, the capsule fades in and grows slightly.

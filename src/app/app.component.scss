@@ -114,16 +114,39 @@
   display: flex;
   align-items: center;
   gap: 4px;
+  position: relative; // tabs' offsetLeft is measured from the tray (used to centre the active tab)
   max-width: 100%;
-  overflow-x: auto; // many tabs on a phone: scroll sideways
   padding: 8px 10px; // room for the active tab's glow (the scrolling tray clips overflow)
-  background: var(--tray-bg);
+
+  // Phones: more tabs than fit, so the tray scrolls sideways.
+  overflow-x: auto;
+  overscroll-behavior-x: contain; // swiping the tray doesn't swipe the page/browser
+  scroll-snap-type: x proximity; // tabs settle neatly at the edges
+  scroll-padding-inline: 10px;
+  scrollbar-width: none; // hide the scrollbar (Firefox)…
+  &::-webkit-scrollbar {
+    display: none; // …and Chrome / Safari
+  }
+
+  // Scroll hints, pure CSS (no scroll listeners): a soft glow at an edge
+  // means more tabs that way. The two "local" covers move with the content
+  // and hide the glow once you've scrolled all the way to that end.
+  background:
+    linear-gradient(to right, var(--tray-bg) 40%, transparent) left center / 36px 100% no-repeat local,
+    linear-gradient(to left, var(--tray-bg) 40%, transparent) right center / 36px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, var(--tray-scroll-hint), transparent) left center / 16px 100% no-repeat
+      scroll,
+    radial-gradient(farthest-side at 100% 50%, var(--tray-scroll-hint), transparent) right center / 16px 100%
+      no-repeat scroll,
+    var(--tray-bg);
   border: 1px solid var(--tray-border);
   border-radius: 999px;
   box-shadow: 0 10px 30px var(--shadow);
 
   a {
     position: relative;
+    flex-shrink: 0; // never squash a tab; scroll instead
+    scroll-snap-align: center;
     display: flex;
     align-items: center;
     gap: 0;

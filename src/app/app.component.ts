@@ -1,5 +1,7 @@
-import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, ElementRef, Injector, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { AuthService } from './services/auth.service';
@@ -42,6 +44,29 @@ export class AppComponent {
 
   readonly menuOpen = signal(false);
   private readonly profileMenu = viewChild<ElementRef<HTMLElement>>('profileMenu');
+  private readonly tray = viewChild<ElementRef<HTMLElement>>('tray');
+  private readonly injector = inject(Injector);
+
+  constructor() {
+    // Phones: the tab tray scrolls sideways. After every navigation (a
+    // discrete event, not a scroll handler), bring the active tab into view.
+    inject(Router)
+      .events.pipe(
+        filter(e => e instanceof NavigationEnd),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => afterNextRender(() => this.revealActiveTab(), { injector: this.injector }));
+  }
+
+  /** Centre the active tab in the tray, if the tray is scrollable. Scrolls only the tray, never the page. */
+  private revealActiveTab(): void {
+    const tray = this.tray()?.nativeElement;
+    const active = tray?.querySelector<HTMLElement>('a.active');
+    if (!tray || !active || tray.scrollWidth <= tray.clientWidth) return; // everything fits
+    const left = active.offsetLeft - (tray.clientWidth - active.offsetWidth) / 2;
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    tray.scrollTo({ left, behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
 
   toggleMenu(): void {
     this.menuOpen.update(open => !open);
