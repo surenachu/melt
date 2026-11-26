@@ -110,6 +110,13 @@ A history of every feature: what was built in each development round and what wa
 - Navigation moved from a top bar to a vertical sidebar on the left (brand at the top, tabs, then user name, role and Sign out at the bottom). The sidebar stays in place while the page scrolls.
 - Under 768px wide, the sidebar becomes a bar across the top with tabs you can scroll sideways.
 
+### Phase 4 — 2026-11-26 — Done
+- A header across the whole app (login page included) with "Melt" centred. "KNK" was removed from the brand.
+- The sidebar holds only the tabs and sits below the header.
+- A person-shaped profile icon in the header's right corner opens a menu with name, role and Sign out. Clicking outside or pressing Esc closes it.
+- The login card heading is now "Sign in" (the brand is in the header).
+- On phones, the tabs become a scrollable row under the header.
+
 ## 6. Raw materials
 
 ### Phase 1 — 2026-11-26 — In progress (database only)
