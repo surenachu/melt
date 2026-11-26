@@ -27,6 +27,7 @@ A history of every feature: what was built in each development round and what wa
 | 16 | Angular Material (UI library) | Setup | Phase 1 | Done | 2026-11-26 |
 | 17 | Dark theme | Setup | Phase 1 | Done | 2026-11-26 |
 | 18 | Table pagination | Setup | Phase 2 | Done | 2026-11-26 |
+| 19 | Quantity column alignment | Setup | Phase 1 | Done | 2026-11-26 |
 | 5 | Auth, login & roles (owner / staff) | 1 | Phase 2 | Done | 2026-11-26 |
 | 6 | Raw materials (Ingredients + Pantry tabs) | 1 | Phase 6 | Done | 2026-11-26 |
 | 7 | Stock in | 1 | Phase 2 | Done | 2026-11-26 |
@@ -101,6 +102,13 @@ A history of every feature: what was built in each development round and what wa
 - `index.html`: Roboto and Material Icons fonts from Google Fonts; `mat-typography` class on body.
 - Verified: production build and unit tests pass.
 - Not done yet: existing screens (Login, Pantry, Ingredients, Stock In, app shell) still use our own CSS; they need migrating to Material components.
+
+## 19. Quantity column alignment
+
+### Phase 1 — 2026-11-26 — Done
+- Problem (reported by the developer): in right-aligned quantity columns, units of different lengths (kg / L / pieces / slices) pushed the numbers to different positions.
+- New shared `<app-qty [value] [unit]>` component (`components/qty/`). It renders the number and the unit as separate parts; the unit sits in a fixed-width (3.6em), left-aligned, muted slot (`.qty-unit` in styles.scss), so every number ends at the same place. Digits use `tabular-nums` (also on all `.num` cells), so decimals line up.
+- Used in Pantry (on hand, alert at), Stock In and Waste Log (quantity), and Stock Count (sheet's expected; history's expected and counted). Inline inputs (Pantry alert edit, count sheet, count correction) put their unit in the same `.qty-unit` slot. 3 tests.
 
 ## 18. Table pagination
 

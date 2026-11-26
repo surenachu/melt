@@ -9,6 +9,7 @@ import { StockCountService } from '../../services/stock-count.service';
 import { RawMaterial } from '../../models/raw-material';
 import { StockCount, StockCountInput } from '../../models/stock-count';
 import { UnitLabelPipe } from '../../pipes/unit-label.pipe';
+import { QtyComponent } from '../../components/qty/qty.component';
 import { todayLocal } from '../../utils/date';
 import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '../../utils/pagination';
 
@@ -20,7 +21,7 @@ import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '../../utils/pagination';
 //  - History below, paged from the database; owner can correct or delete.
 @Component({
   selector: 'app-stock-count',
-  imports: [ReactiveFormsModule, DecimalPipe, DatePipe, UnitLabelPipe, MatPaginatorModule],
+  imports: [ReactiveFormsModule, DecimalPipe, DatePipe, UnitLabelPipe, MatPaginatorModule, QtyComponent],
   templateUrl: './stock-count.component.html',
   styleUrl: './stock-count.component.scss'
 })

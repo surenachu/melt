@@ -1,6 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
+import { QtyComponent } from '../../components/qty/qty.component';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { RawMaterialsService } from '../../services/raw-materials.service';
@@ -14,7 +15,7 @@ import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '../../utils/pagination';
 
 @Component({
   selector: 'app-stock-in',
-  imports: [ReactiveFormsModule, DecimalPipe, CurrencyPipe, DatePipe, UnitLabelPipe, MatPaginatorModule],
+  imports: [ReactiveFormsModule, CurrencyPipe, DatePipe, UnitLabelPipe, MatPaginatorModule, QtyComponent],
   templateUrl: './stock-in.component.html',
   styleUrl: './stock-in.component.scss'
 })

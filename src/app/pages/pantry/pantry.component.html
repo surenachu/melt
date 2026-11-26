@@ -40,7 +40,7 @@
             <tr>
               <td>{{ r.name }}</td>
               <td class="num" [class.negative]="r.status === 'negative'">
-                {{ r.current_stock | number: '1.0-3' }} {{ r.unit | unitLabel: r.current_stock }}
+                <app-qty [value]="r.current_stock" [unit]="r.unit" />
               </td>
 
               <td class="num">
@@ -55,10 +55,10 @@
                       (keydown.enter)="saveAlert(r.id)"
                       (keydown.escape)="cancelEdit()"
                     />
-                    {{ r.unit | unitLabel }}
+                    <span class="qty-unit">{{ r.unit | unitLabel }}</span>
                   </span>
                 } @else {
-                  {{ r.low_stock_threshold | number: '1.0-3' }} {{ r.unit | unitLabel: r.low_stock_threshold }}
+                  <app-qty [value]="r.low_stock_threshold" [unit]="r.unit" />
                 }
               </td>
 

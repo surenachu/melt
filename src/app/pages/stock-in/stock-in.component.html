@@ -109,7 +109,7 @@
             <tr [class.editing]="editingId() === e.id">
               <td>{{ e.date | date: 'd MMM y' }}</td>
               <td>{{ e.raw_materials?.name }}</td>
-              <td class="num">{{ e.quantity | number: '1.0-3' }} {{ e.raw_materials?.unit | unitLabel: e.quantity }}</td>
+              <td class="num"><app-qty [value]="e.quantity" [unit]="e.raw_materials?.unit" /></td>
               <td class="num">{{ e.cost | currency: 'INR' }}</td>
               <td class="num">{{ e.cost / e.quantity | currency: 'INR' }}</td>
               <td>{{ e.supplier || '—' }}</td>

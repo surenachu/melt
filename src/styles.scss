@@ -266,7 +266,28 @@ table {
 
   .num {
     text-align: right;
+    font-variant-numeric: tabular-nums; // every digit the same width, so decimals line up
   }
+}
+
+/* Quantities with units (<app-qty>, and unit labels next to inline inputs).
+   The unit gets a fixed-width, left-aligned slot so numbers in a
+   right-aligned column all end at the same place. */
+.qty {
+  white-space: nowrap;
+}
+
+.qty-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.qty-unit {
+  display: inline-block;
+  width: 3.6em; // fits the longest unit, "pieces" / "slices"
+  margin-left: 0.4em;
+  text-align: left;
+  font-size: 0.85em;
+  color: var(--muted);
 }
 
 // Paginator floating below a table: a capsule aligned to the right edge of

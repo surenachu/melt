@@ -40,8 +40,7 @@
                 <tr [class.filled]="r.difference !== null">
                   <td>{{ r.ingredient.name }}</td>
                   <td class="num">
-                    {{ r.ingredient.current_stock | number: '1.0-3' }}
-                    {{ r.ingredient.unit | unitLabel: r.ingredient.current_stock }}
+                    <app-qty [value]="r.ingredient.current_stock" [unit]="r.ingredient.unit" />
                   </td>
                   <td class="num">
                     <span class="count-input">
@@ -52,7 +51,7 @@
                         [formControl]="sheet.at(r.index)"
                         [attr.aria-label]="'Counted ' + r.ingredient.name"
                       />
-                      {{ r.ingredient.unit | unitLabel }}
+                      <span class="qty-unit">{{ r.ingredient.unit | unitLabel }}</span>
                     </span>
                   </td>
                   <td class="num">
@@ -126,8 +125,7 @@
                 <td>{{ c.date | date: 'd MMM y' }}</td>
                 <td>{{ c.raw_materials?.name }}</td>
                 <td class="num">
-                  {{ c.expected_quantity | number: '1.0-3' }}
-                  {{ c.raw_materials?.unit | unitLabel: c.expected_quantity }}
+                  <app-qty [value]="c.expected_quantity" [unit]="c.raw_materials?.unit" />
                 </td>
                 <td class="num">
                   @if (editingId() === c.id) {
@@ -141,11 +139,10 @@
                         (keydown.enter)="saveEdit(c.id)"
                         (keydown.escape)="cancelEdit()"
                       />
-                      {{ c.raw_materials?.unit | unitLabel }}
+                      <span class="qty-unit">{{ c.raw_materials?.unit | unitLabel }}</span>
                     </span>
                   } @else {
-                    {{ c.counted_quantity | number: '1.0-3' }}
-                    {{ c.raw_materials?.unit | unitLabel: c.counted_quantity }}
+                    <app-qty [value]="c.counted_quantity" [unit]="c.raw_materials?.unit" />
                   }
                 </td>
                 <td class="num">
