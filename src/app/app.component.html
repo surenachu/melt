@@ -48,6 +48,7 @@
             #link="routerLinkActive"
             [attr.aria-label]="tab.label"
             [matTooltip]="link.isActive ? '' : tab.label"
+            [matTooltipDisabled]="!hasMouse"
             matTooltipTouchGestures="off"
           >
             <mat-icon>{{ tab.icon }}</mat-icon>

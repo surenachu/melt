@@ -37,6 +37,11 @@ export class AppComponent {
     { path: '/daily-sales', label: 'Daily Sales', icon: 'point_of_sale' },
     { path: '/food-cost', label: 'Food Cost', icon: 'pie_chart', ownerOnly: true }
   ];
+  // Tab tooltips are for desktop only: a device with a real mouse (hover +
+  // precise pointer). Phones and tablets fake a hover on tap, which made the
+  // tooltip pop up over the tray. Checked once at start-up (cheap, no listener).
+  readonly hasMouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
   readonly tabs = computed(() => this.allTabs.filter(t => !t.ownerOnly || this.auth.isOwner()));
 
   // The tab bar and profile icon are shown only when someone is logged in.
