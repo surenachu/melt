@@ -23,17 +23,28 @@ Angular front-end developer, new to backend (some past core PHP/MySQL experience
 Chicken (kg), Beef (kg), Buns (pcs), Focaccia (pcs), Cheese (slices), Fries (kg), Oil (L), Sauces (L, each sauce separately).
 
 ## Database tables
-- raw_materials: id, name, unit, current_stock, low_stock_threshold, cost_per_unit
+Phase 1 tables are defined in `supabase/migrations/20261126000001_phase1_inventory.sql`. Each new migration is a new numbered file in that folder; never edit one that has already been run.
+- profiles: id (= auth.users.id), full_name, role ('owner' | 'staff', default staff). Auto-created by a trigger on auth.users.
+- raw_materials: id, name, unit (kg | pcs | slices | L), current_stock, low_stock_threshold, cost_per_unit, is_active
 - menu_items: id, name (must match Petpooja names exactly), category, price
 - recipes: id, menu_item_id, raw_material_id, quantity_per_item
-- stock_in: id, raw_material_id, quantity, cost, supplier, date, entered_by
+- stock_in: id, raw_material_id, quantity, cost (TOTAL paid for the delivery), supplier, date, entered_by
 - waste_log: id, raw_material_id, quantity, reason, date, entered_by
 - sales_uploads: id, file_name, report_date, uploaded_by, uploaded_at
 - sales_lines: id, upload_id, menu_item_id, quantity_sold, revenue, order_type (dine-in, takeaway, Swiggy, Zomato)
 - consumption: id, raw_material_id, date, quantity_used (sales_lines x recipes)
-- stock_counts: id, raw_material_id, counted_quantity, date
+- stock_counts: id, raw_material_id, counted_quantity, expected_quantity (set by trigger), difference (generated), date, entered_by
 
-Stock formula: current = previous + stock_in - consumption - waste. Stock counts show the difference between expected and actual stock.
+Stock formula: current = previous + stock_in - consumption - waste. A stock count resets current_stock to the counted amount and stores the difference (counted - expected).
+
+## Database design rules (decided 2026-11-26)
+- Roles come from `profiles.role`, read via `private.get_my_role()`. Helper and trigger functions live in the `private` schema (not exposed by the Data API), are `security definer` and use `set search_path = ''`.
+- Staff: select + insert only on stock_in, waste_log and stock_counts; select only on raw_materials. Only the owner can update or delete anything. Users cannot change their own role.
+- `entered_by` defaults to `auth.uid()`, and insert policies require `entered_by = auth.uid()`.
+- `current_stock` is maintained by triggers on stock_in, waste_log and stock_counts. The app must not compute or write it except when the owner sets opening stock.
+- `cost_per_unit` is set from the latest delivery (cost / quantity).
+- Raw materials are retired with `is_active = false`, not deleted (foreign keys protect history).
+- Known limitation: triggers apply entries in the order they are saved, not by their `date`. A back-dated delivery entered after a stock count still adds to the post-count stock.
 
 ## Petpooja upload flow
 1. Export the day's item-wise sales report from Petpooja.
@@ -60,19 +71,14 @@ Login, Dashboard, Raw Materials, Menu & Recipes, Stock In, Waste Log, Upload Sal
 - Environments: `environment.ts` (production, used by `ng build`) and `environment.development.ts` (used by `ng serve`) both hold supabaseUrl + publishable key. Production build verified passing.
 - `src/app/services/supabase.service.ts`: single shared client (`providedIn: 'root'`, `readonly client`). Inject this service everywhere; never call createClient elsewhere.
 - Git repo initialised on `main` (identity: surendranath / buvaneshsurendranath@gmail.com). Commits: initial setup; env + service fix. No remote yet.
-- Next: Phase 1 SQL script (run by the developer in the Supabase SQL Editor), after the open decisions below are settled.
+- Phase 1 SQL written (`supabase/migrations/20261126000001_phase1_inventory.sql`): profiles, raw_materials (7 seeded, sauces not yet), stock_in, waste_log, stock_counts, triggers, RLS. Status: NOT YET RUN in Supabase. The developer runs it in the SQL Editor; there is no Supabase CLI link.
+- After running it, the developer must: (1) turn off public sign-ups (Authentication > Sign In / Providers > "Allow new users to sign up"), because every new user becomes staff automatically; (2) create their own user and promote it with `update public.profiles set role = 'owner' where id = (select id from auth.users where email = '...');`.
+- Next: confirm the script ran, then the Angular side: login screen, auth guard, Raw Materials screen.
 
 ## Dev environment notes
 - Git is at `C:\Program Files\Git\cmd`. If `git` is not recognised in a shell, prepend it: `$env:Path = "C:\Program Files\Git\cmd;" + $env:Path` (restarting VS Code also fixes it).
 - LF→CRLF warnings on commit are harmless.
 
-## Phase 1 decisions (proposed, awaiting developer confirmation)
-Proposed by the assistant on 2026-11-26; the developer has not confirmed yet. Confirm before writing the SQL, then move confirmed items into the main sections.
-1. Roles storage: add a `profiles` table (id = auth.users.id, full_name, role 'owner' | 'staff'). RLS policies check the role from it.
-2. Staff cannot edit (update) entries either, only insert and read; the owner corrects mistakes. Keeps an audit trail.
-3. A stock count resets `current_stock` to the counted quantity and records the difference (expected vs counted).
-4. OPEN QUESTION: is `stock_in.cost` the total paid for the delivery or the price per unit? Needs the developer's answer.
-5. Add `entered_by` to `stock_counts`, matching the other entry tables.
 
 ## Still needed from the shop owner
 Exact Petpooja menu names, recipe quantities, a sample sales export, and opening stock levels.

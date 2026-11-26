@@ -23,12 +23,12 @@ A history of every feature: what was built in each development round and what wa
 | 1 | Project setup | Setup | Phase 1 | Done | before 2026-11-26 |
 | 2 | Supabase client & environments | Setup | Phase 2 | Done | 2026-11-26 |
 | 3 | Version control (git) | Setup | Phase 1 | Done | 2026-11-26 |
-| 4 | Project documentation | Setup | Phase 3 | Done | 2026-11-26 |
-| 5 | Auth, login & roles (owner / staff) | 1 | — | Not started | — |
-| 6 | Raw materials | 1 | — | Not started | — |
-| 7 | Stock in | 1 | — | Not started | — |
-| 8 | Waste log | 1 | — | Not started | — |
-| 9 | Stock count | 1 | — | Not started | — |
+| 4 | Project documentation | Setup | Phase 4 | Done | 2026-11-26 |
+| 5 | Auth, login & roles (owner / staff) | 1 | Phase 1 | In progress | 2026-11-26 |
+| 6 | Raw materials | 1 | Phase 1 | In progress | 2026-11-26 |
+| 7 | Stock in | 1 | Phase 1 | In progress | 2026-11-26 |
+| 8 | Waste log | 1 | Phase 1 | In progress | 2026-11-26 |
+| 9 | Stock count | 1 | Phase 1 | In progress | 2026-11-26 |
 | 10 | Menu & recipes | 2 | — | Not started | — |
 | 11 | Petpooja sales upload | 2 | — | Not started | — |
 | 12 | Automatic consumption | 2 | — | Not started | — |
@@ -80,21 +80,56 @@ A history of every feature: what was built in each development round and what wa
 ### Phase 3 — 2026-11-26 — Done
 - Added this file (`FEATURE_PROGRESS.md`) to track each feature's phases.
 - Linked it from `CLAUDE.md` so future agents keep it updated.
+- Commit: `8711949`.
+
+### Phase 4 — 2026-11-26 — Done
+- Moved the confirmed Phase 1 decisions into `CLAUDE.md` (new "Database design rules" section) and updated the table list.
+
+> Features 5–9 below share one SQL file for their Phase 1:
+> `supabase/migrations/20261126000001_phase1_inventory.sql`.
+> It is written but **not yet run** in Supabase. Each feature stays In progress until the script has run and its screen is built.
 
 ## 5. Auth, login & roles (owner / staff)
-_Not started._ Waiting on the proposed decisions in CLAUDE.md (a `profiles` table for roles).
+
+### Phase 1 — 2026-11-26 — In progress (database only)
+- Decided: roles live in a `profiles` table (`owner` | `staff`, default `staff`), created automatically by a trigger when a user is added in Supabase Auth.
+- `private.get_my_role()` helper, used by every RLS policy. Helpers live in a `private` schema that the Data API does not expose.
+- Users can see their own profile and the owner sees all of them. Only the owner can change roles, so staff cannot promote themselves.
+- Setup still to do in the dashboard: turn off public sign-ups and promote the owner's account (steps in CLAUDE.md).
+- Not built yet: login screen, auth guard.
 
 ## 6. Raw materials
-_Not started._
+
+### Phase 1 — 2026-11-26 — In progress (database only)
+- `raw_materials` table with units `kg | pcs | slices | L`, `is_active` for retiring materials, and exact decimal quantities.
+- Owner: full access. Staff: view only.
+- `current_stock` is kept up to date by triggers, and `cost_per_unit` comes from the latest delivery.
+- Seeded 7 materials (Chicken, Beef, Buns, Focaccia, Cheese, Fries, Oil) with zero stock. Sauces will be added once their names are known.
+- Not built yet: Raw Materials screen; opening stock from the shop owner.
 
 ## 7. Stock in
-_Not started._ Open question: is `cost` the total paid or the price per unit?
+
+### Phase 1 — 2026-11-26 — In progress (database only)
+- Decided: `cost` = the **total paid** for the delivery.
+- `stock_in` table. A trigger adds the quantity to stock and sets `cost_per_unit = cost / quantity`. Owner edits or deletes are reversed correctly.
+- Owner and staff can add and view entries. Only the owner can edit or delete them. `entered_by` is filled in automatically and can't be faked.
+- Not built yet: Stock In screen.
 
 ## 8. Waste log
-_Not started._
+
+### Phase 1 — 2026-11-26 — In progress (database only)
+- `waste_log` table (reason required). A trigger subtracts the quantity from stock, and owner edits or deletes are reversed correctly.
+- Same permissions as Stock in.
+- Not built yet: Waste Log screen.
 
 ## 9. Stock count
-_Not started._ Proposed: a count resets `current_stock` to the counted amount; add `entered_by`.
+
+### Phase 1 — 2026-11-26 — In progress (database only)
+- Decided: a count **resets** `current_stock` to the counted amount. `entered_by` was added.
+- A trigger records `expected_quantity` (the stock just before the count), and `difference` is calculated automatically (counted − expected). Owner corrections and deletes adjust stock correctly.
+- Same permissions as Stock in.
+- Known limitation: entries apply in the order they are saved, not by their date.
+- Not built yet: Stock Count screen.
 
 ## 10. Menu & recipes
 _Not started._
