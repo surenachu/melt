@@ -1,0 +1,197 @@
+<section class="page">
+  <header class="page-header">
+    <h1>Stock Count</h1>
+  </header>
+
+  @if (loading()) {
+    <p class="muted">Loading…</p>
+  } @else {
+    <!-- Count sheet -->
+    <div class="card sheet">
+      <div class="sheet-header">
+        <div>
+          <h2>Count what's on the shelf</h2>
+          <p class="muted hint">
+            Enter the amount you count for each ingredient. Leave blank to skip. Saving sets stock to the counted
+            amount.
+          </p>
+        </div>
+        <label class="field date-field">
+          <span>Count date</span>
+          <input type="date" [formControl]="countDate" [max]="today" />
+        </label>
+      </div>
+
+      @if (sheetRows().length === 0) {
+        <p class="muted">No active ingredients. Add them on the Ingredients tab.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ingredient</th>
+                <th class="num">Expected</th>
+                <th class="num">Counted</th>
+                <th class="num">Difference</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of sheetRows(); track r.ingredient.id) {
+                <tr [class.filled]="r.difference !== null">
+                  <td>{{ r.ingredient.name }}</td>
+                  <td class="num">
+                    {{ r.ingredient.current_stock | number: '1.0-3' }}
+                    {{ r.ingredient.unit | unitLabel: r.ingredient.current_stock }}
+                  </td>
+                  <td class="num">
+                    <span class="count-input">
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.001"
+                        [formControl]="sheet.at(r.index)"
+                        [attr.aria-label]="'Counted ' + r.ingredient.name"
+                      />
+                      {{ r.ingredient.unit | unitLabel }}
+                    </span>
+                  </td>
+                  <td class="num">
+                    @if (r.difference === null) {
+                      <span class="muted">—</span>
+                    } @else {
+                      <span class="diff" [class.minus]="r.difference < 0" [class.plus]="r.difference > 0">
+                        {{ r.difference > 0 ? '+' : '' }}{{ r.difference | number: '1.0-3' }}
+                      </span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (sheetError()) {
+        <p class="alert">{{ sheetError() }}</p>
+      }
+      @if (success()) {
+        <p class="success">{{ success() }}</p>
+      }
+
+      <div class="form-actions">
+        <span class="muted filled-count">{{ filledCount() }} of {{ sheetRows().length }} counted</span>
+        <button type="button" class="btn" (click)="clearSheet()" [disabled]="saving() || filledCount() === 0">
+          Clear
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="saveCounts()"
+          [disabled]="saving() || filledCount() === 0"
+        >
+          {{ saving() ? 'Saving…' : 'Save counts' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- History -->
+    <h2 class="section-title">Count history</h2>
+
+    @if (error()) {
+      <p class="alert">
+        {{ error() }}
+        <button type="button" class="btn btn-small" (click)="load()">Retry</button>
+      </p>
+    } @else if (total() === 0) {
+      <p class="muted">No counts recorded yet.</p>
+    } @else {
+      <div class="table-wrap card" [class.page-loading]="pageLoading()" [attr.aria-busy]="pageLoading()">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Ingredient</th>
+              <th class="num">Expected</th>
+              <th class="num">Counted</th>
+              <th class="num">Difference</th>
+              <th>Counted by</th>
+              @if (isOwner()) {
+                <th></th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of entries(); track c.id) {
+              <tr>
+                <td>{{ c.date | date: 'd MMM y' }}</td>
+                <td>{{ c.raw_materials?.name }}</td>
+                <td class="num">
+                  {{ c.expected_quantity | number: '1.0-3' }}
+                  {{ c.raw_materials?.unit | unitLabel: c.expected_quantity }}
+                </td>
+                <td class="num">
+                  @if (editingId() === c.id) {
+                    <span class="count-input">
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.001"
+                        [formControl]="editControl"
+                        [attr.aria-label]="'Corrected count for ' + c.raw_materials?.name"
+                        (keydown.enter)="saveEdit(c.id)"
+                        (keydown.escape)="cancelEdit()"
+                      />
+                      {{ c.raw_materials?.unit | unitLabel }}
+                    </span>
+                  } @else {
+                    {{ c.counted_quantity | number: '1.0-3' }}
+                    {{ c.raw_materials?.unit | unitLabel: c.counted_quantity }}
+                  }
+                </td>
+                <td class="num">
+                  <span class="diff" [class.minus]="c.difference < 0" [class.plus]="c.difference > 0">
+                    {{ c.difference > 0 ? '+' : '' }}{{ c.difference | number: '1.0-3' }}
+                  </span>
+                </td>
+                <td>{{ c.profiles?.full_name || '—' }}</td>
+                @if (isOwner()) {
+                  <td>
+                    <div class="row-actions">
+                      @if (editingId() === c.id) {
+                        <button type="button" class="btn btn-small" (click)="cancelEdit()" [disabled]="editSaving()">
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-small btn-primary"
+                          (click)="saveEdit(c.id)"
+                          [disabled]="editSaving() || editControl.invalid"
+                        >
+                          {{ editSaving() ? 'Saving…' : 'Save' }}
+                        </button>
+                      } @else {
+                        <button type="button" class="btn btn-small" (click)="startEdit(c)">Edit</button>
+                        <button type="button" class="btn btn-small btn-danger" (click)="remove(c)">Delete</button>
+                      }
+                    </div>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <mat-paginator
+        class="floating-paginator"
+        [length]="total()"
+        [pageIndex]="pageIndex()"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="pageSizeOptions"
+        [showFirstLastButtons]="true"
+        [disabled]="pageLoading()"
+        (page)="onPage($event)"
+        aria-label="Count history pages"
+      />
+    }
+  }
+</section>

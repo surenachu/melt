@@ -29,6 +29,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./pages/waste-log/waste-log.component').then(m => m.WasteLogComponent)
   },
+  {
+    path: 'stock-count',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/stock-count/stock-count.component').then(m => m.StockCountComponent)
+  },
   // Old address, kept so saved links/bookmarks still work.
   { path: 'raw-materials', redirectTo: 'pantry' },
   // Pantry is the landing page until the Dashboard (build phase 3) exists.

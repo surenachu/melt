@@ -78,8 +78,10 @@ Naming (decided by the developer, 2026-11-26): in the UI, raw materials are call
 - Email auto-confirm is OFF in this project, so new users can't log in ("Email not confirmed") until they are confirmed. Create users with Add user > Create new user and tick "Auto Confirm User", or run `update auth.users set email_confirmed_at = now() where email = '...';`. This caused the first login failure on 2026-11-26. Two owner accounts exist: buvaneshsurendranath@gmail.com and melt@gmail.com.
 - Keep public sign-ups OFF in Supabase Auth: every new user becomes staff automatically. Add staff via Authentication > Users > Add user / Invite. Promote someone to owner with `update public.profiles set role = 'owner' where id = (select id from auth.users where email = '...');`.
 - Angular side (2026-11-26): Login screen, auth guards, header with profile menu, Pantry (read-only stock, landing page), Ingredients (master list; owner can add and edit), Stock In. Production build and unit tests pass. Not yet tested by hand against the live project.
-- Stock In screen done (2026-11-26).
-- Next: Waste Log, then Stock Count (follow the Stock In page pattern), which completes build phase 1.
+- Stock In, Waste Log and Stock Count screens done (2026-11-26). **Build phase 1 is complete.** Tabs: Ingredients, Pantry, Stock In, Waste Log, Stock Count.
+- Consumption plan (agreed 2026-11-26): there is NO manual "stock out" screen. Consumption will come automatically from Petpooja sales × recipes in build phase 2. Until then, the shop relies on regular Stock Counts to correct stock.
+- Next: build phase 2 (menu items, recipes, Petpooja upload, automatic consumption). It's blocked until the shop owner provides exact Petpooja menu names, recipe quantities and a sample sales export.
+- Open question for the developer: migrate the existing screens' forms, buttons and tables to Angular Material components, or keep the current custom styles (only the paginator, icons and tooltips use Material so far).
 
 ## Angular app structure
 - `src/app/models/`: TypeScript interfaces that mirror the DB tables.

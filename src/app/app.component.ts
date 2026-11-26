@@ -26,7 +26,8 @@ export class AppComponent {
     { path: '/ingredients', label: 'Ingredients', icon: 'egg' },
     { path: '/pantry', label: 'Pantry', icon: 'kitchen' },
     { path: '/stock-in', label: 'Stock In', icon: 'local_shipping' },
-    { path: '/waste-log', label: 'Waste Log', icon: 'delete_sweep' }
+    { path: '/waste-log', label: 'Waste Log', icon: 'delete_sweep' },
+    { path: '/stock-count', label: 'Stock Count', icon: 'fact_check' }
   ];
   readonly themeOptions: { value: ThemeMode; label: string }[] = [
     { value: 'system', label: 'System' },

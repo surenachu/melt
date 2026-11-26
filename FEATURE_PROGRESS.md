@@ -31,7 +31,7 @@ A history of every feature: what was built in each development round and what wa
 | 6 | Raw materials (Ingredients + Pantry tabs) | 1 | Phase 6 | Done | 2026-11-26 |
 | 7 | Stock in | 1 | Phase 2 | Done | 2026-11-26 |
 | 8 | Waste log | 1 | Phase 2 | Done | 2026-11-26 |
-| 9 | Stock count | 1 | Phase 1 | In progress | 2026-11-26 |
+| 9 | Stock count | 1 | Phase 2 | Done | 2026-11-26 |
 | 10 | Menu & recipes | 2 | — | Not started | — |
 | 11 | Petpooja sales upload | 2 | — | Not started | — |
 | 12 | Automatic consumption | 2 | — | Not started | — |
@@ -269,6 +269,15 @@ A history of every feature: what was built in each development round and what wa
 - Same permissions as Stock in.
 - Known limitation: entries apply in the order they are saved, not by their date.
 - Not built yet: Stock Count screen.
+
+### Phase 2 — 2026-11-26 — Done
+- Stock Count screen (`/stock-count`, a `fact_check` icon in the tray).
+- **Count sheet**: every active ingredient with its expected stock (current stock when the page loaded) and a counted input. The difference shows live (red = missing, green = extra), counted rows are highlighted, and a counter reads "N of M counted". Blank rows are skipped. One **Save counts** sends all counted rows in a single insert, so they're saved all together or not at all. The count date defaults to today. After saving, the sheet reloads with the new stock and a summary says how many counts had a difference.
+- The trigger stores the exact expected value at save time, so the saved difference may differ slightly from the live preview if stock changed in between.
+- **Count history**, paged in the database (`StockCountService.listPage`): date, ingredient, expected, counted, difference, counted by. Owner only: inline **Edit** of the counted amount (stock shifts by the correction) and **Delete** (undoes the reset, with confirmation). Both refresh the sheet.
+- The count sheet is intentionally **not paginated**: it's a form for counting every ingredient in one go, and splitting it across pages risks missed items. The history table is paginated.
+- Stock Count is also how opening stock is entered for new ingredients.
+- **Build phase 1 is complete.**
 
 ## 10. Menu & recipes
 _Not started._

@@ -1,0 +1,109 @@
+.sheet {
+  margin-bottom: 32px;
+
+  h2 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+
+  // The sheet's table sits inside the card without a second border.
+  .table-wrap {
+    margin: 16px -20px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+.sheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.hint {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+}
+
+.date-field {
+  min-width: 170px;
+}
+
+tr.filled td {
+  background: var(--bg);
+}
+
+.count-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  input {
+    width: 100px;
+    font: inherit;
+    padding: 4px 8px;
+    text-align: right;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+
+    &:focus {
+      outline: 2px solid var(--brand);
+      outline-offset: -1px;
+    }
+
+    &.ng-touched.ng-invalid {
+      border-color: var(--danger);
+    }
+  }
+}
+
+// Difference: red = missing, green = extra.
+.diff {
+  font-weight: 600;
+
+  &.minus {
+    color: var(--danger);
+  }
+
+  &.plus {
+    color: var(--ok);
+  }
+}
+
+.alert,
+.success {
+  margin-top: 16px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.filled-count {
+  margin-right: auto;
+  font-size: 0.85rem;
+}
+
+.section-title {
+  font-size: 1.1rem;
+  margin: 0 0 12px;
+}
+
+.row-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.page-loading table {
+  opacity: 0.5;
+  transition: opacity 0.15s;
+}
