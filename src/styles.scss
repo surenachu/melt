@@ -105,8 +105,8 @@ html {
   --tray-icon: #8b8f96;
   --tray-icon-hover: #d4d6da;
   --tray-active: #ffffff;
-  --tray-glow-edge: rgb(255 255 255 / 0.7); // capsule outline
-  --tray-glow-soft: rgb(255 255 255 / 0.22); // glow hugging the outline (both sides of the edge)
+  --tray-glow-edge: rgb(255 255 255 / 0.4); // capsule outline (toned down; 0.7 was too bright)
+  --tray-glow-soft: rgb(255 255 255 / 0.12); // glow hugging the outline (both sides of the edge)
   --tray-scroll-hint: rgb(255 255 255 / 0.28); // edge glow: "more tabs this way" (phones)
   --radius: 12px; // matches the Material fields
   --header-height: 64px;
