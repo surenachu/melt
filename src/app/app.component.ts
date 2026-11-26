@@ -25,7 +25,8 @@ export class AppComponent {
   readonly tabs = [
     { path: '/ingredients', label: 'Ingredients', icon: 'egg' },
     { path: '/pantry', label: 'Pantry', icon: 'kitchen' },
-    { path: '/stock-in', label: 'Stock In', icon: 'local_shipping' }
+    { path: '/stock-in', label: 'Stock In', icon: 'local_shipping' },
+    { path: '/waste-log', label: 'Waste Log', icon: 'delete_sweep' }
   ];
   readonly themeOptions: { value: ThemeMode; label: string }[] = [
     { value: 'system', label: 'System' },

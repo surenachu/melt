@@ -30,7 +30,7 @@ A history of every feature: what was built in each development round and what wa
 | 5 | Auth, login & roles (owner / staff) | 1 | Phase 2 | Done | 2026-11-26 |
 | 6 | Raw materials (Ingredients + Pantry tabs) | 1 | Phase 6 | Done | 2026-11-26 |
 | 7 | Stock in | 1 | Phase 2 | Done | 2026-11-26 |
-| 8 | Waste log | 1 | Phase 1 | In progress | 2026-11-26 |
+| 8 | Waste log | 1 | Phase 2 | Done | 2026-11-26 |
 | 9 | Stock count | 1 | Phase 1 | In progress | 2026-11-26 |
 | 10 | Menu & recipes | 2 | — | Not started | — |
 | 11 | Petpooja sales upload | 2 | — | Not started | — |
@@ -253,6 +253,13 @@ A history of every feature: what was built in each development round and what wa
 - `waste_log` table (reason required). A trigger subtracts the quantity from stock, and owner edits or deletes are reversed correctly.
 - Same permissions as Stock in.
 - Not built yet: Waste Log screen.
+
+### Phase 2 — 2026-11-26 — Done
+- Waste Log screen (`/waste-log`, a `delete_sweep` icon in the tray), following the Stock In pattern.
+  - Form: ingredient (active only), quantity (with its unit), **reason** (required; suggests common reasons such as Expired, Spoiled, Burnt / overcooked, Dropped / spilled, Wrong order, Customer return and Quality issue, but any text is allowed) and date (today by default, not in the future).
+  - As you type, it shows an estimate of the value being thrown away: quantity × the ingredient's current cost per unit.
+- History table, paged in the database (`WasteLogService.listPage`): date, ingredient, quantity, reason (wraps), estimated value, entered by. Owner-only Edit / Delete; delete asks for confirmation and adds the amount back to stock (trigger).
+- Est. value uses the latest cost per unit, not the cost on the day (noted under the table).
 
 ## 9. Stock count
 
