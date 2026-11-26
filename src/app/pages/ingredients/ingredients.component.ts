@@ -1,17 +1,16 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { DecimalPipe } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
 import { RawMaterialsService } from '../../services/raw-materials.service';
 import { RawMaterial, UNITS } from '../../models/raw-material';
 
-// Ingredients = the master list of what the shop uses (Beef, Buns, ...).
-// Stored in the raw_materials table. Every other screen (Stock In, Waste,
-// Stock Count, Recipes) picks ingredients from this list.
-// Stock levels are shown on the Pantry tab, not here.
+// Ingredients = the master list of what the shop uses (Beef, Buns, ...):
+// just a name and a unit. Stored in the raw_materials table. Every other
+// screen (Stock In, Waste, Stock Count, Recipes) picks from this list.
+// Stock levels and alert levels live on the Pantry tab.
 @Component({
   selector: 'app-ingredients',
-  imports: [ReactiveFormsModule, DecimalPipe],
+  imports: [ReactiveFormsModule],
   templateUrl: './ingredients.component.html',
   styleUrl: './ingredients.component.scss'
 })
@@ -23,11 +22,6 @@ export class IngredientsComponent implements OnInit {
   readonly ingredients = signal<RawMaterial[]>([]);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
-  readonly showInactive = signal(false);
-
-  readonly visibleIngredients = computed(() =>
-    this.showInactive() ? this.ingredients() : this.ingredients().filter(m => m.is_active)
-  );
 
   // Form state. editingId = null means "adding a new ingredient".
   readonly formOpen = signal(false);
@@ -37,10 +31,7 @@ export class IngredientsComponent implements OnInit {
 
   readonly form = inject(FormBuilder).nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(50)]],
-    unit: ['kg' as RawMaterial['unit'], Validators.required],
-    low_stock_threshold: [0, [Validators.required, Validators.min(0)]],
-    opening_stock: [0, [Validators.required, Validators.min(0)]], // add only
-    is_active: [true] // edit only
+    unit: ['kg' as RawMaterial['unit'], Validators.required]
   });
 
   ngOnInit(): void {
@@ -61,20 +52,14 @@ export class IngredientsComponent implements OnInit {
 
   openAdd(): void {
     this.editingId.set(null);
-    this.form.reset({ name: '', unit: 'kg', low_stock_threshold: 0, opening_stock: 0, is_active: true });
+    this.form.reset({ name: '', unit: 'kg' });
     this.formError.set(null);
     this.formOpen.set(true);
   }
 
   openEdit(m: RawMaterial): void {
     this.editingId.set(m.id);
-    this.form.reset({
-      name: m.name,
-      unit: m.unit,
-      low_stock_threshold: m.low_stock_threshold,
-      opening_stock: 0,
-      is_active: m.is_active
-    });
+    this.form.reset({ name: m.name, unit: m.unit });
     this.formError.set(null);
     this.formOpen.set(true);
   }
@@ -92,26 +77,16 @@ export class IngredientsComponent implements OnInit {
     this.saving.set(true);
     this.formError.set(null);
     const v = this.form.getRawValue();
-    const name = v.name.trim();
+    const changes = { name: v.name.trim(), unit: v.unit };
     const byName = (a: RawMaterial, b: RawMaterial) => a.name.localeCompare(b.name);
 
     try {
       const id = this.editingId();
       if (id === null) {
-        const created = await this.service.create({
-          name,
-          unit: v.unit,
-          low_stock_threshold: v.low_stock_threshold,
-          current_stock: v.opening_stock
-        });
+        const created = await this.service.create(changes);
         this.ingredients.update(list => [...list, created].sort(byName));
       } else {
-        const updated = await this.service.update(id, {
-          name,
-          unit: v.unit,
-          low_stock_threshold: v.low_stock_threshold,
-          is_active: v.is_active
-        });
+        const updated = await this.service.update(id, changes);
         this.ingredients.update(list => list.map(m => (m.id === id ? updated : m)).sort(byName));
       }
       this.formOpen.set(false);

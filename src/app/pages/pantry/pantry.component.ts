@@ -1,21 +1,24 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AuthService } from '../../services/auth.service';
 import { RawMaterialsService } from '../../services/raw-materials.service';
 import { RawMaterial } from '../../models/raw-material';
 
 type StockStatus = 'negative' | 'low' | 'ok';
 
-// Pantry = what is on hand right now. Read-only: stock changes only
-// through Stock In, Waste Log and Stock Count. Ingredients are defined on
-// the Ingredients tab.
+// Pantry = what is on hand right now. Stock itself is read-only here: it
+// changes only through Stock In, Waste Log and Stock Count.
+// The owner can set each ingredient's low-stock alert level here.
 @Component({
   selector: 'app-pantry',
-  imports: [DecimalPipe, CurrencyPipe],
+  imports: [DecimalPipe, CurrencyPipe, ReactiveFormsModule],
   templateUrl: './pantry.component.html',
   styleUrl: './pantry.component.scss'
 })
 export class PantryComponent implements OnInit {
   private readonly service = inject(RawMaterialsService);
+  readonly isOwner = inject(AuthService).isOwner;
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -31,6 +34,12 @@ export class PantryComponent implements OnInit {
 
   readonly lowCount = computed(() => this.rows().filter(r => r.status !== 'ok').length);
 
+  // Inline editing of the alert level (owner only; RLS enforces it too).
+  readonly editingId = signal<number | null>(null);
+  readonly saving = signal(false);
+  readonly editError = signal<string | null>(null);
+  readonly alertControl = new FormControl<number | null>(null, [Validators.required, Validators.min(0)]);
+
   ngOnInit(): void {
     this.load();
   }
@@ -44,6 +53,36 @@ export class PantryComponent implements OnInit {
       this.error.set((e as Error).message);
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  startEdit(m: RawMaterial): void {
+    this.editingId.set(m.id);
+    this.alertControl.reset(m.low_stock_threshold);
+    this.editError.set(null);
+  }
+
+  cancelEdit(): void {
+    this.editingId.set(null);
+    this.editError.set(null);
+  }
+
+  async saveAlert(id: number): Promise<void> {
+    if (this.alertControl.invalid) {
+      this.alertControl.markAsTouched();
+      return;
+    }
+
+    this.saving.set(true);
+    this.editError.set(null);
+    try {
+      const updated = await this.service.update(id, { low_stock_threshold: this.alertControl.value! });
+      this.ingredients.update(list => list.map(m => (m.id === id ? updated : m)));
+      this.editingId.set(null);
+    } catch (e) {
+      this.editError.set((e as Error).message);
+    } finally {
+      this.saving.set(false);
     }
   }
 }

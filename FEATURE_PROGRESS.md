@@ -27,7 +27,7 @@ A history of every feature: what was built in each development round and what wa
 | 16 | Angular Material (UI library) | Setup | Phase 1 | Done | 2026-11-26 |
 | 17 | Dark theme | Setup | Phase 1 | Done | 2026-11-26 |
 | 5 | Auth, login & roles (owner / staff) | 1 | Phase 2 | Done | 2026-11-26 |
-| 6 | Raw materials (Ingredients + Pantry tabs) | 1 | Phase 3 | Done | 2026-11-26 |
+| 6 | Raw materials (Ingredients + Pantry tabs) | 1 | Phase 4 | Done | 2026-11-26 |
 | 7 | Stock in | 1 | Phase 2 | Done | 2026-11-26 |
 | 8 | Waste log | 1 | Phase 1 | In progress | 2026-11-26 |
 | 9 | Stock count | 1 | Phase 1 | In progress | 2026-11-26 |
@@ -195,6 +195,14 @@ A history of every feature: what was built in each development round and what wa
 - `/raw-materials` redirects to `/pantry`. Tab order: Pantry, Ingredients, Stock In (later changed to Ingredients, Pantry, Stock In at the developer's request; Pantry stays the landing page).
 - Stock In wording changed from "raw material" to "ingredient".
 - No database change: the `raw_materials` table, `RawMaterialsService` and `RawMaterial` model keep their names. The UI word is "Ingredient".
+
+### Phase 4 — 2026-11-26 — Done
+- **Ingredients** cut down to what the developer asked for: the table shows only Name, Unit and Edit (owner). The add/edit form has only Name and Unit. Removed: alert level, opening stock, the active/retire checkbox and the "Show inactive" toggle.
+- Decided by the developer:
+  - **Alert level moved to Pantry.** The owner gets "Edit alert" on each Pantry row, which edits the "Alert at" cell in place (Enter saves, Esc cancels).
+  - **No opening stock on add.** New ingredients start at 0; the first stock is entered through Stock In, or through Stock Count once it's built (a count sets stock to what's on the shelf).
+- `RawMaterialUpdate` is now a partial of name, unit and `low_stock_threshold`. `NewRawMaterial` is name and unit only.
+- Retiring an ingredient (`is_active`) has no UI for now. The column still exists, and Pantry and Stock In still hide inactive ingredients.
 
 ## 7. Stock in
 

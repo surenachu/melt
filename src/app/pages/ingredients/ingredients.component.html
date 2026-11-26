@@ -1,21 +1,10 @@
 <section class="page">
   <header class="page-header">
     <h1>Ingredients</h1>
-    <div class="actions">
-      <label class="checkbox">
-        <input type="checkbox" [checked]="showInactive()" (change)="showInactive.set(!showInactive())" />
-        Show inactive
-      </label>
-      @if (isOwner()) {
-        <button type="button" class="btn btn-primary" (click)="openAdd()">+ Add ingredient</button>
-      }
-    </div>
+    @if (isOwner()) {
+      <button type="button" class="btn btn-primary" (click)="openAdd()">+ Add ingredient</button>
+    }
   </header>
-
-  <p class="muted intro">
-    The master list of everything the kitchen uses. Stock In, Waste and Stock Count pick from this list.
-    See current stock on the Pantry tab.
-  </p>
 
   @if (formOpen()) {
     <form class="card ingredient-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
@@ -38,33 +27,10 @@
             }
           </select>
         </label>
-
-        <label class="field">
-          <span>Low-stock alert at</span>
-          <input type="number" min="0" step="0.001" formControlName="low_stock_threshold" />
-          @if (form.controls.low_stock_threshold.touched && form.controls.low_stock_threshold.invalid) {
-            <small class="field-error">Must be 0 or more.</small>
-          }
-        </label>
-
-        @if (editingId() === null) {
-          <label class="field">
-            <span>Opening stock</span>
-            <input type="number" min="0" step="0.001" formControlName="opening_stock" />
-            @if (form.controls.opening_stock.touched && form.controls.opening_stock.invalid) {
-              <small class="field-error">Must be 0 or more.</small>
-            }
-          </label>
-        } @else {
-          <label class="checkbox">
-            <input type="checkbox" formControlName="is_active" />
-            Active (untick to retire this ingredient)
-          </label>
-        }
       </div>
 
-      @if (editingId() !== null) {
-        <p class="muted hint">Stock levels change only through Stock In, Waste Log and Stock Count.</p>
+      @if (editingId() === null) {
+        <p class="muted hint">New ingredients start with 0 in stock. Add stock through Stock In.</p>
       }
 
       @if (formError()) {
@@ -87,7 +53,7 @@
       Could not load ingredients: {{ error() }}
       <button type="button" class="btn btn-small" (click)="load()">Retry</button>
     </p>
-  } @else if (visibleIngredients().length === 0) {
+  } @else if (ingredients().length === 0) {
     <p class="muted">No ingredients yet.</p>
   } @else {
     <div class="table-wrap card">
@@ -96,26 +62,16 @@
           <tr>
             <th>Name</th>
             <th>Unit</th>
-            <th class="num">Low-stock alert at</th>
-            <th>Status</th>
             @if (isOwner()) {
               <th></th>
             }
           </tr>
         </thead>
         <tbody>
-          @for (m of visibleIngredients(); track m.id) {
-            <tr [class.inactive]="!m.is_active">
+          @for (m of ingredients(); track m.id) {
+            <tr>
               <td>{{ m.name }}</td>
               <td>{{ m.unit }}</td>
-              <td class="num">{{ m.low_stock_threshold | number: '1.0-3' }} {{ m.unit }}</td>
-              <td>
-                @if (m.is_active) {
-                  <span class="badge badge-ok">Active</span>
-                } @else {
-                  <span class="badge">Inactive</span>
-                }
-              </td>
               @if (isOwner()) {
                 <td class="num">
                   <button type="button" class="btn btn-small" (click)="openEdit(m)">Edit</button>

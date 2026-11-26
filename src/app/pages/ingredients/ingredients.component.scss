@@ -1,8 +1,3 @@
-.intro {
-  margin: -4px 0 16px;
-  font-size: 0.9rem;
-}
-
 .ingredient-form {
   margin-bottom: 24px;
 
@@ -16,7 +11,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 16px;
-  align-items: end;
+  align-items: start;
 }
 
 .hint {
@@ -33,8 +28,4 @@
   justify-content: flex-end;
   gap: 8px;
   margin-top: 16px;
-}
-
-tr.inactive td {
-  color: var(--muted);
 }
