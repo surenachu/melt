@@ -31,7 +31,7 @@
               <tr>
                 <th>Ingredient</th>
                 <th class="num">Expected</th>
-                <th class="num">Counted</th>
+                <th class="center">Counted</th>
                 <th class="num">Difference</th>
               </tr>
             </thead>
@@ -42,8 +42,8 @@
                   <td class="num">
                     <app-qty [value]="r.ingredient.current_stock" [unit]="r.ingredient.unit" />
                   </td>
-                  <td class="num">
-                    <span class="unit-input">
+                  <td class="center">
+                    <span class="qty-input">
                       <input
                         type="number"
                         min="0"
@@ -51,7 +51,7 @@
                         [formControl]="sheet.at(r.index)"
                         [attr.aria-label]="'Counted ' + r.ingredient.name"
                       />
-                      <span class="unit-suffix">{{ r.ingredient.unit | unitLabel }}</span>
+                      <span class="qty-unit">{{ r.ingredient.unit | unitLabel }}</span>
                     </span>
                   </td>
                   <td class="num">
@@ -129,7 +129,7 @@
                 </td>
                 <td class="num">
                   @if (editingId() === c.id) {
-                    <span class="unit-input">
+                    <span class="qty-input">
                       <input
                         type="number"
                         min="0"
@@ -139,7 +139,7 @@
                         (keydown.enter)="saveEdit(c.id)"
                         (keydown.escape)="cancelEdit()"
                       />
-                      <span class="unit-suffix">{{ c.raw_materials?.unit | unitLabel }}</span>
+                      <span class="qty-unit">{{ c.raw_materials?.unit | unitLabel }}</span>
                     </span>
                   } @else {
                     <app-qty [value]="c.counted_quantity" [unit]="c.raw_materials?.unit" />

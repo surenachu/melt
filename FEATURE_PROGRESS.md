@@ -27,7 +27,7 @@ A history of every feature: what was built in each development round and what wa
 | 16 | Angular Material (UI library) | Setup | Phase 1 | Done | 2026-11-26 |
 | 17 | Dark theme | Setup | Phase 1 | Done | 2026-11-26 |
 | 18 | Table pagination | Setup | Phase 2 | Done | 2026-11-26 |
-| 19 | Quantity column alignment | Setup | Phase 2 | Done | 2026-11-26 |
+| 19 | Quantity column alignment | Setup | Phase 3 | Done | 2026-11-26 |
 | 5 | Auth, login & roles (owner / staff) | 1 | Phase 2 | Done | 2026-11-26 |
 | 6 | Raw materials (Ingredients + Pantry tabs) | 1 | Phase 6 | Done | 2026-11-26 |
 | 7 | Stock in | 1 | Phase 2 | Done | 2026-11-26 |
@@ -114,6 +114,10 @@ A history of every feature: what was built in each development round and what wa
 - Problem (developer's screenshot of Stock Count): in the Counted column the input box with a loose unit label after it didn't line up with the right-aligned "COUNTED" header, and looked messy.
 - New shared `.unit-input` style (styles.scss): the unit sits **inside** the input box as a suffix (`[   9.5  kg ]`), so it's one bordered box of fixed width whose right edge lines up with the header. It has a focus ring on the whole box and a red border when invalid (`:has()`).
 - Used for the Stock Count sheet, Stock Count history correction and the Pantry alert-level edit. The old per-screen `.count-input` / `.alert-edit` styles were removed.
+
+### Phase 3 — 2026-11-26 — Done
+- The developer didn't like the unit inside the box. They chose (from mockups) a **centred column**: the Stock Count sheet's "Counted" header and cells are centred (`th.center` / `td.center`), with the box followed by its unit.
+- `.unit-input` was replaced by the shared `.qty-input` (a bordered input followed by the fixed-width `.qty-unit` slot, so the boxes line up down the column). It's used for the count sheet, the count correction and the Pantry alert edit.
 
 ## 18. Table pagination
 

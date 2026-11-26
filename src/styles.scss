@@ -290,48 +290,41 @@ table {
   color: var(--muted);
 }
 
-/* Number input with its unit inside the box, used inside table cells:
-     <span class="unit-input"><input type="number" ... /><span class="unit-suffix">kg</span></span>
-   The whole thing is one bordered box, so its right edge lines up with a
-   right-aligned column header. */
-.unit-input {
+/* Number input followed by its unit, used inside table cells:
+     <span class="qty-input"><input type="number" ... /><span class="qty-unit">kg</span></span>
+   The unit uses the same fixed-width .qty-unit slot, so the boxes line up
+   with each other down a column. */
+.qty-input {
   display: inline-flex;
   align-items: center;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  overflow: hidden;
+  white-space: nowrap;
 
   input {
-    width: 84px;
-    min-width: 0;
-    padding: 5px 6px 5px 10px;
-    border: none;
-    background: transparent;
+    width: 90px;
+    padding: 5px 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
     color: var(--text);
     font: inherit;
     font-variant-numeric: tabular-nums;
     text-align: right;
-    outline: none;
-  }
 
-  .unit-suffix {
-    width: 3.6em; // same slot as .qty-unit, so every box is the same width
-    padding-right: 8px;
-    font-size: 0.85em;
-    color: var(--muted);
-    text-align: left;
-    white-space: nowrap;
-  }
+    &:focus {
+      outline: 2px solid var(--brand);
+      outline-offset: -1px;
+    }
 
-  &:focus-within {
-    outline: 2px solid var(--brand);
-    outline-offset: -1px;
+    &.ng-touched.ng-invalid {
+      border-color: var(--danger);
+    }
   }
+}
 
-  &:has(input.ng-touched.ng-invalid) {
-    border-color: var(--danger);
-  }
+/* Centred table column (header and cells), e.g. Stock Count's Counted column. */
+table th.center,
+table td.center {
+  text-align: center;
 }
 
 // Paginator floating below a table: a capsule aligned to the right edge of

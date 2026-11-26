@@ -45,7 +45,7 @@
 
               <td class="num">
                 @if (editingId() === r.id) {
-                  <span class="unit-input">
+                  <span class="qty-input">
                     <input
                       type="number"
                       min="0"
@@ -55,7 +55,7 @@
                       (keydown.enter)="saveAlert(r.id)"
                       (keydown.escape)="cancelEdit()"
                     />
-                    <span class="unit-suffix">{{ r.unit | unitLabel }}</span>
+                    <span class="qty-unit">{{ r.unit | unitLabel }}</span>
                   </span>
                 } @else {
                   <app-qty [value]="r.low_stock_threshold" [unit]="r.unit" />
