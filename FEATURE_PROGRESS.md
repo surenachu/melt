@@ -113,6 +113,7 @@ A history of every feature: what was built in each development round and what wa
 
 ### Phase 2 — 2026-11-26 — Done
 - The paginator is no longer attached to the table's bottom edge (developer's request). It now **floats below the table** as a separate centred capsule (`.floating-paginator` in styles.scss): fit-content width, fully rounded ends, its own surface background, a border and a shadow, with a 16px gap above. It scrolls sideways on very narrow phones.
+- Then moved from centred to **right-aligned** (lines up with the table's right edge), at the developer's request.
 - In all three templates, `<mat-paginator class="floating-paginator">` now comes after the `.table-wrap` card instead of inside it. The Material paginator background override is now `var(--surface)` (it was transparent).
 
 ## 17. Dark theme

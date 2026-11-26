@@ -269,12 +269,12 @@ table {
   }
 }
 
-// Paginator floating below a table: a centred capsule with its own shadow,
-// separate from the table card (like the tab tray).
+// Paginator floating below a table: a capsule aligned to the right edge of
+// the table, with its own shadow, separate from the table card.
 .floating-paginator.mat-mdc-paginator {
   width: fit-content;
   max-width: 100%;
-  margin: 16px auto 0;
+  margin: 16px 0 0 auto; // auto left margin pushes it to the right
   padding: 0 12px;
   border: 1px solid var(--border);
   border-radius: 999px;
