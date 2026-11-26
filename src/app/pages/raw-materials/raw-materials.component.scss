@@ -1,0 +1,36 @@
+.material-form {
+  margin-bottom: 24px;
+
+  h2 {
+    margin: 0 0 16px;
+    font-size: 1.1rem;
+  }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  align-items: end;
+}
+
+.hint {
+  margin: 12px 0 0;
+  font-size: 0.85rem;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.negative {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+tr.inactive td {
+  color: var(--muted);
+}

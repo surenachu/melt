@@ -71,9 +71,19 @@ Login, Dashboard, Raw Materials, Menu & Recipes, Stock In, Waste Log, Upload Sal
 - Environments: `environment.ts` (production, used by `ng build`) and `environment.development.ts` (used by `ng serve`) both hold supabaseUrl + publishable key. Production build verified passing.
 - `src/app/services/supabase.service.ts`: single shared client (`providedIn: 'root'`, `readonly client`). Inject this service everywhere; never call createClient elsewhere.
 - Git repo initialised on `main` (identity: surendranath / buvaneshsurendranath@gmail.com). Commits: initial setup; env + service fix. No remote yet.
-- Phase 1 SQL written (`supabase/migrations/20261126000001_phase1_inventory.sql`): profiles, raw_materials (7 seeded, sauces not yet), stock_in, waste_log, stock_counts, triggers, RLS. Status: NOT YET RUN in Supabase. The developer runs it in the SQL Editor; there is no Supabase CLI link.
-- After running it, the developer must: (1) turn off public sign-ups (Authentication > Sign In / Providers > "Allow new users to sign up"), because every new user becomes staff automatically; (2) create their own user and promote it with `update public.profiles set role = 'owner' where id = (select id from auth.users where email = '...');`.
-- Next: confirm the script ran, then the Angular side: login screen, auth guard, Raw Materials screen.
+- Phase 1 SQL (`supabase/migrations/20261126000001_phase1_inventory.sql`) has RUN successfully in Supabase. 7 raw materials seeded (sauces not yet). The developer's account is the owner. The developer runs migrations by hand in the SQL Editor; there is no Supabase CLI link.
+- Keep public sign-ups OFF in Supabase Auth: every new user becomes staff automatically. Add staff via Authentication > Users > Add user / Invite. Promote someone to owner with `update public.profiles set role = 'owner' where id = (select id from auth.users where email = '...');`.
+- Angular side (2026-11-26): Login screen, auth guards, top bar with sign out, Raw Materials screen (list for everyone; owner can add and edit). Production build and unit tests pass. Not yet tested by hand against the live project.
+- Next: Stock In screen, then Waste Log, then Stock Count.
+
+## Angular app structure
+- `src/app/models/`: TypeScript interfaces that mirror the DB tables.
+- `src/app/services/`: `SupabaseService` (the single client), `AuthService` (session, profile and `isOwner` signals; `ready` promise; redirects to /login on SIGNED_OUT), one data service per table (e.g. `RawMaterialsService`). Data services throw readable `Error`s; components try/catch.
+- `src/app/guards/auth.guards.ts`: `authGuard` (needs session + profile) and `guestGuard` (login page). Guards only control what is shown; RLS is the real security.
+- `src/app/pages/<screen>/`: one standalone component per screen. Use signals for state, reactive forms, and the `@if`/`@for` control flow.
+- `src/styles.scss`: shared design (CSS variables, `.btn`, `.card`, `.field`, tables, `.badge`). Component SCSS holds only screen-specific styles (budget 4 kB).
+- Owner-only UI is hidden with `isOwner()`, but the database must also enforce every rule.
+- Bundle budget raised to 750 kB warning / 1.5 MB error because supabase-js is large.
 
 ## Dev environment notes
 - Git is at `C:\Program Files\Git\cmd`. If `git` is not recognised in a shell, prepend it: `$env:Path = "C:\Program Files\Git\cmd;" + $env:Path` (restarting VS Code also fixes it).

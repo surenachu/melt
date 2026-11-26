@@ -1,0 +1,39 @@
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding: 12px 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  font-weight: 700;
+  color: var(--brand);
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+  flex: 1;
+
+  a {
+    color: var(--text);
+    text-decoration: none;
+    padding: 4px 0;
+    border-bottom: 2px solid transparent;
+
+    &.active {
+      border-bottom-color: var(--brand);
+      font-weight: 600;
+    }
+  }
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.9rem;
+}

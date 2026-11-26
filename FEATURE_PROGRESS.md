@@ -24,8 +24,8 @@ A history of every feature: what was built in each development round and what wa
 | 2 | Supabase client & environments | Setup | Phase 2 | Done | 2026-11-26 |
 | 3 | Version control (git) | Setup | Phase 1 | Done | 2026-11-26 |
 | 4 | Project documentation | Setup | Phase 4 | Done | 2026-11-26 |
-| 5 | Auth, login & roles (owner / staff) | 1 | Phase 1 | In progress | 2026-11-26 |
-| 6 | Raw materials | 1 | Phase 1 | In progress | 2026-11-26 |
+| 5 | Auth, login & roles (owner / staff) | 1 | Phase 2 | Done | 2026-11-26 |
+| 6 | Raw materials | 1 | Phase 2 | Done | 2026-11-26 |
 | 7 | Stock in | 1 | Phase 1 | In progress | 2026-11-26 |
 | 8 | Waste log | 1 | Phase 1 | In progress | 2026-11-26 |
 | 9 | Stock count | 1 | Phase 1 | In progress | 2026-11-26 |
@@ -87,7 +87,7 @@ A history of every feature: what was built in each development round and what wa
 
 > Features 5–9 below share one SQL file for their Phase 1:
 > `supabase/migrations/20261126000001_phase1_inventory.sql`.
-> It is written but **not yet run** in Supabase. Each feature stays In progress until the script has run and its screen is built.
+> It was **run successfully** in Supabase on 2026-11-26. Each feature stays In progress until its screen is built.
 
 ## 5. Auth, login & roles (owner / staff)
 
@@ -98,6 +98,14 @@ A history of every feature: what was built in each development round and what wa
 - Setup still to do in the dashboard: turn off public sign-ups and promote the owner's account (steps in CLAUDE.md).
 - Not built yet: login screen, auth guard.
 
+### Phase 2 — 2026-11-26 — Done
+- Migration run in Supabase. The developer's account was promoted to owner and public sign-ups were turned off.
+- `AuthService`: `session`, `profile` and `isOwner` signals; a `ready` promise so guards wait for the saved session after a refresh; redirects to /login on sign out or session expiry.
+- Login screen (email + password, friendly errors). A user with no profile is signed out with a message.
+- `authGuard` / `guestGuard`; routes `/login` and `/raw-materials` (the landing page until the Dashboard exists).
+- Top bar with nav, user name and role, and Sign out.
+- Verified: production build and unit tests pass. Not yet tested by hand against the live project.
+
 ## 6. Raw materials
 
 ### Phase 1 — 2026-11-26 — In progress (database only)
@@ -106,6 +114,12 @@ A history of every feature: what was built in each development round and what wa
 - `current_stock` is kept up to date by triggers, and `cost_per_unit` comes from the latest delivery.
 - Seeded 7 materials (Chicken, Beef, Buns, Focaccia, Cheese, Fries, Oil) with zero stock. Sauces will be added once their names are known.
 - Not built yet: Raw Materials screen; opening stock from the shop owner.
+
+### Phase 2 — 2026-11-26 — Done
+- Raw Materials screen: table of name, current stock, alert level, cost per unit and status (OK / Low / Negative / Inactive). A "Show inactive" toggle reveals retired materials.
+- Owner only: add a material (with opening stock) and edit name, unit, alert level and active flag. Stock and cost per unit can't be edited here; triggers keep them up to date.
+- `RawMaterialsService` turns database errors into readable messages (duplicate name, no permission).
+- Still needed: real opening stock values and sauce names from the shop owner.
 
 ## 7. Stock in
 

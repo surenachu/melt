@@ -1,0 +1,135 @@
+<section class="page">
+  <header class="page-header">
+    <h1>Raw Materials</h1>
+    <div class="actions">
+      <label class="checkbox">
+        <input type="checkbox" [checked]="showInactive()" (change)="showInactive.set(!showInactive())" />
+        Show inactive
+      </label>
+      @if (isOwner()) {
+        <button type="button" class="btn btn-primary" (click)="openAdd()">+ Add material</button>
+      }
+    </div>
+  </header>
+
+  @if (formOpen()) {
+    <form class="card material-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <h2>{{ editingId() === null ? 'Add raw material' : 'Edit raw material' }}</h2>
+
+      <div class="form-grid">
+        <label class="field">
+          <span>Name</span>
+          <input type="text" formControlName="name" />
+          @if (form.controls.name.touched && form.controls.name.invalid) {
+            <small class="field-error">Name is required (max 50 characters).</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Unit</span>
+          <select formControlName="unit">
+            @for (u of units; track u) {
+              <option [value]="u">{{ u }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Low-stock alert at</span>
+          <input type="number" min="0" step="0.001" formControlName="low_stock_threshold" />
+          @if (form.controls.low_stock_threshold.touched && form.controls.low_stock_threshold.invalid) {
+            <small class="field-error">Must be 0 or more.</small>
+          }
+        </label>
+
+        @if (editingId() === null) {
+          <label class="field">
+            <span>Opening stock</span>
+            <input type="number" min="0" step="0.001" formControlName="opening_stock" />
+            @if (form.controls.opening_stock.touched && form.controls.opening_stock.invalid) {
+              <small class="field-error">Must be 0 or more.</small>
+            }
+          </label>
+        } @else {
+          <label class="checkbox">
+            <input type="checkbox" formControlName="is_active" />
+            Active (untick to retire this material)
+          </label>
+        }
+      </div>
+
+      @if (editingId() !== null) {
+        <p class="muted hint">Stock levels change only through Stock In, Waste Log and Stock Count.</p>
+      }
+
+      @if (formError()) {
+        <p class="alert">{{ formError() }}</p>
+      }
+
+      <div class="form-actions">
+        <button type="button" class="btn" (click)="closeForm()" [disabled]="saving()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : 'Save' }}
+        </button>
+      </div>
+    </form>
+  }
+
+  @if (loading()) {
+    <p class="muted">Loading…</p>
+  } @else if (error()) {
+    <p class="alert">
+      Could not load raw materials: {{ error() }}
+      <button type="button" class="btn" (click)="load()">Retry</button>
+    </p>
+  } @else if (visibleMaterials().length === 0) {
+    <p class="muted">No raw materials yet.</p>
+  } @else {
+    <div class="table-wrap card">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th class="num">Current stock</th>
+            <th class="num">Alert at</th>
+            <th class="num">Cost / unit</th>
+            <th>Status</th>
+            @if (isOwner()) {
+              <th></th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (m of visibleMaterials(); track m.id) {
+            <tr [class.inactive]="!m.is_active">
+              <td>{{ m.name }}</td>
+              <td class="num" [class.negative]="m.current_stock < 0">
+                {{ m.current_stock | number: '1.0-3' }} {{ m.unit }}
+              </td>
+              <td class="num">{{ m.low_stock_threshold | number: '1.0-3' }} {{ m.unit }}</td>
+              <td class="num">
+                {{ m.cost_per_unit > 0 ? (m.cost_per_unit | currency: 'INR') : '—' }}
+              </td>
+              <td>
+                @if (!m.is_active) {
+                  <span class="badge">Inactive</span>
+                } @else if (m.current_stock < 0) {
+                  <span class="badge badge-danger">Negative</span>
+                } @else if (isLow(m)) {
+                  <span class="badge badge-warn">Low</span>
+                } @else {
+                  <span class="badge badge-ok">OK</span>
+                }
+              </td>
+              @if (isOwner()) {
+                <td class="num">
+                  <button type="button" class="btn btn-small" (click)="openEdit(m)">Edit</button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
