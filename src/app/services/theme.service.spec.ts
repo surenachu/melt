@@ -96,6 +96,12 @@ describe('Theme colours', () => {
           '--danger',
           '--warn',
           '--ok',
+          '--header-bg',
+          '--header-text',
+          '--tray-bg',
+          '--tray-icon',
+          '--tray-active',
+          '--tray-glow-edge',
           '--mat-sys-surface', // Material's own colours follow too
           '--mat-sys-on-surface',
           '--mat-sys-primary'

@@ -86,8 +86,11 @@ html {
 // App design tokens (used by our own styles): light-dark(light, dark)
 // ---------------------------------------------------------------------
 :root {
-  --brand: light-dark(#c2410c, #fb923c);
-  --brand-dark: light-dark(#9a3412, #fdba74); // primary button hover
+  // Main action colour (filled buttons, selected chips, highlights).
+  // Light theme: calm charcoal (the developer found the orange-red too
+  // vibrant). Dark theme: Melt orange.
+  --brand: light-dark(#2f2b28, #fb923c);
+  --brand-dark: light-dark(#45403c, #fdba74); // primary button hover
   --on-brand: light-dark(#ffffff, #1c1917); // text on a brand-coloured fill
   --text: light-dark(#1f2937, #e7e5e4);
   --muted: light-dark(#6b7280, #a8a29e);
@@ -101,25 +104,27 @@ html {
   --ok: light-dark(#166534, #4ade80);
   --ok-bg: light-dark(#dcfce7, #11291b);
   --shadow: light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.4));
-  // Header follows the Melt logo: black with white text in BOTH themes.
-  --header-bg: #000000;
-  --header-text: #f2f2f2;
-  --header-muted: #b5b5b5;
-  --header-border: light-dark(#000000, #26282c);
-  --header-button: #1d1f23;
-  --header-button-hover: #2a2d32;
-  // Icon tray (tabs): dark in both themes, like the header. A glowing white
-  // capsule surrounds the active tab.
-  --tray-bg: light-dark(#17191c, #1d1f23);
-  --tray-border: light-dark(#17191c, #2c2f34);
-  --tray-icon: #8b8f96;
-  --tray-icon-hover: #d4d6da;
-  --tray-active: #c8cbd0; // active tab's icon + name: soft light grey (pure white was too glaring)
-  // Active tab's neon capsule: bright tube, tight core glow, faint outer fade.
-  --tray-glow-edge: rgb(255 255 255 / 1);
-  --tray-glow-core: rgb(255 255 255 / 0.75);
-  --tray-glow-soft: rgb(255 255 255 / 0.35);
-  --tray-scroll-hint: rgb(255 255 255 / 0.28); // edge glow: "more tabs this way" (phones)
+  // Header: light theme = white bar with charcoal "MELT" and a thin border
+  // (black felt too heavy); dark theme = black, like the Melt logo.
+  --header-bg: light-dark(#ffffff, #000000);
+  --header-text: light-dark(#2f2b28, #f2f2f2);
+  --header-muted: light-dark(#78716c, #b5b5b5);
+  --header-border: light-dark(#e7e5e4, #26282c);
+  --header-button: light-dark(#f5f5f4, #1d1f23);
+  --header-button-hover: light-dark(#ebe9e7, #2a2d32);
+  // Icon tray (tabs): light theme = white tray, grey icons, a soft charcoal
+  // capsule outline around the active tab; dark theme = dark tray with a
+  // neon white capsule.
+  --tray-bg: light-dark(#ffffff, #1d1f23);
+  --tray-border: light-dark(#e7e5e4, #2c2f34);
+  --tray-icon: light-dark(#8a8580, #8b8f96);
+  --tray-icon-hover: light-dark(#3f3a36, #d4d6da);
+  --tray-active: light-dark(#2f2b28, #c8cbd0); // active tab's icon + name
+  // Active tab capsule: edge, tight core glow, faint outer fade.
+  --tray-glow-edge: light-dark(rgb(47 43 40 / 0.55), rgb(255 255 255 / 1));
+  --tray-glow-core: light-dark(rgb(47 43 40 / 0.12), rgb(255 255 255 / 0.75));
+  --tray-glow-soft: light-dark(rgb(47 43 40 / 0.05), rgb(255 255 255 / 0.35));
+  --tray-scroll-hint: light-dark(rgb(47 43 40 / 0.14), rgb(255 255 255 / 0.28)); // edge hint on phones
   --radius: 12px; // matches the Material fields
   --header-height: 64px;
   --page-top-gap: 24px; // space under the header; shared by .page and the tab bar

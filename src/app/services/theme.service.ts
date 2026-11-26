@@ -5,6 +5,10 @@ export type ThemeMode = 'system' | 'light' | 'dark';
 
 // Must match the inline script in index.html.
 const STORAGE_KEY = 'melt-theme';
+// Header background per theme (--header-bg in styles.scss), used for the
+// phone browser bar colour.
+const HEADER_LIGHT = '#ffffff';
+const HEADER_DARK = '#000000';
 
 // Light / dark theme. 'system' follows the device setting.
 // The choice is saved in this browser only (localStorage): it's a
@@ -27,6 +31,12 @@ export class ThemeService {
       this.document
         .querySelector('meta[name="color-scheme"]')
         ?.setAttribute('content', mode === 'system' ? 'light dark' : mode);
+      // Phone browser bar = header colour. In System mode each meta keeps
+      // its own colour (it has a prefers-color-scheme media query).
+      this.document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach(meta => {
+        const forDark = mode === 'dark' || (mode === 'system' && meta.media.includes('dark'));
+        meta.content = forDark ? HEADER_DARK : HEADER_LIGHT;
+      });
       save(mode);
     });
   }
