@@ -100,6 +100,12 @@ Naming (decided by the developer, 2026-11-26): in the UI, raw materials are call
 - Owner-only UI is hidden with `isOwner()`, but the database must also enforce every rule.
 - Bundle budget raised to 750 kB warning / 1.5 MB error because supabase-js is large.
 
+## Deployment
+- Hosting: Vercel, connected to the GitHub repo (Angular is detected automatically; build `ng build`, output `dist/melt/browser`). Each push to `main` redeploys.
+- `vercel.json` rewrites every path to `/index.html` so refreshing or opening deep links (/pantry, /stock-in…) works. Real files (JS, CSS, icons) are still served directly.
+- Supabase > Authentication > URL Configuration must list the live Vercel address (Site URL + Redirect URLs), or login on the live site fails.
+- Only the publishable key is in the repo. Checked before the first push (2026-11-26): no secret key, service-role key, DB password or .env in the code or history.
+
 ## Dev environment notes
 - Git is at `C:\Program Files\Git\cmd`. If `git` is not recognised in a shell, prepend it: `$env:Path = "C:\Program Files\Git\cmd;" + $env:Path` (restarting VS Code also fixes it).
 - LF→CRLF warnings on commit are harmless.
