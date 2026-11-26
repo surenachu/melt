@@ -88,10 +88,11 @@ html {
 // ---------------------------------------------------------------------
 :root {
   // Main action colour (filled buttons, selected chips, highlights).
-  // Light theme: calm charcoal (the developer found the orange-red too
-  // vibrant). Dark theme: Melt orange.
-  --brand: light-dark(#2f2b28, #fb923c);
-  --brand-dark: light-dark(#45403c, #fdba74); // primary button hover
+  // Light theme: soft warm grey (orange-red was too vibrant, near-black
+  // charcoal too heavy; white text still reads clearly on it). Dark theme:
+  // Melt orange.
+  --brand: light-dark(#5f5a55, #fb923c);
+  --brand-dark: light-dark(#4b4642, #fdba74); // primary button hover
   --on-brand: light-dark(#ffffff, #1c1917); // text on a brand-coloured fill
   --text: light-dark(#1f2937, #e7e5e4);
   --muted: light-dark(#6b7280, #a8a29e);
