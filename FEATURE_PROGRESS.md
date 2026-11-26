@@ -29,7 +29,7 @@ A history of every feature: what was built in each development round and what wa
 | 18 | Table pagination | Setup | Phase 3 | Done | 2026-11-26 |
 | 19 | Quantity column alignment | Setup | Phase 4 | Done | 2026-11-27 |
 | 20 | Deployment (GitHub + Vercel) | Setup | Phase 1 | Done | 2026-11-26 |
-| 5 | Auth, login & roles (owner / staff) | 1 | Phase 13 | Done | 2026-11-27 |
+| 5 | Auth, login & roles (owner / staff) | 1 | Phase 14 | Done | 2026-11-27 |
 | 6 | Raw materials (Ingredients + Pantry tabs) | 1 | Phase 6 | Done | 2026-11-26 |
 | 7 | Stock in | 1 | Phase 2 | Done | 2026-11-26 |
 | 8 | Waste log | 1 | Phase 2 | Done | 2026-11-26 |
@@ -225,6 +225,12 @@ A history of every feature: what was built in each development round and what wa
 ### Phase 7 — 2026-11-26 — Done
 - Replaced the left sidebar with a horizontal tab bar: a floating card centred below the header with the tabs in a row, and the page content below it. Same layout on every screen size; on phones the tabs scroll sideways.
 - Class renamed from `.sidebar` to `.tab-bar`, and the app shell switched from a two-column grid to a single column.
+
+### Phase 14 — 2026-11-27 — Done
+- Bug (found by the developer on a phone): the tray only scrolled when the swipe started in the thin strip below the icons, not on the icons.
+- Cause: `matTooltip` on each tab. On touch devices it sets an inline `touch-action: none` on its element (for long-press tooltips), which blocks native scrolling from that element.
+- Fix: `matTooltipTouchGestures="off"` on the tabs (desktop hover tooltips unchanged; `aria-label` still names each tab), plus `touch-action: manipulation` on the tabs so swipes can pan both ways.
+- Rule for later: any element with `matTooltip` inside a scrolling area needs `matTooltipTouchGestures="off"`.
 
 ### Phase 13 — 2026-11-27 — Done
 - Proper sideways scrolling for the tab tray on phones (developer's request; 7 tabs no longer fit):

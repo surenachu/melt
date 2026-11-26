@@ -146,6 +146,10 @@
   a {
     position: relative;
     flex-shrink: 0; // never squash a tab; scroll instead
+    // Swiping that starts on a tab must scroll the tray. (matTooltip's touch
+    // handling used to set touch-action: none here; it's turned off in the
+    // template with matTooltipTouchGestures="off".)
+    touch-action: manipulation; // pan both ways (tray sideways, page up/down); no double-tap zoom delay
     scroll-snap-align: center;
     display: flex;
     align-items: center;
