@@ -36,6 +36,11 @@ html {
     container-background-color: var(--surface)
   ));
 
+  // Rounder outline fields everywhere (Material's default is 4px).
+  @include mat.form-field-overrides((
+    outlined-container-shape: 12px
+  ));
+
   // Filled (primary) buttons use the exact Melt brand orange in both themes.
   @include mat.button-overrides((
     filled-container-color: var(--brand),

@@ -24,7 +24,7 @@ A history of every feature: what was built in each development round and what wa
 | 2 | Supabase client & environments | Setup | Phase 2 | Done | 2026-11-26 |
 | 3 | Version control (git) | Setup | Phase 1 | Done | 2026-11-26 |
 | 4 | Project documentation | Setup | Phase 4 | Done | 2026-11-26 |
-| 16 | Angular Material (UI library) | Setup | Phase 2 | Done | 2026-11-27 |
+| 16 | Angular Material (UI library) | Setup | Phase 3 | Done | 2026-11-27 |
 | 17 | Dark theme | Setup | Phase 1 | Done | 2026-11-26 |
 | 18 | Table pagination | Setup | Phase 3 | Done | 2026-11-26 |
 | 19 | Quantity column alignment | Setup | Phase 4 | Done | 2026-11-27 |
@@ -114,6 +114,9 @@ A history of every feature: what was built in each development round and what wa
 - Shared setup `utils/material-forms.ts` (`MATERIAL_FORM_PROVIDERS`), provided by each screen.
 - Bundle: putting these defaults in app.config and Material buttons in the header pushed the first download to 872 kB, over the 750 kB budget. They now live on the lazy screens, and the profile menu became `components/profile-menu`, loaded with `@defer` on first open. The first download is now 696 kB.
 - Removed from styles.scss: `.btn*`, `.field`, `.field-error`, `.checkbox` and `.qty-input`. `.form-grid`, `.form-actions` and `.row-actions` are now shared there instead of copied into each screen.
+
+### Phase 3 — 2026-11-27 — Done
+- Rounder fields (developer's request): every outline field's corner radius went from Material's 4px to **12px**, set once in styles.scss (`mat.form-field-overrides((outlined-container-shape: 12px))`). This covers form fields, table fields and the date-range field.
 
 ## 20. Deployment (GitHub + Vercel)
 
