@@ -24,6 +24,7 @@ A history of every feature: what was built in each development round and what wa
 | 2 | Supabase client & environments | Setup | Phase 2 | Done | 2026-11-26 |
 | 3 | Version control (git) | Setup | Phase 1 | Done | 2026-11-26 |
 | 4 | Project documentation | Setup | Phase 4 | Done | 2026-11-26 |
+| 16 | Angular Material (UI library) | Setup | Phase 1 | Done | 2026-11-26 |
 | 5 | Auth, login & roles (owner / staff) | 1 | Phase 2 | Done | 2026-11-26 |
 | 6 | Raw materials (Ingredients + Pantry tabs) | 1 | Phase 3 | Done | 2026-11-26 |
 | 7 | Stock in | 1 | Phase 2 | Done | 2026-11-26 |
@@ -88,6 +89,16 @@ A history of every feature: what was built in each development round and what wa
 > Features 5–9 below share one SQL file for their Phase 1:
 > `supabase/migrations/20261126000001_phase1_inventory.sql`.
 > It was **run successfully** in Supabase on 2026-11-26. Each feature stays In progress until its screen is built.
+
+## 16. Angular Material (UI library)
+
+### Phase 1 — 2026-11-26 — Done (setup only)
+- Installed `@angular/material` and `@angular/cdk` 19.2.19, matching Angular 19.2. Configured by hand instead of `ng add`, so every change is visible.
+- `src/styles.scss`: Material 3 theme with `mat.theme()`: orange primary (brand), red tertiary, Roboto, default density, light colour scheme. The body font changed to Roboto.
+- `app.config.ts`: `provideAnimationsAsync()`.
+- `index.html`: Roboto and Material Icons fonts from Google Fonts; `mat-typography` class on body.
+- Verified: production build and unit tests pass.
+- Not done yet: existing screens (Login, Pantry, Ingredients, Stock In, app shell) still use our own CSS; they need migrating to Material components.
 
 ## 5. Auth, login & roles (owner / staff)
 

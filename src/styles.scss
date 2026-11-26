@@ -1,6 +1,28 @@
 /* Global styles shared by every screen. Component .scss files hold only
    what is specific to that screen. */
 
+// ---------------------------------------------------------------------
+// Angular Material theme (Material 3)
+// ---------------------------------------------------------------------
+// mat.theme() creates CSS variables (--mat-sys-primary, etc.) that every
+// Material component reads. Orange matches the Melt brand colour.
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light; // light theme only for now
+  @include mat.theme((
+    color: (
+      primary: mat.$orange-palette,
+      tertiary: mat.$red-palette
+    ),
+    typography: Roboto,
+    density: 0
+  ));
+}
+
+// ---------------------------------------------------------------------
+// App design tokens (used by our own styles)
+// ---------------------------------------------------------------------
 :root {
   --brand: #c2410c;
   --brand-dark: #9a3412;
@@ -17,7 +39,7 @@
   --ok-bg: #dcfce7;
   --radius: 8px;
   --header-height: 56px;
-  --page-top-gap: 24px; // space under the header; shared by .page and the sidebar
+  --page-top-gap: 24px; // space under the header; shared by .page and the tab bar
 }
 
 *,
@@ -28,7 +50,7 @@
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: Roboto, 'Helvetica Neue', sans-serif; // Material's font
   color: var(--text);
   background: var(--bg);
 }

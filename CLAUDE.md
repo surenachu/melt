@@ -7,7 +7,8 @@ Inventory and sales tracking app for the Melt burger outlet on KNK Road, Chennai
 Angular front-end developer, new to backend (some past core PHP/MySQL experience). Explain backend concepts, SQL and security decisions briefly as you go. Prefer simple, readable code.
 
 ## Tech stack
-- Angular (standalone components), SCSS, no SSR/SSG
+- Angular 19 (standalone components), SCSS, no SSR/SSG
+- Angular Material + CDK 19.2 (added 2026-11-26 at the developer's request). Material 3 theme in `src/styles.scss` via `mat.theme()` (primary orange, tertiary red, Roboto, light only); `provideAnimationsAsync()` in app.config; Roboto + Material Icons fonts in index.html; `<body class="mat-typography">`. Import only the Material modules a component uses (e.g. `MatButtonModule`) in that component's `imports`. Use Material components for new UI. Existing screens still use our own `.btn`/`.field`/table styles until they are migrated.
 - Supabase (project: melt-inventory, region ap-south-1 Mumbai): Postgres, Auth, Storage, Data API
 - @supabase/supabase-js installed
 - Backend logic: SQL (tables, functions, triggers, RLS policies); Supabase Edge Functions in TypeScript if needed
