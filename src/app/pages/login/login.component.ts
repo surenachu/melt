@@ -37,7 +37,7 @@ export class LoginComponent {
     if (message) {
       this.error.set(message);
     } else {
-      this.router.navigate(['/raw-materials']);
+      this.router.navigate(['/pantry']);
     }
   }
 }

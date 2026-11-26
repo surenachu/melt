@@ -1,20 +1,25 @@
 <section class="page">
   <header class="page-header">
-    <h1>Raw Materials</h1>
+    <h1>Ingredients</h1>
     <div class="actions">
       <label class="checkbox">
         <input type="checkbox" [checked]="showInactive()" (change)="showInactive.set(!showInactive())" />
         Show inactive
       </label>
       @if (isOwner()) {
-        <button type="button" class="btn btn-primary" (click)="openAdd()">+ Add material</button>
+        <button type="button" class="btn btn-primary" (click)="openAdd()">+ Add ingredient</button>
       }
     </div>
   </header>
 
+  <p class="muted intro">
+    The master list of everything the kitchen uses. Stock In, Waste and Stock Count pick from this list.
+    See current stock on the Pantry tab.
+  </p>
+
   @if (formOpen()) {
-    <form class="card material-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
-      <h2>{{ editingId() === null ? 'Add raw material' : 'Edit raw material' }}</h2>
+    <form class="card ingredient-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <h2>{{ editingId() === null ? 'Add ingredient' : 'Edit ingredient' }}</h2>
 
       <div class="form-grid">
         <label class="field">
@@ -53,7 +58,7 @@
         } @else {
           <label class="checkbox">
             <input type="checkbox" formControlName="is_active" />
-            Active (untick to retire this material)
+            Active (untick to retire this ingredient)
           </label>
         }
       </div>
@@ -79,20 +84,19 @@
     <p class="muted">Loading…</p>
   } @else if (error()) {
     <p class="alert">
-      Could not load raw materials: {{ error() }}
-      <button type="button" class="btn" (click)="load()">Retry</button>
+      Could not load ingredients: {{ error() }}
+      <button type="button" class="btn btn-small" (click)="load()">Retry</button>
     </p>
-  } @else if (visibleMaterials().length === 0) {
-    <p class="muted">No raw materials yet.</p>
+  } @else if (visibleIngredients().length === 0) {
+    <p class="muted">No ingredients yet.</p>
   } @else {
     <div class="table-wrap card">
       <table>
         <thead>
           <tr>
             <th>Name</th>
-            <th class="num">Current stock</th>
-            <th class="num">Alert at</th>
-            <th class="num">Cost / unit</th>
+            <th>Unit</th>
+            <th class="num">Low-stock alert at</th>
             <th>Status</th>
             @if (isOwner()) {
               <th></th>
@@ -100,25 +104,16 @@
           </tr>
         </thead>
         <tbody>
-          @for (m of visibleMaterials(); track m.id) {
+          @for (m of visibleIngredients(); track m.id) {
             <tr [class.inactive]="!m.is_active">
               <td>{{ m.name }}</td>
-              <td class="num" [class.negative]="m.current_stock < 0">
-                {{ m.current_stock | number: '1.0-3' }} {{ m.unit }}
-              </td>
+              <td>{{ m.unit }}</td>
               <td class="num">{{ m.low_stock_threshold | number: '1.0-3' }} {{ m.unit }}</td>
-              <td class="num">
-                {{ m.cost_per_unit > 0 ? (m.cost_per_unit | currency: 'INR') : '—' }}
-              </td>
               <td>
-                @if (!m.is_active) {
-                  <span class="badge">Inactive</span>
-                } @else if (m.current_stock < 0) {
-                  <span class="badge badge-danger">Negative</span>
-                } @else if (isLow(m)) {
-                  <span class="badge badge-warn">Low</span>
+                @if (m.is_active) {
+                  <span class="badge badge-ok">Active</span>
                 } @else {
-                  <span class="badge badge-ok">OK</span>
+                  <span class="badge">Inactive</span>
                 }
               </td>
               @if (isOwner()) {

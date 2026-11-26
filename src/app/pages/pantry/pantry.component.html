@@ -1,0 +1,60 @@
+<section class="page">
+  <header class="page-header">
+    <h1>Pantry</h1>
+    <button type="button" class="btn" (click)="load()" [disabled]="loading()">Refresh</button>
+  </header>
+
+  @if (loading()) {
+    <p class="muted">Loading…</p>
+  } @else if (error()) {
+    <p class="alert">
+      Could not load stock: {{ error() }}
+      <button type="button" class="btn btn-small" (click)="load()">Retry</button>
+    </p>
+  } @else if (rows().length === 0) {
+    <p class="muted">No ingredients yet. Add them on the Ingredients tab.</p>
+  } @else {
+    @if (lowCount() > 0) {
+      <p class="summary warn">{{ lowCount() }} ingredient(s) low or negative.</p>
+    }
+
+    <div class="table-wrap card">
+      <table>
+        <thead>
+          <tr>
+            <th>Ingredient</th>
+            <th class="num">On hand</th>
+            <th class="num">Alert at</th>
+            <th class="num">Cost / unit</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of rows(); track r.id) {
+            <tr>
+              <td>{{ r.name }}</td>
+              <td class="num" [class.negative]="r.status === 'negative'">
+                {{ r.current_stock | number: '1.0-3' }} {{ r.unit }}
+              </td>
+              <td class="num">{{ r.low_stock_threshold | number: '1.0-3' }} {{ r.unit }}</td>
+              <td class="num">{{ r.cost_per_unit > 0 ? (r.cost_per_unit | currency: 'INR') : '—' }}</td>
+              <td>
+                @switch (r.status) {
+                  @case ('negative') {
+                    <span class="badge badge-danger">Negative</span>
+                  }
+                  @case ('low') {
+                    <span class="badge badge-warn">Low</span>
+                  }
+                  @default {
+                    <span class="badge badge-ok">OK</span>
+                  }
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

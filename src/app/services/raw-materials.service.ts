@@ -3,7 +3,7 @@ import { SupabaseService } from './supabase.service';
 import { toError } from './supabase-errors';
 import { NewRawMaterial, RawMaterial, RawMaterialUpdate } from '../models/raw-material';
 
-const DUPLICATE = 'A raw material with this name already exists.';
+const DUPLICATE = 'An ingredient with this name already exists.';
 
 // Each method throws a readable Error if Supabase returns an error,
 // so components can just use try / catch.

@@ -25,7 +25,7 @@ A history of every feature: what was built in each development round and what wa
 | 3 | Version control (git) | Setup | Phase 1 | Done | 2026-11-26 |
 | 4 | Project documentation | Setup | Phase 4 | Done | 2026-11-26 |
 | 5 | Auth, login & roles (owner / staff) | 1 | Phase 2 | Done | 2026-11-26 |
-| 6 | Raw materials | 1 | Phase 2 | Done | 2026-11-26 |
+| 6 | Raw materials (Ingredients + Pantry tabs) | 1 | Phase 3 | Done | 2026-11-26 |
 | 7 | Stock in | 1 | Phase 2 | Done | 2026-11-26 |
 | 8 | Waste log | 1 | Phase 1 | In progress | 2026-11-26 |
 | 9 | Stock count | 1 | Phase 1 | In progress | 2026-11-26 |
@@ -142,6 +142,14 @@ A history of every feature: what was built in each development round and what wa
 - Owner only: add a material (with opening stock) and edit name, unit, alert level and active flag. Stock and cost per unit can't be edited here; triggers keep them up to date.
 - `RawMaterialsService` turns database errors into readable messages (duplicate name, no permission).
 - Still needed: real opening stock values and sauce names from the shop owner.
+
+### Phase 3 — 2026-11-26 — Done
+- Split the Raw Materials screen into two tabs (developer chose the names):
+  - **Ingredients** (`/ingredients`): the master list. The owner adds ingredients (name, unit, alert level, opening stock) and edits them (name, unit, alert level, active). Staff can view only. Every other screen picks ingredients from this list.
+  - **Pantry** (`/pantry`, the new landing page): read-only current stock with OK / Low / Negative badges, a count of low items, and a Refresh button. Active ingredients only.
+- `/raw-materials` redirects to `/pantry`. Tab order: Pantry, Ingredients, Stock In.
+- Stock In wording changed from "raw material" to "ingredient".
+- No database change: the `raw_materials` table, `RawMaterialsService` and `RawMaterial` model keep their names. The UI word is "Ingredient".
 
 ## 7. Stock in
 

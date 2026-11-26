@@ -1,0 +1,16 @@
+.summary {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+
+  &.warn {
+    background: var(--warn-bg);
+    color: var(--warn);
+  }
+}
+
+.negative {
+  color: var(--danger);
+  font-weight: 600;
+}

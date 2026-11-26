@@ -1,31 +1,35 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { DecimalPipe } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
 import { RawMaterialsService } from '../../services/raw-materials.service';
 import { RawMaterial, UNITS } from '../../models/raw-material';
 
+// Ingredients = the master list of what the shop uses (Beef, Buns, ...).
+// Stored in the raw_materials table. Every other screen (Stock In, Waste,
+// Stock Count, Recipes) picks ingredients from this list.
+// Stock levels are shown on the Pantry tab, not here.
 @Component({
-  selector: 'app-raw-materials',
-  imports: [ReactiveFormsModule, DecimalPipe, CurrencyPipe],
-  templateUrl: './raw-materials.component.html',
-  styleUrl: './raw-materials.component.scss'
+  selector: 'app-ingredients',
+  imports: [ReactiveFormsModule, DecimalPipe],
+  templateUrl: './ingredients.component.html',
+  styleUrl: './ingredients.component.scss'
 })
-export class RawMaterialsComponent implements OnInit {
+export class IngredientsComponent implements OnInit {
   private readonly service = inject(RawMaterialsService);
   readonly isOwner = inject(AuthService).isOwner;
   readonly units = UNITS;
 
-  readonly materials = signal<RawMaterial[]>([]);
+  readonly ingredients = signal<RawMaterial[]>([]);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly showInactive = signal(false);
 
-  readonly visibleMaterials = computed(() =>
-    this.showInactive() ? this.materials() : this.materials().filter(m => m.is_active)
+  readonly visibleIngredients = computed(() =>
+    this.showInactive() ? this.ingredients() : this.ingredients().filter(m => m.is_active)
   );
 
-  // Form state. editingId = null means "adding a new material".
+  // Form state. editingId = null means "adding a new ingredient".
   readonly formOpen = signal(false);
   readonly editingId = signal<number | null>(null);
   readonly saving = signal(false);
@@ -47,16 +51,12 @@ export class RawMaterialsComponent implements OnInit {
     this.loading.set(true);
     this.error.set(null);
     try {
-      this.materials.set(await this.service.list());
+      this.ingredients.set(await this.service.list());
     } catch (e) {
       this.error.set((e as Error).message);
     } finally {
       this.loading.set(false);
     }
-  }
-
-  isLow(m: RawMaterial): boolean {
-    return m.low_stock_threshold > 0 && m.current_stock <= m.low_stock_threshold;
   }
 
   openAdd(): void {
@@ -93,6 +93,7 @@ export class RawMaterialsComponent implements OnInit {
     this.formError.set(null);
     const v = this.form.getRawValue();
     const name = v.name.trim();
+    const byName = (a: RawMaterial, b: RawMaterial) => a.name.localeCompare(b.name);
 
     try {
       const id = this.editingId();
@@ -103,7 +104,7 @@ export class RawMaterialsComponent implements OnInit {
           low_stock_threshold: v.low_stock_threshold,
           current_stock: v.opening_stock
         });
-        this.materials.update(list => [...list, created].sort((a, b) => a.name.localeCompare(b.name)));
+        this.ingredients.update(list => [...list, created].sort(byName));
       } else {
         const updated = await this.service.update(id, {
           name,
@@ -111,9 +112,7 @@ export class RawMaterialsComponent implements OnInit {
           low_stock_threshold: v.low_stock_threshold,
           is_active: v.is_active
         });
-        this.materials.update(list =>
-          list.map(m => (m.id === id ? updated : m)).sort((a, b) => a.name.localeCompare(b.name))
-        );
+        this.ingredients.update(list => list.map(m => (m.id === id ? updated : m)).sort(byName));
       }
       this.formOpen.set(false);
     } catch (e) {

@@ -1,4 +1,9 @@
-.material-form {
+.intro {
+  margin: -4px 0 16px;
+  font-size: 0.9rem;
+}
+
+.ingredient-form {
   margin-bottom: 24px;
 
   h2 {
@@ -19,16 +24,15 @@
   font-size: 0.85rem;
 }
 
+.alert {
+  margin-top: 16px;
+}
+
 .form-actions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
   margin-top: 16px;
-}
-
-.negative {
-  color: var(--danger);
-  font-weight: 600;
 }
 
 tr.inactive td {

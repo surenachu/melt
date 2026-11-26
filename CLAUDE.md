@@ -53,7 +53,9 @@ Stock formula: current = previous + stock_in - consumption - waste. A stock coun
 4. Calculate consumption from recipes and update stock.
 
 ## Screens
-Login, Dashboard, Raw Materials, Menu & Recipes, Stock In, Waste Log, Upload Sales, Stock Count, Reports.
+Login, Dashboard, Pantry, Ingredients, Menu & Recipes, Stock In, Waste Log, Upload Sales, Stock Count, Reports.
+
+Naming (decided by the developer, 2026-11-26): in the UI, raw materials are called **Ingredients**. The **Ingredients** tab is the master list (define and edit, owner only); the **Pantry** tab is read-only current stock. Every entry screen picks from the Ingredients list. In code and the DB the table stays `raw_materials` (`RawMaterialsService`, `RawMaterial`). Don't use "item" or "category" for these.
 
 ## Build phases
 1. Supabase tables, raw materials, stock in, waste log, stock count (with RLS)
@@ -74,7 +76,7 @@ Login, Dashboard, Raw Materials, Menu & Recipes, Stock In, Waste Log, Upload Sal
 - Phase 1 SQL (`supabase/migrations/20261126000001_phase1_inventory.sql`) has RUN successfully in Supabase. 7 raw materials seeded (sauces not yet). The developer's account is the owner. The developer runs migrations by hand in the SQL Editor; there is no Supabase CLI link.
 - Email auto-confirm is OFF in this project, so new users can't log in ("Email not confirmed") until they are confirmed. Create users with Add user > Create new user and tick "Auto Confirm User", or run `update auth.users set email_confirmed_at = now() where email = '...';`. This caused the first login failure on 2026-11-26. Two owner accounts exist: buvaneshsurendranath@gmail.com and melt@gmail.com.
 - Keep public sign-ups OFF in Supabase Auth: every new user becomes staff automatically. Add staff via Authentication > Users > Add user / Invite. Promote someone to owner with `update public.profiles set role = 'owner' where id = (select id from auth.users where email = '...');`.
-- Angular side (2026-11-26): Login screen, auth guards, top bar with sign out, Raw Materials screen (list for everyone; owner can add and edit). Production build and unit tests pass. Not yet tested by hand against the live project.
+- Angular side (2026-11-26): Login screen, auth guards, header with profile menu, Pantry (read-only stock, landing page), Ingredients (master list; owner can add and edit), Stock In. Production build and unit tests pass. Not yet tested by hand against the live project.
 - Stock In screen done (2026-11-26).
 - Next: Waste Log, then Stock Count (follow the Stock In page pattern), which completes build phase 1.
 
