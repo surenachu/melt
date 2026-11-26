@@ -93,7 +93,8 @@
   }
 }
 
-/* Tab bar: a floating card centred below the header, tabs in a row */
+/* Tab bar: separate capsule-shaped tabs centred below the header,
+   no shared background behind them */
 .tab-bar {
   display: flex;
   justify-content: center;
@@ -102,29 +103,31 @@
 
 nav {
   display: flex;
-  gap: 4px;
+  gap: 10px;
   max-width: 100%;
   overflow-x: auto; // many tabs on a phone: scroll sideways
-  padding: 6px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
+  padding: 4px; // room for the shadow so it isn't clipped by the scroll area
 
   a {
-    padding: 8px 16px;
-    border-radius: var(--radius);
+    padding: 8px 20px;
+    border: 1px solid var(--border);
+    border-radius: 999px; // fully rounded ends = capsule
+    background: var(--surface);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.05);
     color: var(--text);
     text-decoration: none;
     white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
 
     &:hover {
-      background: var(--bg);
+      border-color: var(--brand);
+      color: var(--brand);
     }
 
     &.active {
-      background: var(--warn-bg);
-      color: var(--brand);
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
       font-weight: 600;
     }
   }

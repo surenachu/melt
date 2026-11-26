@@ -128,6 +128,9 @@ A history of every feature: what was built in each development round and what wa
 - Replaced the left sidebar with a horizontal tab bar: a floating card centred below the header with the tabs in a row, and the page content below it. Same layout on every screen size; on phones the tabs scroll sideways.
 - Class renamed from `.sidebar` to `.tab-bar`, and the app shell switched from a two-column grid to a single column.
 
+### Phase 8 — 2026-11-26 — Done
+- Removed the shared card behind the tabs. Each tab is now its own capsule (fully rounded ends, thin border, white, light shadow) with a 10px gap between tabs. The active tab is filled brand orange with white text; hovering outlines a tab in orange.
+
 ## 6. Raw materials
 
 ### Phase 1 — 2026-11-26 — In progress (database only)
