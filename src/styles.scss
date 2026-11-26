@@ -17,6 +17,7 @@
   --ok-bg: #dcfce7;
   --radius: 8px;
   --header-height: 56px;
+  --page-top-gap: 24px; // space under the header; shared by .page and the sidebar
 }
 
 *,
@@ -35,7 +36,7 @@ body {
 .page {
   max-width: 1100px;
   margin: 0 auto;
-  padding: 24px 16px;
+  padding: var(--page-top-gap) 16px 24px;
 }
 
 .page-header {

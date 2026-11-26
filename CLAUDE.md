@@ -85,7 +85,7 @@ Login, Dashboard, Raw Materials, Menu & Recipes, Stock In, Waste Log, Upload Sal
 - Entry screens (Stock In pattern): form card at the top, recent-entries table below, owner-only Edit/Delete per row; delete services check the deleted row count.
 - `src/app/guards/auth.guards.ts`: `authGuard` (needs session + profile) and `guestGuard` (login page). Guards only control what is shown; RLS is the real security.
 - `src/app/pages/<screen>/`: one standalone component per screen. Use signals for state, reactive forms, and the `@if`/`@for` control flow.
-- App shell (`app.component`): a header on every page ("Melt" centred; profile icon menu with name, role and Sign out on the right when logged in). The sidebar holds only the tabs, in a floating card vertically centred on the left (a row under the header below 768px). Add each new screen's link to the sidebar `<nav>`. Header height is `--header-height` in styles.scss.
+- App shell (`app.component`): a header on every page ("Melt" centred; profile icon menu with name, role and Sign out on the right when logged in). The sidebar holds only the tabs, in a floating card on the left whose top lines up with the page title via `--page-top-gap` (a row under the header below 768px). Add each new screen's link to the sidebar `<nav>`. Header height is `--header-height` in styles.scss.
 - `src/styles.scss`: shared design (CSS variables, `.btn`, `.card`, `.field`, tables, `.badge`). Component SCSS holds only screen-specific styles (budget 4 kB).
 - Owner-only UI is hidden with `isOwner()`, but the database must also enforce every rule.
 - Bundle budget raised to 750 kB warning / 1.5 MB error because supabase-js is large.

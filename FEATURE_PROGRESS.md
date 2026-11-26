@@ -121,6 +121,9 @@ A history of every feature: what was built in each development round and what wa
 - The sidebar is now a floating card (rounded corners, shadow, no full-height background or border), vertically centred on the left and staying in place while the page scrolls. The tabs inside look the same.
 - On phones it's a floating card holding the row of tabs, under the header.
 
+### Phase 6 — 2026-11-26 — Done
+- The sidebar card is now aligned to the top: its top edge lines up with the page title. Both use the shared `--page-top-gap` variable (24px) in styles.scss.
+
 ## 6. Raw materials
 
 ### Phase 1 — 2026-11-26 — In progress (database only)
