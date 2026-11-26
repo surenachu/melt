@@ -1,18 +1,22 @@
-@if (auth.session() && auth.profile()) {
-  <header class="topbar">
-    <span class="brand">Melt KNK</span>
-    <nav>
-      <a routerLink="/raw-materials" routerLinkActive="active">Raw Materials</a>
-      <a routerLink="/stock-in" routerLinkActive="active">Stock In</a>
-    </nav>
-    <div class="user">
-      <span class="muted">
-        {{ auth.profile()?.full_name || auth.session()?.user?.email }}
-        · {{ auth.profile()?.role }}
-      </span>
-      <button type="button" class="btn btn-small" (click)="signOut()">Sign out</button>
-    </div>
-  </header>
-}
+<div [class.shell]="signedIn()">
+  @if (signedIn()) {
+    <aside class="sidebar">
+      <span class="brand">Melt KNK</span>
 
-<router-outlet />
+      <nav>
+        <a routerLink="/raw-materials" routerLinkActive="active">Raw Materials</a>
+        <a routerLink="/stock-in" routerLinkActive="active">Stock In</a>
+      </nav>
+
+      <div class="user">
+        <span class="user-name">{{ auth.profile()?.full_name || auth.session()?.user?.email }}</span>
+        <span class="muted user-role">{{ auth.profile()?.role }}</span>
+        <button type="button" class="btn btn-small" (click)="signOut()">Sign out</button>
+      </div>
+    </aside>
+  }
+
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>

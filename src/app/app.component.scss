@@ -1,31 +1,48 @@
-.topbar {
+// Logged in: sidebar on the left, page content on the right.
+.shell {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: sticky; // stays in place while the page scrolls
+  top: 0;
+  height: 100vh;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 24px;
-  flex-wrap: wrap;
-  padding: 12px 24px;
+  padding: 20px 12px;
   background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
 }
 
 .brand {
+  padding: 0 12px;
+  font-size: 1.2rem;
   font-weight: 700;
   color: var(--brand);
 }
 
 nav {
   display: flex;
-  gap: 16px;
-  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1; // pushes the user block to the bottom
 
   a {
+    padding: 10px 12px;
+    border-radius: var(--radius);
     color: var(--text);
     text-decoration: none;
-    padding: 4px 0;
-    border-bottom: 2px solid transparent;
+
+    &:hover {
+      background: var(--bg);
+    }
 
     &.active {
-      border-bottom-color: var(--brand);
+      background: var(--warn-bg);
+      color: var(--brand);
       font-weight: 600;
     }
   }
@@ -33,7 +50,76 @@ nav {
 
 .user {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 0.9rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+
+  .user-name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .user-role {
+    text-transform: capitalize;
+    margin-bottom: 6px;
+  }
+}
+
+.content {
+  min-width: 0; // lets wide tables scroll inside the page instead of stretching it
+}
+
+// Phones / narrow screens: sidebar becomes a bar across the top.
+@media (max-width: 767px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 10px 16px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    padding: 0;
+  }
+
+  nav {
+    order: 3; // tabs on their own row below brand + user
+    flex-basis: 100%;
+    flex-direction: row;
+    overflow-x: auto;
+
+    a {
+      white-space: nowrap;
+    }
+  }
+
+  .user {
+    flex-direction: row;
+    align-items: center;
+    margin-left: auto;
+    padding: 0;
+    border-top: none;
+
+    .user-name {
+      max-width: 140px;
+    }
+
+    .user-role {
+      margin-bottom: 0;
+    }
+  }
 }

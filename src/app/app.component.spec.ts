@@ -15,10 +15,10 @@ describe('AppComponent', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should not show the top bar when logged out', () => {
+  it('should not show the sidebar when logged out', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.topbar')).toBeNull();
+    expect(compiled.querySelector('.sidebar')).toBeNull();
   });
 });

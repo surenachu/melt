@@ -106,6 +106,10 @@ A history of every feature: what was built in each development round and what wa
 - Top bar with nav, user name and role, and Sign out.
 - Verified: production build and unit tests pass. Not yet tested by hand against the live project.
 
+### Phase 3 — 2026-11-26 — Done
+- Navigation moved from a top bar to a vertical sidebar on the left (brand at the top, tabs, then user name, role and Sign out at the bottom). The sidebar stays in place while the page scrolls.
+- Under 768px wide, the sidebar becomes a bar across the top with tabs you can scroll sideways.
+
 ## 6. Raw materials
 
 ### Phase 1 — 2026-11-26 — In progress (database only)

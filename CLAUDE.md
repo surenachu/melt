@@ -85,6 +85,7 @@ Login, Dashboard, Raw Materials, Menu & Recipes, Stock In, Waste Log, Upload Sal
 - Entry screens (Stock In pattern): form card at the top, recent-entries table below, owner-only Edit/Delete per row; delete services check the deleted row count.
 - `src/app/guards/auth.guards.ts`: `authGuard` (needs session + profile) and `guestGuard` (login page). Guards only control what is shown; RLS is the real security.
 - `src/app/pages/<screen>/`: one standalone component per screen. Use signals for state, reactive forms, and the `@if`/`@for` control flow.
+- App shell (`app.component`): left sidebar nav when logged in (top bar under 768px). Add each new screen's link to the sidebar `<nav>`.
 - `src/styles.scss`: shared design (CSS variables, `.btn`, `.card`, `.field`, tables, `.badge`). Component SCSS holds only screen-specific styles (budget 4 kB).
 - Owner-only UI is hidden with `isOwner()`, but the database must also enforce every rule.
 - Bundle budget raised to 750 kB warning / 1.5 MB error because supabase-js is large.
