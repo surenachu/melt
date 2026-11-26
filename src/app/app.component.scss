@@ -104,10 +104,26 @@
 /* Tab bar: a dark icon tray centred below the header.
    Inactive tabs = icon only. Active tab = icon + name, with a glowing
    light underneath instead of a filled background. */
+// The tab bar is pinned right under the (also pinned) header, so only the
+// page content scrolls. Solid page background so content slides under it,
+// with a short fade at the bottom edge.
 .tab-bar {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 9; // below the header (10), so the profile menu stays on top
   display: flex;
   justify-content: center;
-  padding: var(--page-top-gap) 16px 0;
+  padding: var(--page-top-gap) 16px 8px;
+  background: var(--bg);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 12px;
+    background: linear-gradient(var(--bg), transparent);
+    pointer-events: none;
+  }
 }
 
 .tray {

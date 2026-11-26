@@ -121,6 +121,13 @@ html {
   box-sizing: border-box;
 }
 
+// The header and tab bar are pinned at the top (about 160px tall together).
+// When the browser scrolls something into view (keyboard focus, a field with
+// an error), keep it below them instead of hidden underneath.
+html {
+  scroll-padding-top: calc(var(--header-height) + 100px);
+}
+
 body {
   margin: 0;
   font-family: Roboto, 'Helvetica Neue', sans-serif; // Material's font
@@ -131,7 +138,9 @@ body {
 .page {
   max-width: 1100px;
   margin: 0 auto;
-  padding: var(--page-top-gap) 16px 24px;
+  // The pinned tab bar above already adds 8px below the tray, so the gap
+  // between the tray and the page title stays 24px.
+  padding: calc(var(--page-top-gap) - 8px) 16px 24px;
 }
 
 .page-header {

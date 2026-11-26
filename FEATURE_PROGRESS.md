@@ -60,6 +60,7 @@ What the Melt KNK Inventory app can do, how it got there, and what's next.
 ### App look & navigation
 - **Header**: black in both themes, "MELT" with "BELLY MELTS YOUR MIND", and a profile menu (name, role, theme switch, sign out).
 - **Tab tray**: dark rounded tray of outlined icons. The active tab shows its name inside a **neon glowing capsule outline**; the icon and name are soft grey. On phones the tray scrolls sideways, shows edge glows when there are more tabs, and centres the active tab.
+- **Pinned top**: the header and the tab tray stay fixed at the top; only the page content scrolls underneath them.
 - **Theme**: System / Light / Dark, saved per browser. All colours are tokens in `styles.scss` with light and dark values.
 - **Material**: cards, outline fields, datepickers ("27 Nov 2026"), tables, status chips (OK / Low / Negative…), a Delete confirm dialog, snackbars for success, progress bars for loading. Errors stay inline.
 - **Tables**: floating, right-aligned paginator (10 / 25 / 50 rows); quantities line up with the unit after the number; inputs in tables have the unit after the box.
