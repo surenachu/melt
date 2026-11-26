@@ -29,7 +29,7 @@ export interface ConfirmData {
     .danger-fill {
       @include mat.button-overrides((
         filled-container-color: var(--danger),
-        filled-label-text-color: var(--on-brand)
+        filled-label-text-color: var(--on-danger)
       ));
     }
   `

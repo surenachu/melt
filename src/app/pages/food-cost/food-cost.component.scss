@@ -72,10 +72,10 @@
 
   // The headline number: a brand-coloured edge.
   &.highlight {
-    border-color: var(--brand);
+    border-color: var(--brand-strong);
 
     .stat-value {
-      color: var(--brand);
+      color: var(--brand-strong);
     }
   }
 }

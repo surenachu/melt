@@ -94,6 +94,8 @@ describe('Theme colours', () => {
           '--border',
           '--brand',
           '--on-brand',
+          '--brand-strong',
+          '--on-danger',
           '--danger',
           '--warn',
           '--ok',

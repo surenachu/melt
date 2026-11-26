@@ -46,7 +46,7 @@ What the Melt KNK Inventory app can do, how it got there, and what's next.
 - Every screen now uses Angular Material: outline fields (12px rounded), datepickers, Material buttons, cards, tables, status chips, a confirm dialog for deletes, snackbar messages and progress bars.
 - Mobile polish: the tab tray scrolls properly on phones and the Food Cost period picker wraps cleanly.
 - The first download stays under the 750 kB budget: form, dialog and table code loads with each screen, and the profile menu loads when first opened.
-- **Light theme made subtle**: the black header and tray became white, and the orange-red buttons became a soft warm grey. The dark theme is unchanged.
+- **Light theme made subtle**: the black header and tray became white, and the orange-red buttons became soft peach with brown text (the developer picked it from a preview of six colour options). The dark theme is unchanged.
 
 ---
 
@@ -60,7 +60,7 @@ What the Melt KNK Inventory app can do, how it got there, and what's next.
 
 ### App look & navigation
 - **Header**: "MELT" with "BELLY MELTS YOUR MIND", and a profile menu (name, role, theme switch, sign out).
-- **Light vs dark look**: the light theme is calm and subtle: a white header and tray, grey icons, a soft charcoal outline on the active tab, and soft warm-grey main buttons. The dark theme keeps the logo look: black header, dark tray, neon white capsule and Melt-orange buttons.
+- **Light vs dark look**: the light theme is calm and subtle: a white header and tray, grey icons, a soft charcoal outline on the active tab, and soft-peach main buttons with brown text. The dark theme keeps the logo look: black header, dark tray, neon white capsule and Melt-orange buttons.
 - **Tab tray**: dark rounded tray of outlined icons. The active tab shows its name inside a **neon glowing capsule outline**; the icon and name are soft grey. Inactive tabs show their name in a tooltip on desktop only (devices with a mouse). On phones the tray scrolls sideways, shows edge glows when there are more tabs, and centres the active tab.
 - **Pinned top**: the header and the tab tray stay fixed at the top; only the page content scrolls underneath them.
 - **Theme**: Light or Dark (no "System" option, at the developer's request), saved per browser. A first visit starts with the device's setting. All colours are tokens in `styles.scss` with light and dark values. Everything follows it: our panels, all Material components and pop-ups (dropdowns, suggestions, calendar, dialog), browser autofill, scrollbars and the first paint. Tests check that every themed colour switches.
