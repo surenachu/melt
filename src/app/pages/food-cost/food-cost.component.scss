@@ -1,3 +1,5 @@
+@use '@angular/material' as mat;
+
 .period {
   margin-bottom: 16px;
 
@@ -5,8 +7,13 @@
     padding: 16px;
   }
 
+  // Period chips: the selected one uses the brand tint, matching the theme.
   .presets {
-    flex-wrap: wrap; // wraps onto two lines on phones
+    @include mat.chips-overrides((
+      elevated-selected-container-color: var(--brand),
+      selected-label-text-color: var(--on-brand),
+      with-icon-selected-icon-color: var(--on-brand)
+    ));
   }
 
   .custom {

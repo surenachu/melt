@@ -6,17 +6,20 @@
   <!-- Period picker -->
   <mat-card appearance="outlined" class="period">
     <mat-card-content>
-      <mat-button-toggle-group
-        class="presets"
-        aria-label="Period"
-        [hideSingleSelectionIndicator]="true"
-        [value]="preset()"
-        (change)="choosePreset($event.value)"
-      >
+      <!-- Filter chips: separate pills that wrap neatly on phones. The selected
+           chip can't be clicked off (selectable=false), so one is always chosen. -->
+      <mat-chip-listbox class="presets" aria-label="Period">
         @for (p of presets; track p.value) {
-          <mat-button-toggle [value]="p.value">{{ p.label }}</mat-button-toggle>
+          <mat-chip-option
+            [value]="p.value"
+            [selected]="preset() === p.value"
+            [selectable]="preset() !== p.value"
+            (selectionChange)="$event.selected && choosePreset(p.value)"
+          >
+            {{ p.label }}
+          </mat-chip-option>
         }
-      </mat-button-toggle-group>
+      </mat-chip-listbox>
 
       @if (preset() === 'custom') {
         <div class="custom" [formGroup]="customRange">

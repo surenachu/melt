@@ -38,7 +38,7 @@ A history of every feature: what was built in each development round and what wa
 | 11 | Petpooja sales upload | Parked | — | Parked | 2026-11-27 |
 | 12 | Automatic consumption | Parked | — | Parked | 2026-11-27 |
 | 21 | Daily sales | 2 | Phase 1 | Done (migration to run) | 2026-11-27 |
-| 22 | Food cost report | 2 | Phase 1 | Done (migration to run) | 2026-11-27 |
+| 22 | Food cost report | 2 | Phase 2 | Done (migration to run) | 2026-11-27 |
 | 13 | Dashboard | 3 | — | Not started | — |
 | 14 | Reports | 3 | — | Not started | — |
 | 15 | Low-stock alerts | 3 | — | Not started | — |
@@ -397,6 +397,10 @@ _Parked on 2026-11-27._ Usage is now measured from stock counts: opening + bough
   - A 6-week trend table.
   - Report tables are not paginated on purpose (they're reports with totals).
 - New date helpers in `utils/date.ts` (`addDays`, `startOfWeek` (Monday), `startOfMonth`, `endOfMonth`, `daysInclusive`, `parseLocal`, `formatLocal`), with 4 tests.
+
+### Phase 2 — 2026-11-27 — Done
+- Phone layout fix (developer's screenshot): the period picker was a button-toggle group, a single connected bar. On a phone it wrapped onto two uneven lines with broken segment borders.
+- It's now **Material filter chips** (`mat-chip-listbox` + `mat-chip-option`): five separate pills that wrap cleanly. The selected one is filled brand orange with a ✓. It can't be clicked off (`[selectable]="false"` while selected), so a period is always chosen.
 
 ## 13. Dashboard
 _Not started._

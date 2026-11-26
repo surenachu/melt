@@ -2,7 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe, DecimalPipe, PercentPipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatChipsModule } from '@angular/material/chips';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -75,7 +75,7 @@ function summarise(rows: FoodCostRow[], sales: SalesTotals): Summary {
     DecimalPipe,
     PercentPipe,
     MatButtonModule,
-    MatButtonToggleModule,
+    MatChipsModule,
     MatDatepickerModule,
     MatFormFieldModule,
     MatInputModule,
