@@ -106,9 +106,9 @@ html {
   --tray-icon-hover: #d4d6da;
   --tray-active: #c8cbd0; // active tab's icon + name: soft light grey (pure white was too glaring)
   // Active tab's neon capsule: bright tube, tight core glow, faint outer fade.
-  --tray-glow-edge: rgb(255 255 255 / 0.9);
-  --tray-glow-core: rgb(255 255 255 / 0.45);
-  --tray-glow-soft: rgb(255 255 255 / 0.15);
+  --tray-glow-edge: rgb(255 255 255 / 1);
+  --tray-glow-core: rgb(255 255 255 / 0.75);
+  --tray-glow-soft: rgb(255 255 255 / 0.35);
   --tray-scroll-hint: rgb(255 255 255 / 0.28); // edge glow: "more tabs this way" (phones)
   --radius: 12px; // matches the Material fields
   --header-height: 64px;
