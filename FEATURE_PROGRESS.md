@@ -117,6 +117,10 @@ A history of every feature: what was built in each development round and what wa
 - The login card heading is now "Sign in" (the brand is in the header).
 - On phones, the tabs become a scrollable row under the header.
 
+### Phase 5 — 2026-11-26 — Done
+- The sidebar is now a floating card (rounded corners, shadow, no full-height background or border), vertically centred on the left and staying in place while the page scrolls. The tabs inside look the same.
+- On phones it's a floating card holding the row of tabs, under the header.
+
 ## 6. Raw materials
 
 ### Phase 1 — 2026-11-26 — In progress (database only)
