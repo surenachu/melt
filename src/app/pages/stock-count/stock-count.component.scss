@@ -1,14 +1,15 @@
+// The count sheet: a card with its header, table and actions inside.
 .sheet {
-  margin-bottom: 32px;
+  overflow: hidden;
+  margin-bottom: 8px;
 
   h2 {
     margin: 0;
-    font-size: 1.1rem;
+    font: var(--mat-sys-title-large);
   }
 
-  // The sheet's table sits inside the card without a second border.
+  // The sheet's table runs edge to edge inside the card, with lines above and below.
   .table-wrap {
-    margin: 16px -20px 0;
     border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
   }
@@ -20,6 +21,7 @@
   align-items: flex-end;
   flex-wrap: wrap;
   gap: 16px;
+  padding: 16px 16px 12px;
 }
 
 .hint {
@@ -29,6 +31,18 @@
 
 .date-field {
   width: 200px;
+}
+
+.empty {
+  padding: 0 16px;
+}
+
+.sheet-alert {
+  margin: 16px 16px 0;
+}
+
+.sheet-actions {
+  padding: 0 16px 16px;
 }
 
 tr.filled td {
@@ -48,22 +62,7 @@ tr.filled td {
   }
 }
 
-.alert,
-.success {
-  margin-top: 16px;
-}
-
 .filled-count {
   margin-right: auto;
   font-size: 0.85rem;
-}
-
-.section-title {
-  font-size: 1.1rem;
-  margin: 0 0 12px;
-}
-
-.page-loading table {
-  opacity: 0.5;
-  transition: opacity 0.15s;
 }

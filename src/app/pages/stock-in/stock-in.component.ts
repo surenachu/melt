@@ -17,6 +17,11 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatCardModule } from '@angular/material/card';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatTableModule } from '@angular/material/table';
+import { ConfirmService } from '../../services/confirm.service';
+import { NotifyService } from '../../services/notify.service';
 import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '../../utils/pagination';
 import { MATERIAL_FORM_PROVIDERS } from '../../utils/material-forms';
 
@@ -34,6 +39,9 @@ import { MATERIAL_FORM_PROVIDERS } from '../../utils/material-forms';
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
+    MatCardModule,
+    MatProgressBarModule,
+    MatTableModule,
     QtyComponent
   ],
   templateUrl: './stock-in.component.html',
@@ -43,7 +51,21 @@ import { MATERIAL_FORM_PROVIDERS } from '../../utils/material-forms';
 export class StockInComponent implements OnInit {
   private readonly stockIn = inject(StockInService);
   private readonly rawMaterials = inject(RawMaterialsService);
+  private readonly confirm = inject(ConfirmService);
+  private readonly notify = inject(NotifyService);
   readonly isOwner = inject(AuthService).isOwner;
+
+  // Table columns; Edit / Delete only for the owner.
+  readonly columns = computed(() => [
+    'date',
+    'ingredient',
+    'quantity',
+    'cost',
+    'perUnit',
+    'supplier',
+    'enteredBy',
+    ...(this.isOwner() ? ['actions'] : [])
+  ]);
   readonly today = todayLocal();
   readonly maxDate = parseLocal(this.today); // datepicker: no future dates
 
@@ -63,7 +85,6 @@ export class StockInComponent implements OnInit {
   readonly editingId = signal<number | null>(null);
   readonly saving = signal(false);
   readonly formError = signal<string | null>(null);
-  readonly success = signal<string | null>(null);
 
   readonly form = inject(FormBuilder).nonNullable.group({
     raw_material_id: [null as number | null, Validators.required],
@@ -150,7 +171,6 @@ export class StockInComponent implements OnInit {
       date: parseLocal(entry.date)
     });
     this.formError.set(null);
-    this.success.set(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -167,7 +187,6 @@ export class StockInComponent implements OnInit {
 
     this.saving.set(true);
     this.formError.set(null);
-    this.success.set(null);
 
     const v = this.form.getRawValue();
     const input = {
@@ -185,13 +204,13 @@ export class StockInComponent implements OnInit {
         // Show the newest deliveries, where this one appears (if it isn't back-dated).
         this.pageIndex.set(0);
         await this.loadPage();
-        this.success.set(
+        this.notify.success(
           `Added ${created.quantity} ${unitLabel(created.raw_materials?.unit, created.quantity)} of ${created.raw_materials?.name ?? 'stock'}.`
         );
       } else {
         const updated = await this.stockIn.update(id, input);
         this.entries.update(list => list.map(e => (e.id === id ? updated : e)));
-        this.success.set('Delivery updated. Stock has been adjusted.');
+        this.notify.success('Delivery updated. Stock has been adjusted.');
         this.editingId.set(null);
       }
       this.rememberSupplier(input.supplier);
@@ -205,9 +224,13 @@ export class StockInComponent implements OnInit {
 
   async remove(entry: StockIn): Promise<void> {
     const label = `${entry.quantity} ${unitLabel(entry.raw_materials?.unit, entry.quantity)} of ${entry.raw_materials?.name ?? 'stock'} on ${entry.date}`;
-    if (!confirm(`Delete the delivery of ${label}? This also removes it from current stock.`)) {
-      return;
-    }
+    const ok = await this.confirm.ask({
+      title: 'Delete delivery?',
+      message: `Delete the delivery of ${label}? This also removes it from current stock.`,
+      confirmLabel: 'Delete',
+      danger: true
+    });
+    if (!ok) return;
 
     this.error.set(null);
     try {
@@ -219,6 +242,7 @@ export class StockInComponent implements OnInit {
         this.pageIndex.update(i => i - 1);
       }
       await this.loadPage();
+      this.notify.success('Delivery deleted.');
     } catch (e) {
       this.error.set((e as Error).message);
     }

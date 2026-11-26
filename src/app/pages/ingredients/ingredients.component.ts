@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { RawMaterialsService } from '../../services/raw-materials.service';
@@ -11,6 +11,11 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatCardModule } from '@angular/material/card';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatTableModule } from '@angular/material/table';
+import { StatusChipComponent } from '../../components/status-chip/status-chip.component';
+import { NotifyService } from '../../services/notify.service';
 import { PAGE_SIZE_OPTIONS, clientPager } from '../../utils/pagination';
 import { MATERIAL_FORM_PROVIDERS } from '../../utils/material-forms';
 
@@ -31,7 +36,11 @@ import { MATERIAL_FORM_PROVIDERS } from '../../utils/material-forms';
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
-    MatSelectModule
+    MatSelectModule,
+    MatCardModule,
+    MatProgressBarModule,
+    MatTableModule,
+    StatusChipComponent
   ],
   templateUrl: './ingredients.component.html',
   styleUrl: './ingredients.component.scss',
@@ -39,8 +48,12 @@ import { MATERIAL_FORM_PROVIDERS } from '../../utils/material-forms';
 })
 export class IngredientsComponent implements OnInit {
   private readonly service = inject(RawMaterialsService);
+  private readonly notify = inject(NotifyService);
   readonly isOwner = inject(AuthService).isOwner;
   readonly units = UNITS;
+
+  // Table columns; the Edit column only for the owner.
+  readonly columns = computed(() => ['name', 'unit', 'status', ...(this.isOwner() ? ['actions'] : [])]);
 
   readonly ingredients = signal<RawMaterial[]>([]);
   readonly pager = clientPager(this.ingredients);
@@ -112,9 +125,11 @@ export class IngredientsComponent implements OnInit {
         // is_active defaults to true in the database.
         const created = await this.service.create({ name, unit: v.unit });
         this.ingredients.update(list => [...list, created].sort(byName));
+        this.notify.success(`${created.name} added.`);
       } else {
         const updated = await this.service.update(id, { name, unit: v.unit, is_active: v.is_active });
         this.ingredients.update(list => list.map(m => (m.id === id ? updated : m)).sort(byName));
+        this.notify.success(`${updated.name} updated.`);
       }
       this.formOpen.set(false);
     } catch (e) {

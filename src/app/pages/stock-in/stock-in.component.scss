@@ -1,28 +1,12 @@
-.entry-form {
-  margin-bottom: 32px;
-
-  h2 {
-    margin: 0 0 16px;
-    font-size: 1.1rem;
-  }
+.form-alert {
+  margin-top: 8px;
 }
 
-.alert,
-.success {
-  margin-top: 16px;
-}
-
-.section-title {
-  font-size: 1.1rem;
-  margin: 0 0 12px;
+// Editing an old entry: tint the form card and the row being edited.
+.editing-card {
+  border-color: var(--warn);
 }
 
 tr.editing td {
   background: var(--warn-bg);
-}
-
-// While the next page is loading, fade the old rows slightly.
-.page-loading table {
-  opacity: 0.5;
-  transition: opacity 0.15s;
 }

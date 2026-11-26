@@ -16,7 +16,18 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatCardModule } from '@angular/material/card';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatTableModule } from '@angular/material/table';
+import { ConfirmService } from '../../services/confirm.service';
+import { NotifyService } from '../../services/notify.service';
 import { MATERIAL_FORM_PROVIDERS } from '../../utils/material-forms';
+
+interface SheetRow {
+  ingredient: RawMaterial;
+  index: number; // position in the `sheet` FormArray
+  difference: number | null; // null = not counted
+}
 
 // Stock Count: a physical check of what's on the shelf.
 //  - Count sheet: every active ingredient with its expected stock; staff
@@ -36,6 +47,9 @@ import { MATERIAL_FORM_PROVIDERS } from '../../utils/material-forms';
     MatDatepickerModule,
     MatFormFieldModule,
     MatInputModule,
+    MatCardModule,
+    MatProgressBarModule,
+    MatTableModule,
     QtyComponent
   ],
   templateUrl: './stock-count.component.html',
@@ -45,7 +59,22 @@ import { MATERIAL_FORM_PROVIDERS } from '../../utils/material-forms';
 export class StockCountComponent implements OnInit {
   private readonly stockCounts = inject(StockCountService);
   private readonly rawMaterials = inject(RawMaterialsService);
+  private readonly confirm = inject(ConfirmService);
+  private readonly notify = inject(NotifyService);
   readonly isOwner = inject(AuthService).isOwner;
+
+  readonly sheetColumns = ['ingredient', 'expected', 'counted', 'difference'];
+  readonly historyColumns = computed(() => [
+    'date',
+    'ingredient',
+    'expected',
+    'counted',
+    'difference',
+    'countedBy',
+    ...(this.isOwner() ? ['actions'] : [])
+  ]);
+  // Keep sheet rows (and the input being typed in) when the values change.
+  readonly trackSheetRow = (_: number, row: SheetRow) => row.ingredient.id;
   readonly today = todayLocal();
   readonly maxDate = parseLocal(this.today); // datepicker: no future dates
 
@@ -59,7 +88,7 @@ export class StockCountComponent implements OnInit {
   readonly countDate = new FormControl<Date | null>(this.maxDate, Validators.required);
   private readonly sheetValues = toSignal(this.sheet.valueChanges, { initialValue: [] as (number | null)[] });
 
-  readonly sheetRows = computed(() => {
+  readonly sheetRows = computed<SheetRow[]>(() => {
     const values = this.sheetValues();
     return this.sheetIngredients().map((m, i) => {
       const counted = values[i] ?? null;
@@ -70,7 +99,6 @@ export class StockCountComponent implements OnInit {
 
   readonly saving = signal(false);
   readonly sheetError = signal<string | null>(null);
-  readonly success = signal<string | null>(null);
 
   // ---- History ----
   readonly entries = signal<StockCount[]>([]);
@@ -137,7 +165,6 @@ export class StockCountComponent implements OnInit {
   }
 
   async saveCounts(): Promise<void> {
-    this.success.set(null);
     this.sheetError.set(null);
 
     if (this.sheet.invalid || this.countDate.invalid) {
@@ -160,7 +187,7 @@ export class StockCountComponent implements OnInit {
     try {
       const saved = await this.stockCounts.createMany(counts);
       const withDifference = saved.filter(c => c.difference !== 0).length;
-      this.success.set(
+      this.notify.success(
         `Saved ${saved.length} count(s). ` +
           (withDifference === 0 ? 'Everything matched.' : `${withDifference} had a difference — see the history below.`)
       );
@@ -196,6 +223,7 @@ export class StockCountComponent implements OnInit {
       this.entries.update(list => list.map(c => (c.id === id ? updated : c)));
       this.editingId.set(null);
       await this.loadSheet(); // stock changed, so expected values on the sheet changed
+      this.notify.success('Count corrected. Stock has been adjusted.');
     } catch (e) {
       this.error.set((e as Error).message);
     } finally {
@@ -204,9 +232,14 @@ export class StockCountComponent implements OnInit {
   }
 
   async remove(c: StockCount): Promise<void> {
-    if (!confirm(`Delete the ${c.raw_materials?.name ?? ''} count from ${c.date}? Stock will go back to what it would have been without this count.`)) {
-      return;
-    }
+    const ok = await this.confirm.ask({
+      title: 'Delete count?',
+      message: `Delete the ${c.raw_materials?.name ?? ''} count from ${c.date}? Stock will go back to what it would have been without this count.`,
+      confirmLabel: 'Delete',
+      danger: true
+    });
+    if (!ok) return;
+
     this.error.set(null);
     try {
       await this.stockCounts.remove(c.id);
@@ -214,6 +247,7 @@ export class StockCountComponent implements OnInit {
         this.pageIndex.update(i => i - 1);
       }
       await Promise.all([this.loadSheet(), this.loadPage()]);
+      this.notify.success('Count deleted.');
     } catch (e) {
       this.error.set((e as Error).message);
     }

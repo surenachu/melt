@@ -10,53 +10,57 @@
   </header>
 
   @if (formOpen()) {
-    <form class="card ingredient-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
-      <h2>{{ editingId() === null ? 'Add ingredient' : 'Edit ingredient' }}</h2>
+    <mat-card appearance="outlined" class="form-card">
+      <mat-card-header>
+        <mat-card-title>{{ editingId() === null ? 'Add ingredient' : 'Edit ingredient' }}</mat-card-title>
+        <mat-card-subtitle>
+          @if (editingId() === null) {
+            New ingredients start as Active with 0 in stock. Add stock through Stock In.
+          } @else {
+            Inactive ingredients keep their history but are hidden from Pantry and the entry screens.
+          }
+        </mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+          <div class="form-grid">
+            <mat-form-field>
+              <mat-label>Name</mat-label>
+              <input matInput type="text" formControlName="name" maxlength="50" />
+              <mat-error>Name is required (max 50 characters).</mat-error>
+            </mat-form-field>
 
-      <div class="form-grid">
-        <mat-form-field>
-          <mat-label>Name</mat-label>
-          <input matInput type="text" formControlName="name" maxlength="50" />
-          <mat-error>Name is required (max 50 characters).</mat-error>
-        </mat-form-field>
+            <mat-form-field>
+              <mat-label>Unit</mat-label>
+              <mat-select formControlName="unit">
+                @for (u of units; track u) {
+                  <mat-option [value]="u">{{ u | unitLabel }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
 
-        <mat-form-field>
-          <mat-label>Unit</mat-label>
-          <mat-select formControlName="unit">
-            @for (u of units; track u) {
-              <mat-option [value]="u">{{ u | unitLabel }}</mat-option>
+            @if (editingId() !== null) {
+              <mat-checkbox class="status-field" formControlName="is_active">Active</mat-checkbox>
             }
-          </mat-select>
-        </mat-form-field>
+          </div>
 
-        @if (editingId() !== null) {
-          <mat-checkbox class="status-field" formControlName="is_active">Active</mat-checkbox>
-        }
-      </div>
+          @if (formError()) {
+            <p class="alert form-alert">{{ formError() }}</p>
+          }
 
-      @if (editingId() === null) {
-        <p class="muted hint">New ingredients start as Active with 0 in stock. Add stock through Stock In.</p>
-      } @else {
-        <p class="muted hint">
-          Inactive ingredients keep their history but are hidden from Pantry and from Stock In, Waste and Stock Count.
-        </p>
-      }
-
-      @if (formError()) {
-        <p class="alert">{{ formError() }}</p>
-      }
-
-      <div class="form-actions">
-        <button mat-stroked-button type="button" (click)="closeForm()" [disabled]="saving()">Cancel</button>
-        <button mat-flat-button type="submit" [disabled]="saving()">
-          {{ saving() ? 'Saving…' : 'Save' }}
-        </button>
-      </div>
-    </form>
+          <div class="form-actions">
+            <button mat-stroked-button type="button" (click)="closeForm()" [disabled]="saving()">Cancel</button>
+            <button mat-flat-button type="submit" [disabled]="saving()">
+              {{ saving() ? 'Saving…' : 'Save' }}
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
   }
 
   @if (loading()) {
-    <p class="muted">Loading…</p>
+    <mat-progress-bar class="page-progress" mode="indeterminate" />
   } @else if (error()) {
     <p class="alert">
       Could not load ingredients: {{ error() }}
@@ -65,40 +69,42 @@
   } @else if (ingredients().length === 0) {
     <p class="muted">No ingredients yet.</p>
   } @else {
-    <div class="table-wrap card">
-      <table>
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Unit</th>
-            <th>Status</th>
-            @if (isOwner()) {
-              <th></th>
-            }
-          </tr>
-        </thead>
-        <tbody>
-          @for (m of pager.page(); track m.id) {
-            <tr [class.inactive]="!m.is_active">
-              <td>{{ m.name }}</td>
-              <td>{{ m.unit | unitLabel }}</td>
-              <td>
-                @if (m.is_active) {
-                  <span class="badge badge-ok">Active</span>
-                } @else {
-                  <span class="badge">Inactive</span>
-                }
-              </td>
-              @if (isOwner()) {
-                <td class="num">
-                  <button mat-button type="button" (click)="openEdit(m)">Edit</button>
-                </td>
+    <mat-card appearance="outlined" class="table-card">
+      <div class="table-wrap">
+        <table mat-table [dataSource]="pager.page()">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Name</th>
+            <td mat-cell *matCellDef="let m">{{ m.name }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="unit">
+            <th mat-header-cell *matHeaderCellDef>Unit</th>
+            <td mat-cell *matCellDef="let m">{{ m.unit | unitLabel }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let m">
+              @if (m.is_active) {
+                <app-status-chip tone="ok" icon="check" label="Active" />
+              } @else {
+                <app-status-chip label="Inactive" />
               }
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let m" class="num">
+              <button mat-button type="button" (click)="openEdit(m)">Edit</button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+          <tr mat-row *matRowDef="let m; columns: columns()" [class.inactive]="!m.is_active"></tr>
+        </table>
+      </div>
+    </mat-card>
     <mat-paginator
       class="floating-paginator"
       [length]="pager.length()"

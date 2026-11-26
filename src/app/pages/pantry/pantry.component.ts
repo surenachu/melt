@@ -11,6 +11,11 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatCardModule } from '@angular/material/card';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatTableModule } from '@angular/material/table';
+import { StatusChipComponent } from '../../components/status-chip/status-chip.component';
+import { NotifyService } from '../../services/notify.service';
 import { PAGE_SIZE_OPTIONS, clientPager } from '../../utils/pagination';
 import { MATERIAL_FORM_PROVIDERS } from '../../utils/material-forms';
 
@@ -30,6 +35,10 @@ type StockStatus = 'negative' | 'low' | 'ok';
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    MatCardModule,
+    MatProgressBarModule,
+    MatTableModule,
+    StatusChipComponent,
     QtyComponent
   ],
   templateUrl: './pantry.component.html',
@@ -38,7 +47,18 @@ type StockStatus = 'negative' | 'low' | 'ok';
 })
 export class PantryComponent implements OnInit {
   private readonly service = inject(RawMaterialsService);
+  private readonly notify = inject(NotifyService);
   readonly isOwner = inject(AuthService).isOwner;
+
+  // Table columns; the "Edit alert" column only for the owner.
+  readonly columns = computed(() => [
+    'name',
+    'onHand',
+    'alertAt',
+    'cost',
+    'status',
+    ...(this.isOwner() ? ['actions'] : [])
+  ]);
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -102,6 +122,7 @@ export class PantryComponent implements OnInit {
       const updated = await this.service.update(id, { low_stock_threshold: this.alertControl.value! });
       this.ingredients.update(list => list.map(m => (m.id === id ? updated : m)));
       this.editingId.set(null);
+      this.notify.success(`Alert level for ${updated.name} saved.`);
     } catch (e) {
       this.editError.set((e as Error).message);
     } finally {

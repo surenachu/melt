@@ -3,57 +3,61 @@
     <h1>Daily Sales</h1>
   </header>
 
-  <form class="card entry-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
-    <h2>{{ editingId() === null ? "Enter a day's sales" : 'Edit sales entry' }}</h2>
-    <p class="muted hint">From Petpooja: Reports › Day End Summary. Copy <strong>Net Sales</strong> and <strong>Count</strong>.</p>
+  <mat-card appearance="outlined" class="form-card" [class.editing-card]="editingId() !== null">
+    <mat-card-header>
+      <mat-card-title>{{ editingId() === null ? "Enter a day's sales" : 'Edit sales entry' }}</mat-card-title>
+      <mat-card-subtitle>
+        From Petpooja: Reports › Day End Summary. Copy <strong>Net Sales</strong> and <strong>Count</strong>.
+      </mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <div class="form-grid">
+          <mat-form-field>
+            <mat-label>Date</mat-label>
+            <input matInput [matDatepicker]="datePicker" formControlName="date" [max]="maxDate" />
+            <mat-datepicker-toggle matIconSuffix [for]="datePicker" />
+            <mat-datepicker #datePicker />
+            <mat-error>Choose a date (not in the future).</mat-error>
+          </mat-form-field>
 
-    <div class="form-grid">
-      <mat-form-field>
-        <mat-label>Date</mat-label>
-        <input matInput [matDatepicker]="datePicker" formControlName="date" [max]="maxDate" />
-        <mat-datepicker-toggle matIconSuffix [for]="datePicker" />
-        <mat-datepicker #datePicker />
-        <mat-error>Choose a date (not in the future).</mat-error>
-      </mat-form-field>
+          <mat-form-field>
+            <mat-label>Net sales</mat-label>
+            <span matTextPrefix>₹&nbsp;</span>
+            <input matInput type="number" min="0" step="0.01" formControlName="net_sales" />
+            <mat-error>Enter the Net Sales amount.</mat-error>
+          </mat-form-field>
 
-      <mat-form-field>
-        <mat-label>Net sales</mat-label>
-        <span matTextPrefix>₹&nbsp;</span>
-        <input matInput type="number" min="0" step="0.01" formControlName="net_sales" />
-        <mat-error>Enter the Net Sales amount.</mat-error>
-      </mat-form-field>
+          <mat-form-field>
+            <mat-label>Bills (Count)</mat-label>
+            <input matInput type="number" min="0" step="1" formControlName="bill_count" />
+            @if (avgBill() !== null) {
+              <mat-hint>= {{ avgBill() | currency: 'INR' }} per bill</mat-hint>
+            }
+            <mat-error>Enter the number of bills (a whole number).</mat-error>
+          </mat-form-field>
+        </div>
 
-      <mat-form-field>
-        <mat-label>Bills (Count)</mat-label>
-        <input matInput type="number" min="0" step="1" formControlName="bill_count" />
-        @if (avgBill() !== null) {
-          <mat-hint>= {{ avgBill() | currency: 'INR' }} per bill</mat-hint>
+        @if (formError()) {
+          <p class="alert form-alert">{{ formError() }}</p>
         }
-        <mat-error>Enter the number of bills (a whole number).</mat-error>
-      </mat-form-field>
-    </div>
 
-    @if (formError()) {
-      <p class="alert">{{ formError() }}</p>
-    }
-    @if (success()) {
-      <p class="success">{{ success() }}</p>
-    }
-
-    <div class="form-actions">
-      @if (editingId() !== null) {
-        <button mat-stroked-button type="button" (click)="cancelEdit()" [disabled]="saving()">Cancel</button>
-      }
-      <button mat-flat-button type="submit" [disabled]="saving()">
-        {{ saving() ? 'Saving…' : editingId() === null ? 'Save day' : 'Save changes' }}
-      </button>
-    </div>
-  </form>
+        <div class="form-actions">
+          @if (editingId() !== null) {
+            <button mat-stroked-button type="button" (click)="cancelEdit()" [disabled]="saving()">Cancel</button>
+          }
+          <button mat-flat-button type="submit" [disabled]="saving()">
+            {{ saving() ? 'Saving…' : editingId() === null ? 'Save day' : 'Save changes' }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
 
   <h2 class="section-title">Days entered</h2>
 
   @if (loading()) {
-    <p class="muted">Loading…</p>
+    <mat-progress-bar class="page-progress" mode="indeterminate" />
   } @else if (error()) {
     <p class="alert">
       {{ error() }}
@@ -62,41 +66,54 @@
   } @else if (total() === 0) {
     <p class="muted">No sales entered yet.</p>
   } @else {
-    <div class="table-wrap card" [class.page-loading]="pageLoading()" [attr.aria-busy]="pageLoading()">
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th class="num">Bills</th>
-            <th class="num">Net sales</th>
-            <th class="num">Per bill</th>
-            <th>Entered by</th>
-            @if (isOwner()) {
-              <th></th>
-            }
-          </tr>
-        </thead>
-        <tbody>
-          @for (e of entries(); track e.id) {
-            <tr [class.editing]="editingId() === e.id">
-              <td>{{ e.date | date: 'EEE d MMM y' }}</td>
-              <td class="num">{{ e.bill_count }}</td>
-              <td class="num">{{ e.net_sales | currency: 'INR' }}</td>
-              <td class="num">{{ e.bill_count ? (e.net_sales / e.bill_count | currency: 'INR') : '—' }}</td>
-              <td>{{ e.profiles?.full_name || '—' }}</td>
-              @if (isOwner()) {
-                <td>
-                  <div class="row-actions">
-                    <button mat-button type="button" (click)="startEdit(e)">Edit</button>
-                    <button mat-button type="button" class="danger" (click)="remove(e)">Delete</button>
-                  </div>
-                </td>
-              }
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+    <mat-card appearance="outlined" class="table-card" [class.page-loading]="pageLoading()" [attr.aria-busy]="pageLoading()">
+      @if (pageLoading()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      <div class="table-wrap">
+        <table mat-table [dataSource]="entries()">
+          <ng-container matColumnDef="date">
+            <th mat-header-cell *matHeaderCellDef>Date</th>
+            <td mat-cell *matCellDef="let e">{{ e.date | date: 'EEE d MMM y' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="bills">
+            <th mat-header-cell *matHeaderCellDef class="num">Bills</th>
+            <td mat-cell *matCellDef="let e" class="num">{{ e.bill_count }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="netSales">
+            <th mat-header-cell *matHeaderCellDef class="num">Net sales</th>
+            <td mat-cell *matCellDef="let e" class="num">{{ e.net_sales | currency: 'INR' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="perBill">
+            <th mat-header-cell *matHeaderCellDef class="num">Per bill</th>
+            <td mat-cell *matCellDef="let e" class="num">
+              {{ e.bill_count ? (e.net_sales / e.bill_count | currency: 'INR') : '—' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="enteredBy">
+            <th mat-header-cell *matHeaderCellDef>Entered by</th>
+            <td mat-cell *matCellDef="let e">{{ e.profiles?.full_name || '—' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let e" class="num">
+              <span class="row-actions">
+                <button mat-button type="button" (click)="startEdit(e)">Edit</button>
+                <button mat-button type="button" class="danger" (click)="remove(e)">Delete</button>
+              </span>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+          <tr mat-row *matRowDef="let e; columns: columns()" [class.editing]="editingId() === e.id"></tr>
+        </table>
+      </div>
+    </mat-card>
     <mat-paginator
       class="floating-paginator"
       [length]="total()"

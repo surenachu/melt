@@ -1,0 +1,49 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: inline-block;
+}
+
+// Compact chip that fits a 48px table row, no outline, tinted by tone.
+.mat-mdc-chip {
+  // The chip-set row has its own margins; keep it tight inside table cells.
+  margin: 0;
+  @include mat.chips-overrides((
+    container-height: 24px,
+    outline-width: 0,
+    with-avatar-avatar-size: 16px,
+    label-text-size: 0.75rem,
+    label-text-weight: 600
+  ));
+}
+
+.mat-mdc-chip mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  color: inherit;
+}
+
+@mixin tone($bg, $fg) {
+  color: $fg;
+  @include mat.chips-overrides((
+    elevated-container-color: $bg,
+    label-text-color: $fg
+  ));
+}
+
+.tone-ok {
+  @include tone(var(--ok-bg), var(--ok));
+}
+
+.tone-warn {
+  @include tone(var(--warn-bg), var(--warn));
+}
+
+.tone-danger {
+  @include tone(var(--danger-bg), var(--danger));
+}
+
+.tone-neutral {
+  @include tone(var(--bg), var(--muted));
+}

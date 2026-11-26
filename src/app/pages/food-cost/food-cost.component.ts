@@ -6,7 +6,13 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { QtyComponent } from '../../components/qty/qty.component';
+import { StatusChipComponent } from '../../components/status-chip/status-chip.component';
 import { FoodCostService } from '../../services/food-cost.service';
 import { DailySalesService } from '../../services/daily-sales.service';
 import { FoodCostRow } from '../../models/food-cost';
@@ -73,7 +79,13 @@ function summarise(rows: FoodCostRow[], sales: SalesTotals): Summary {
     MatDatepickerModule,
     MatFormFieldModule,
     MatInputModule,
-    QtyComponent
+    MatCardModule,
+    MatIconModule,
+    MatProgressBarModule,
+    MatTableModule,
+    MatTooltipModule,
+    QtyComponent,
+    StatusChipComponent
   ],
   templateUrl: './food-cost.component.html',
   styleUrl: './food-cost.component.scss',
@@ -84,6 +96,9 @@ export class FoodCostComponent implements OnInit {
   private readonly dailySales = inject(DailySalesService);
   readonly today = todayLocal();
   readonly maxDate = parseLocal(this.today); // datepicker: no future dates
+
+  readonly reportColumns = ['name', 'opening', 'bought', 'closing', 'used', 'cost', 'share'];
+  readonly trendColumns = ['week', 'netSales', 'bills', 'foodCost', 'pct', 'perBill'];
 
   readonly presets: { value: Preset; label: string }[] = [
     { value: 'last-week', label: 'Last week' },

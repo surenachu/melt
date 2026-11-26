@@ -47,6 +47,22 @@ html {
     filled-label-text-color: var(--on-brand)
   ));
 
+  // Cards, tables and dialogs use our surface / border colours, so every
+  // panel matches in both themes.
+  @include mat.card-overrides((
+    outlined-container-color: var(--surface),
+    outlined-outline-color: var(--border),
+    outlined-container-shape: 16px
+  ));
+  @include mat.table-overrides((
+    background-color: var(--surface),
+    header-headline-color: var(--muted),
+    row-item-outline-color: var(--border)
+  ));
+  @include mat.dialog-overrides((
+    container-color: var(--surface)
+  ));
+
   &.theme-light {
     color-scheme: light;
   }
@@ -91,7 +107,7 @@ html {
   --tray-active: #ffffff;
   --tray-glow-edge: rgb(255 255 255 / 0.55); // capsule outline
   --tray-glow-soft: rgb(255 255 255 / 0.16); // halo + inner light
-  --radius: 8px;
+  --radius: 12px; // matches the Material fields
   --header-height: 64px;
   --page-top-gap: 24px; // space under the header; shared by .page and the tab bar
 }
@@ -125,7 +141,7 @@ body {
 
   h1 {
     margin: 0;
-    font-size: 1.5rem;
+    font: var(--mat-sys-headline-small); // Material type scale
   }
 
   .actions {
@@ -135,11 +151,10 @@ body {
   }
 }
 
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 20px;
+// Heading above a table or section (e.g. "Deliveries").
+.section-title {
+  margin: 32px 0 12px;
+  font: var(--mat-sys-title-medium);
 }
 
 .muted {
@@ -147,13 +162,54 @@ body {
 }
 
 /* ---------------------------------------------------------------------
-   Material forms and buttons (used on every screen)
-   - Fields: <mat-form-field> (outline, set once in app.config) with
+   Material building blocks (used on every screen)
+   - Panels: <mat-card appearance="outlined">. Forms use mat-card-header /
+     mat-card-title / mat-card-content; tables sit in .table-card.
+   - Fields: <mat-form-field> (outline; MATERIAL_FORM_PROVIDERS) with
      matInput / mat-select / datepicker; <mat-error> and <mat-hint> below.
    - Buttons: mat-flat-button = main action (brand orange),
      mat-stroked-button = secondary, mat-button = quiet (in tables),
      add class "danger" for delete.
+   - Tables: <table mat-table>. Status: <app-status-chip>. Loading:
+     <mat-progress-bar>. Confirm: ConfirmService. Success: NotifyService.
    --------------------------------------------------------------------- */
+
+// Space between a form card and what follows it.
+.form-card {
+  margin-bottom: 8px;
+
+  .mat-mdc-card-content:last-child {
+    padding-bottom: 16px;
+  }
+
+  .mat-mdc-card-header {
+    padding-bottom: 16px;
+  }
+}
+
+// Card holding a table: rounded corners clip the table; the progress bar
+// sits along its top edge while a page loads.
+.table-card {
+  position: relative;
+  overflow: hidden;
+
+  > .mat-mdc-progress-bar {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+  }
+
+  &.page-loading table {
+    opacity: 0.5;
+    transition: opacity 0.15s;
+  }
+}
+
+// Full-width loading bar shown in place of a section's content.
+.page-progress {
+  margin: 8px 0 24px;
+  border-radius: 4px;
+}
 
 // Form cards: fields in a responsive grid, each field fills its cell.
 .form-grid {
@@ -184,48 +240,50 @@ body {
   ));
 }
 
+// Error message box (inline, next to what failed). Success messages use
+// the snackbar (NotifyService) instead.
 .alert {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   margin: 0;
-  padding: 10px 12px;
+  padding: 10px 16px;
   border-radius: var(--radius);
   background: var(--danger-bg);
   color: var(--danger);
 }
 
-.success {
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: var(--radius);
-  background: var(--ok-bg);
-  color: var(--ok);
-}
-
-/* Tables */
+/* Tables: <table mat-table> inside a .table-card */
 .table-wrap {
-  padding: 0;
   overflow-x: auto;
 }
 
-table {
+table.mat-mdc-table {
   width: 100%;
-  border-collapse: collapse;
 
-  th,
-  td {
-    padding: 10px 16px;
-    text-align: left;
-    border-bottom: 1px solid var(--border);
+  .mat-mdc-header-row,
+  .mat-mdc-row,
+  .mat-mdc-footer-row {
+    height: 48px;
+  }
+
+  .mat-mdc-header-cell,
+  .mat-mdc-cell,
+  .mat-mdc-footer-cell {
     white-space: nowrap;
   }
 
-  th {
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    color: var(--muted);
+  .mat-mdc-header-cell {
+    font-weight: 500;
   }
 
-  tbody tr:last-child td {
+  .mat-mdc-footer-cell {
+    font-weight: 600;
+    border-top: 1px solid var(--border);
+  }
+
+  .mat-mdc-row:last-child .mat-mdc-cell {
     border-bottom: none;
   }
 
@@ -297,8 +355,7 @@ table {
 }
 
 /* Centred table column (header and cells), e.g. Stock Count's Counted column. */
-table th.center,
-table td.center {
+table.mat-mdc-table .center {
   text-align: center;
 }
 
@@ -319,18 +376,19 @@ table td.center {
    --------------------------------------------------------------------- */
 @media (max-width: 599px) {
   // Tighter tables so more columns fit before sideways scrolling.
-  table {
-    th,
-    td {
-      padding: 8px 10px;
+  table.mat-mdc-table {
+    .mat-mdc-header-cell,
+    .mat-mdc-cell,
+    .mat-mdc-footer-cell {
+      padding: 0 10px;
     }
 
-    td {
+    .mat-mdc-cell {
       font-size: 0.9rem;
     }
 
-    th {
-      font-size: 0.7rem;
+    .mat-mdc-header-cell {
+      font-size: 0.75rem;
     }
   }
 
@@ -355,30 +413,4 @@ table td.center {
       white-space: nowrap;
     }
   }
-}
-
-/* Status badges */
-.badge {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  background: var(--bg);
-  color: var(--muted);
-}
-
-.badge-ok {
-  background: var(--ok-bg);
-  color: var(--ok);
-}
-
-.badge-warn {
-  background: var(--warn-bg);
-  color: var(--warn);
-}
-
-.badge-danger {
-  background: var(--danger-bg);
-  color: var(--danger);
 }

@@ -4,10 +4,10 @@
   </header>
 
   @if (loading()) {
-    <p class="muted">Loading…</p>
+    <mat-progress-bar class="page-progress" mode="indeterminate" />
   } @else {
     <!-- Count sheet -->
-    <div class="card sheet">
+    <mat-card appearance="outlined" class="sheet">
       <div class="sheet-header">
         <div>
           <h2>Count what's on the shelf</h2>
@@ -26,78 +26,75 @@
       </div>
 
       @if (sheetRows().length === 0) {
-        <p class="muted">No active ingredients. Add them on the Ingredients tab.</p>
+        <p class="muted empty">No active ingredients. Add them on the Ingredients tab.</p>
       } @else {
         <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Ingredient</th>
-                <th class="num">Expected</th>
-                <th class="center">Counted</th>
-                <th class="num">Difference</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (r of sheetRows(); track r.ingredient.id) {
-                <tr [class.filled]="r.difference !== null">
-                  <td>{{ r.ingredient.name }}</td>
-                  <td class="num">
-                    <app-qty [value]="r.ingredient.current_stock" [unit]="r.ingredient.unit" />
-                  </td>
-                  <td class="center">
-                    <span class="qty-field">
-                      <mat-form-field>
-                        <input
-                          matInput
-                          type="number"
-                          min="0"
-                          step="0.001"
-                          [formControl]="sheet.at(r.index)"
-                          [attr.aria-label]="'Counted ' + r.ingredient.name"
-                        />
-                      </mat-form-field>
-                      <span class="qty-unit">{{ r.ingredient.unit | unitLabel }}</span>
-                    </span>
-                  </td>
-                  <td class="num">
-                    @if (r.difference === null) {
-                      <span class="muted">—</span>
-                    } @else {
-                      <span class="diff" [class.minus]="r.difference < 0" [class.plus]="r.difference > 0">
-                        {{ r.difference > 0 ? '+' : '' }}{{ r.difference | number: '1.0-3' }}
-                      </span>
-                    }
-                  </td>
-                </tr>
-              }
-            </tbody>
+          <!-- trackBy keeps each row (and the box being typed in) in place as values change. -->
+          <table mat-table [dataSource]="sheetRows()" [trackBy]="trackSheetRow">
+            <ng-container matColumnDef="ingredient">
+              <th mat-header-cell *matHeaderCellDef>Ingredient</th>
+              <td mat-cell *matCellDef="let r">{{ r.ingredient.name }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="expected">
+              <th mat-header-cell *matHeaderCellDef class="num">Expected</th>
+              <td mat-cell *matCellDef="let r" class="num">
+                <app-qty [value]="r.ingredient.current_stock" [unit]="r.ingredient.unit" />
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="counted">
+              <th mat-header-cell *matHeaderCellDef class="center">Counted</th>
+              <td mat-cell *matCellDef="let r" class="center">
+                <span class="qty-field">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      type="number"
+                      min="0"
+                      step="0.001"
+                      [formControl]="sheet.at(r.index)"
+                      [attr.aria-label]="'Counted ' + r.ingredient.name"
+                    />
+                  </mat-form-field>
+                  <span class="qty-unit">{{ r.ingredient.unit | unitLabel }}</span>
+                </span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="difference">
+              <th mat-header-cell *matHeaderCellDef class="num">Difference</th>
+              <td mat-cell *matCellDef="let r" class="num">
+                @if (r.difference === null) {
+                  <span class="muted">—</span>
+                } @else {
+                  <span class="diff" [class.minus]="r.difference < 0" [class.plus]="r.difference > 0">
+                    {{ r.difference > 0 ? '+' : '' }}{{ r.difference | number: '1.0-3' }}
+                  </span>
+                }
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="sheetColumns"></tr>
+            <tr mat-row *matRowDef="let r; columns: sheetColumns" [class.filled]="r.difference !== null"></tr>
           </table>
         </div>
       }
 
       @if (sheetError()) {
-        <p class="alert">{{ sheetError() }}</p>
-      }
-      @if (success()) {
-        <p class="success">{{ success() }}</p>
+        <p class="alert sheet-alert">{{ sheetError() }}</p>
       }
 
-      <div class="form-actions">
+      <div class="form-actions sheet-actions">
         <span class="muted filled-count">{{ filledCount() }} of {{ sheetRows().length }} counted</span>
         <button mat-stroked-button type="button" (click)="clearSheet()" [disabled]="saving() || filledCount() === 0">
           Clear
         </button>
-        <button
-          mat-flat-button
-          type="button"
-          (click)="saveCounts()"
-          [disabled]="saving() || filledCount() === 0"
-        >
+        <button mat-flat-button type="button" (click)="saveCounts()" [disabled]="saving() || filledCount() === 0">
           {{ saving() ? 'Saving…' : 'Save counts' }}
         </button>
       </div>
-    </div>
+    </mat-card>
 
     <!-- History -->
     <h2 class="section-title">Count history</h2>
@@ -110,83 +107,95 @@
     } @else if (total() === 0) {
       <p class="muted">No counts recorded yet.</p>
     } @else {
-      <div class="table-wrap card" [class.page-loading]="pageLoading()" [attr.aria-busy]="pageLoading()">
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Ingredient</th>
-              <th class="num">Expected</th>
-              <th class="num">Counted</th>
-              <th class="num">Difference</th>
-              <th>Counted by</th>
-              @if (isOwner()) {
-                <th></th>
-              }
-            </tr>
-          </thead>
-          <tbody>
-            @for (c of entries(); track c.id) {
-              <tr>
-                <td>{{ c.date | date: 'd MMM y' }}</td>
-                <td>{{ c.raw_materials?.name }}</td>
-                <td class="num">
-                  <app-qty [value]="c.expected_quantity" [unit]="c.raw_materials?.unit" />
-                </td>
-                <td class="num">
-                  @if (editingId() === c.id) {
-                    <span class="qty-field">
-                      <mat-form-field>
-                        <input
-                          matInput
-                          type="number"
-                          min="0"
-                          step="0.001"
-                          [formControl]="editControl"
-                          [attr.aria-label]="'Corrected count for ' + c.raw_materials?.name"
-                          (keydown.enter)="saveEdit(c.id)"
-                          (keydown.escape)="cancelEdit()"
-                        />
-                      </mat-form-field>
-                      <span class="qty-unit">{{ c.raw_materials?.unit | unitLabel }}</span>
-                    </span>
-                  } @else {
-                    <app-qty [value]="c.counted_quantity" [unit]="c.raw_materials?.unit" />
-                  }
-                </td>
-                <td class="num">
-                  <span class="diff" [class.minus]="c.difference < 0" [class.plus]="c.difference > 0">
-                    {{ c.difference > 0 ? '+' : '' }}{{ c.difference | number: '1.0-3' }}
+      <mat-card appearance="outlined" class="table-card" [class.page-loading]="pageLoading()" [attr.aria-busy]="pageLoading()">
+        @if (pageLoading()) {
+          <mat-progress-bar mode="indeterminate" />
+        }
+        <div class="table-wrap">
+          <table mat-table [dataSource]="entries()">
+            <ng-container matColumnDef="date">
+              <th mat-header-cell *matHeaderCellDef>Date</th>
+              <td mat-cell *matCellDef="let c">{{ c.date | date: 'd MMM y' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="ingredient">
+              <th mat-header-cell *matHeaderCellDef>Ingredient</th>
+              <td mat-cell *matCellDef="let c">{{ c.raw_materials?.name }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="expected">
+              <th mat-header-cell *matHeaderCellDef class="num">Expected</th>
+              <td mat-cell *matCellDef="let c" class="num">
+                <app-qty [value]="c.expected_quantity" [unit]="c.raw_materials?.unit" />
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="counted">
+              <th mat-header-cell *matHeaderCellDef class="num">Counted</th>
+              <td mat-cell *matCellDef="let c" class="num">
+                @if (editingId() === c.id) {
+                  <span class="qty-field">
+                    <mat-form-field>
+                      <input
+                        matInput
+                        type="number"
+                        min="0"
+                        step="0.001"
+                        [formControl]="editControl"
+                        [attr.aria-label]="'Corrected count for ' + c.raw_materials?.name"
+                        (keydown.enter)="saveEdit(c.id)"
+                        (keydown.escape)="cancelEdit()"
+                      />
+                    </mat-form-field>
+                    <span class="qty-unit">{{ c.raw_materials?.unit | unitLabel }}</span>
                   </span>
-                </td>
-                <td>{{ c.profiles?.full_name || '—' }}</td>
-                @if (isOwner()) {
-                  <td>
-                    <div class="row-actions">
-                      @if (editingId() === c.id) {
-                        <button mat-button type="button" (click)="cancelEdit()" [disabled]="editSaving()">
-                          Cancel
-                        </button>
-                        <button
-                          mat-flat-button
-                          type="button"
-                          (click)="saveEdit(c.id)"
-                          [disabled]="editSaving() || editControl.invalid"
-                        >
-                          {{ editSaving() ? 'Saving…' : 'Save' }}
-                        </button>
-                      } @else {
-                        <button mat-button type="button" (click)="startEdit(c)">Edit</button>
-                        <button mat-button type="button" class="danger" (click)="remove(c)">Delete</button>
-                      }
-                    </div>
-                  </td>
+                } @else {
+                  <app-qty [value]="c.counted_quantity" [unit]="c.raw_materials?.unit" />
                 }
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="difference">
+              <th mat-header-cell *matHeaderCellDef class="num">Difference</th>
+              <td mat-cell *matCellDef="let c" class="num">
+                <span class="diff" [class.minus]="c.difference < 0" [class.plus]="c.difference > 0">
+                  {{ c.difference > 0 ? '+' : '' }}{{ c.difference | number: '1.0-3' }}
+                </span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="countedBy">
+              <th mat-header-cell *matHeaderCellDef>Counted by</th>
+              <td mat-cell *matCellDef="let c">{{ c.profiles?.full_name || '—' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef></th>
+              <td mat-cell *matCellDef="let c" class="num">
+                <span class="row-actions">
+                  @if (editingId() === c.id) {
+                    <button mat-button type="button" (click)="cancelEdit()" [disabled]="editSaving()">Cancel</button>
+                    <button
+                      mat-flat-button
+                      type="button"
+                      (click)="saveEdit(c.id)"
+                      [disabled]="editSaving() || editControl.invalid"
+                    >
+                      {{ editSaving() ? 'Saving…' : 'Save' }}
+                    </button>
+                  } @else {
+                    <button mat-button type="button" (click)="startEdit(c)">Edit</button>
+                    <button mat-button type="button" class="danger" (click)="remove(c)">Delete</button>
+                  }
+                </span>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="historyColumns()"></tr>
+            <tr mat-row *matRowDef="let c; columns: historyColumns()"></tr>
+          </table>
+        </div>
+      </mat-card>
       <mat-paginator
         class="floating-paginator"
         [length]="total()"

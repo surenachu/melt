@@ -24,7 +24,7 @@ A history of every feature: what was built in each development round and what wa
 | 2 | Supabase client & environments | Setup | Phase 2 | Done | 2026-11-26 |
 | 3 | Version control (git) | Setup | Phase 1 | Done | 2026-11-26 |
 | 4 | Project documentation | Setup | Phase 4 | Done | 2026-11-26 |
-| 16 | Angular Material (UI library) | Setup | Phase 3 | Done | 2026-11-27 |
+| 16 | Angular Material (UI library) | Setup | Phase 4 | Done | 2026-11-27 |
 | 17 | Dark theme | Setup | Phase 1 | Done | 2026-11-26 |
 | 18 | Table pagination | Setup | Phase 3 | Done | 2026-11-26 |
 | 19 | Quantity column alignment | Setup | Phase 4 | Done | 2026-11-27 |
@@ -117,6 +117,19 @@ A history of every feature: what was built in each development round and what wa
 
 ### Phase 3 — 2026-11-27 — Done
 - Rounder fields (developer's request): every outline field's corner radius went from Material's 4px to **12px**, set once in styles.scss (`mat.form-field-overrides((outlined-container-shape: 12px))`). This covers form fields, table fields and the date-range field.
+
+### Phase 4 — 2026-11-27 — Done
+- "Make everything Material" (developer's request). The developer chose a Material dialog for confirms, a snackbar for success messages, chips for statuses and a progress bar for loading.
+- **Cards**: every panel is `mat-card` (outlined). Form cards have a card header, title and subtitle. While an old entry is being edited, the form card gets an amber edge. Food Cost's headline numbers are cards, with Food cost % highlighted in brand orange. Login is a card with email and lock icons in the fields.
+- **Tables**: every table is now `mat-table`, inside a `.table-card`. The owner-only actions column comes from a `columns` computed signal. Food Cost's total is a `mat-footer-row`. The count sheet uses `trackBy`, so the box being typed in keeps focus.
+- **Status chips**: new `components/status-chip` (`<app-status-chip tone icon label>`). It replaces `.badge`: Pantry OK / Low / Negative (with check / ! / ✕ icons), Ingredients Active / Inactive, Food Cost "Not counted" and the "≈ estimate" week. 3 tests.
+- **Confirm dialog**: new `components/confirm-dialog` + `ConfirmService.ask()`. Every delete (Stock In, Waste Log, Stock Count, Daily Sales) uses it, with a red Delete button and Cancel focused first.
+- **Snackbar**: new `NotifyService.success()` replaces the green success boxes. Adds, edits, deletes, saved counts and the Pantry alert level all show a toast. Errors stay inline in `.alert`.
+- **Loading**: `mat-progress-bar` replaces "Loading…". It runs full width on a first load, and along the top edge of the table card when changing pages.
+- **Typography**: page titles use the Material headline-small style and section titles use title-medium.
+- **Theme matching**: `mat.card-overrides`, `table-overrides` and `dialog-overrides` in styles.scss use our `--surface` / `--border` / `--muted` tokens, so Material panels match the rest of the app in light and dark. `--radius` is now 12px.
+- Removed from styles.scss: `.card`, `.success`, `.badge*`, and the plain-table rules (now mat-table rules).
+- Bundle: the first download is 709 kB (under 750 kB). The dialog, snackbar, table and chips code loads with the screens.
 
 ## 20. Deployment (GitHub + Vercel)
 

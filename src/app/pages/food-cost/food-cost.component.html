@@ -4,41 +4,44 @@
   </header>
 
   <!-- Period picker -->
-  <div class="card period">
-    <mat-button-toggle-group
-      class="presets"
-      aria-label="Period"
-      [hideSingleSelectionIndicator]="true"
-      [value]="preset()"
-      (change)="choosePreset($event.value)"
-    >
-      @for (p of presets; track p.value) {
-        <mat-button-toggle [value]="p.value">{{ p.label }}</mat-button-toggle>
+  <mat-card appearance="outlined" class="period">
+    <mat-card-content>
+      <mat-button-toggle-group
+        class="presets"
+        aria-label="Period"
+        [hideSingleSelectionIndicator]="true"
+        [value]="preset()"
+        (change)="choosePreset($event.value)"
+      >
+        @for (p of presets; track p.value) {
+          <mat-button-toggle [value]="p.value">{{ p.label }}</mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+
+      @if (preset() === 'custom') {
+        <div class="custom" [formGroup]="customRange">
+          <mat-form-field>
+            <mat-label>From – To</mat-label>
+            <mat-date-range-input [rangePicker]="rangePicker" [max]="maxDate">
+              <input matStartDate formControlName="start" placeholder="From" />
+              <input matEndDate formControlName="end" placeholder="To" />
+            </mat-date-range-input>
+            <mat-datepicker-toggle matIconSuffix [for]="rangePicker" />
+            <mat-date-range-picker #rangePicker />
+          </mat-form-field>
+          <button mat-flat-button type="button" (click)="applyCustom()">Show</button>
+        </div>
       }
-    </mat-button-toggle-group>
 
-    @if (preset() === 'custom') {
-      <div class="custom" [formGroup]="customRange">
-        <mat-form-field>
-          <mat-label>From – To</mat-label>
-          <mat-date-range-input [rangePicker]="rangePicker" [max]="maxDate">
-            <input matStartDate formControlName="start" placeholder="From" />
-            <input matEndDate formControlName="end" placeholder="To" />
-          </mat-date-range-input>
-          <mat-datepicker-toggle matIconSuffix [for]="rangePicker" />
-          <mat-date-range-picker #rangePicker />
-        </mat-form-field>
-        <button mat-flat-button type="button" (click)="applyCustom()">Show</button>
-      </div>
-    }
-
-    <p class="muted range">
-      {{ period().start | date: 'EEE d MMM' }} – {{ period().end | date: 'EEE d MMM y' }} ({{ periodDays() }} days)
-    </p>
-  </div>
+      <p class="muted range">
+        <mat-icon>date_range</mat-icon>
+        {{ period().start | date: 'EEE d MMM' }} – {{ period().end | date: 'EEE d MMM y' }} ({{ periodDays() }} days)
+      </p>
+    </mat-card-content>
+  </mat-card>
 
   @if (loading()) {
-    <p class="muted">Loading…</p>
+    <mat-progress-bar class="page-progress" mode="indeterminate" />
   } @else if (error()) {
     <p class="alert">
       {{ error() }}
@@ -47,43 +50,52 @@
   } @else {
     <!-- Headline numbers -->
     <div class="stats">
-      <div class="card stat">
+      <mat-card appearance="outlined" class="stat highlight">
         <span class="stat-label">Food cost %</span>
         <span class="stat-value">{{ summary().pct !== null ? (summary().pct | percent: '1.1-1') : '—' }}</span>
-      </div>
-      <div class="card stat">
+      </mat-card>
+      <mat-card appearance="outlined" class="stat">
         <span class="stat-label">Food cost</span>
         <span class="stat-value">{{ summary().foodCost | currency: 'INR' : 'symbol' : '1.0-0' }}</span>
-      </div>
-      <div class="card stat">
+      </mat-card>
+      <mat-card appearance="outlined" class="stat">
         <span class="stat-label">Net sales</span>
         <span class="stat-value">{{ summary().sales.netSales | currency: 'INR' : 'symbol' : '1.0-0' }}</span>
-      </div>
-      <div class="card stat">
+      </mat-card>
+      <mat-card appearance="outlined" class="stat">
         <span class="stat-label">Food cost per bill</span>
         <span class="stat-value">{{ summary().perBill !== null ? (summary().perBill | currency: 'INR') : '—' }}</span>
         <span class="muted stat-note">{{ summary().sales.bills | number }} bills</span>
-      </div>
+      </mat-card>
     </div>
 
     <!-- Data gaps that make the numbers less reliable -->
     @if (summary().sales.daysEntered < periodDays()) {
       <p class="note warn">
-        Sales entered for {{ summary().sales.daysEntered }} of {{ periodDays() }} days. Add the missing days on the
-        Daily Sales tab, or the food cost % will look too high.
+        <mat-icon>warning_amber</mat-icon>
+        <span>
+          Sales entered for {{ summary().sales.daysEntered }} of {{ periodDays() }} days. Add the missing days on the
+          Daily Sales tab, or the food cost % will look too high.
+        </span>
       </p>
     }
     @if (estimateCount() > 0) {
       <p class="note">
-        {{ estimateCount() }} ingredient(s) weren't counted at both ends of this period, so their cost is what was
-        <strong>spent</strong> on them, not what was used. For exact numbers, do a Stock Count at closing time on the
-        night before the period starts and on its last day.
+        <mat-icon>info</mat-icon>
+        <span>
+          {{ estimateCount() }} ingredient(s) weren't counted at both ends of this period, so their cost is what was
+          <strong>spent</strong> on them, not what was used. For exact numbers, do a Stock Count at closing time on the
+          night before the period starts and on its last day.
+        </span>
       </p>
     }
     @if (negativeCount() > 0) {
       <p class="note warn">
-        {{ negativeCount() }} ingredient(s) show negative usage: more was counted than was available. A delivery
-        is probably missing from Stock In.
+        <mat-icon>warning_amber</mat-icon>
+        <span>
+          {{ negativeCount() }} ingredient(s) show negative usage: more was counted than was available. A delivery is
+          probably missing from Stock In.
+        </span>
       </p>
     }
 
@@ -91,115 +103,150 @@
       <p class="muted">No ingredients yet.</p>
     } @else {
       <!-- Not paginated on purpose: it's a report with a total; splitting it hides the picture. -->
-      <div class="table-wrap card">
-        <table>
-          <thead>
-            <tr>
-              <th>Ingredient</th>
-              <th class="num">Opening</th>
-              <th class="num">+ Bought</th>
-              <th class="num">− Closing</th>
-              <th class="num">= Used</th>
-              <th class="num">Cost</th>
-              <th class="num">Share</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (r of rows(); track r.raw_material_id) {
-              <tr [class.estimate]="r.is_estimate">
-                <td>{{ r.name }}</td>
-                <td class="num">
-                  @if (r.is_estimate) {
-                    <span class="muted">—</span>
-                  } @else {
-                    <app-qty [value]="r.opening_qty" [unit]="r.unit" />
-                    @if (r.openingLate) {
-                      <small class="muted count-date">counted {{ r.opening_date | date: 'd MMM' }}</small>
-                    }
+      <mat-card appearance="outlined" class="table-card">
+        <div class="table-wrap">
+          <table mat-table [dataSource]="rows()">
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef>Ingredient</th>
+              <td mat-cell *matCellDef="let r">{{ r.name }}</td>
+              <td mat-footer-cell *matFooterCellDef>Total food cost</td>
+            </ng-container>
+
+            <ng-container matColumnDef="opening">
+              <th mat-header-cell *matHeaderCellDef class="num">Opening</th>
+              <td mat-cell *matCellDef="let r" class="num">
+                @if (r.is_estimate) {
+                  <span class="muted">—</span>
+                } @else {
+                  <app-qty [value]="r.opening_qty" [unit]="r.unit" />
+                  @if (r.openingLate) {
+                    <small class="muted count-date">counted {{ r.opening_date | date: 'd MMM' }}</small>
                   }
-                </td>
-                <td class="num">
-                  <app-qty [value]="r.bought_qty" [unit]="r.unit" />
-                  @if (r.bought_cost > 0) {
-                    <small class="muted count-date">{{ r.bought_cost | currency: 'INR' : 'symbol' : '1.0-0' }}</small>
+                }
+              </td>
+              <td mat-footer-cell *matFooterCellDef></td>
+            </ng-container>
+
+            <ng-container matColumnDef="bought">
+              <th mat-header-cell *matHeaderCellDef class="num">+ Bought</th>
+              <td mat-cell *matCellDef="let r" class="num">
+                <app-qty [value]="r.bought_qty" [unit]="r.unit" />
+                @if (r.bought_cost > 0) {
+                  <small class="muted count-date">{{ r.bought_cost | currency: 'INR' : 'symbol' : '1.0-0' }}</small>
+                }
+              </td>
+              <td mat-footer-cell *matFooterCellDef></td>
+            </ng-container>
+
+            <ng-container matColumnDef="closing">
+              <th mat-header-cell *matHeaderCellDef class="num">− Closing</th>
+              <td mat-cell *matCellDef="let r" class="num">
+                @if (r.is_estimate) {
+                  <span class="muted">—</span>
+                } @else {
+                  <app-qty [value]="r.closing_qty" [unit]="r.unit" />
+                  @if (r.closingEarly) {
+                    <small class="muted count-date">counted {{ r.closing_date | date: 'd MMM' }}</small>
                   }
-                </td>
-                <td class="num">
-                  @if (r.is_estimate) {
-                    <span class="muted">—</span>
-                  } @else {
-                    <app-qty [value]="r.closing_qty" [unit]="r.unit" />
-                    @if (r.closingEarly) {
-                      <small class="muted count-date">counted {{ r.closing_date | date: 'd MMM' }}</small>
-                    }
-                  }
-                </td>
-                <td class="num">
-                  @if (r.is_estimate) {
-                    <span class="badge">Not counted</span>
-                  } @else {
-                    <span [class.negative]="r.used_qty! < 0"><app-qty [value]="r.used_qty" [unit]="r.unit" /></span>
-                  }
-                </td>
-                <td class="num">
-                  {{ r.is_estimate ? '≈ ' : '' }}{{ r.used_cost | currency: 'INR' : 'symbol' : '1.0-0' }}
-                </td>
-                <td class="num">{{ r.share !== null ? (r.share | percent: '1.0-0') : '—' }}</td>
-              </tr>
-            }
-          </tbody>
-          <tfoot>
-            <tr>
-              <td colspan="5">Total food cost</td>
-              <td class="num">{{ summary().foodCost | currency: 'INR' : 'symbol' : '1.0-0' }}</td>
-              <td class="num">{{ summary().foodCost > 0 ? '100%' : '—' }}</td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
+                }
+              </td>
+              <td mat-footer-cell *matFooterCellDef></td>
+            </ng-container>
+
+            <ng-container matColumnDef="used">
+              <th mat-header-cell *matHeaderCellDef class="num">= Used</th>
+              <td mat-cell *matCellDef="let r" class="num">
+                @if (r.is_estimate) {
+                  <app-status-chip label="Not counted" />
+                } @else {
+                  <span [class.negative]="r.used_qty < 0"><app-qty [value]="r.used_qty" [unit]="r.unit" /></span>
+                }
+              </td>
+              <td mat-footer-cell *matFooterCellDef></td>
+            </ng-container>
+
+            <ng-container matColumnDef="cost">
+              <th mat-header-cell *matHeaderCellDef class="num">Cost</th>
+              <td mat-cell *matCellDef="let r" class="num">
+                {{ r.is_estimate ? '≈ ' : '' }}{{ r.used_cost | currency: 'INR' : 'symbol' : '1.0-0' }}
+              </td>
+              <td mat-footer-cell *matFooterCellDef class="num">
+                {{ summary().foodCost | currency: 'INR' : 'symbol' : '1.0-0' }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="share">
+              <th mat-header-cell *matHeaderCellDef class="num">Share</th>
+              <td mat-cell *matCellDef="let r" class="num">{{ r.share !== null ? (r.share | percent: '1.0-0') : '—' }}</td>
+              <td mat-footer-cell *matFooterCellDef class="num">{{ summary().foodCost > 0 ? '100%' : '—' }}</td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="reportColumns"></tr>
+            <tr mat-row *matRowDef="let r; columns: reportColumns" [class.estimate]="r.is_estimate"></tr>
+            <tr mat-footer-row *matFooterRowDef="reportColumns"></tr>
+          </table>
+        </div>
+      </mat-card>
     }
   }
 
   <!-- Week-by-week trend -->
   <h2 class="section-title">Last {{ trend().length || 6 }} weeks</h2>
   @if (trendLoading()) {
-    <p class="muted">Loading…</p>
+    <mat-progress-bar class="page-progress" mode="indeterminate" />
   } @else if (trendError()) {
     <p class="alert">
       {{ trendError() }}
       <button mat-stroked-button type="button" (click)="loadTrend()">Retry</button>
     </p>
   } @else {
-    <div class="table-wrap card">
-      <table>
-        <thead>
-          <tr>
-            <th>Week</th>
-            <th class="num">Net sales</th>
-            <th class="num">Bills</th>
-            <th class="num">Food cost</th>
-            <th class="num">Food cost %</th>
-            <th class="num">Per bill</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (w of trend(); track w.start) {
-            <tr>
-              <td>
+    <mat-card appearance="outlined" class="table-card">
+      <div class="table-wrap">
+        <table mat-table [dataSource]="trend()">
+          <ng-container matColumnDef="week">
+            <th mat-header-cell *matHeaderCellDef>Week</th>
+            <td mat-cell *matCellDef="let w">
+              <span class="week">
                 {{ w.start | date: 'd MMM' }} – {{ w.end | date: 'd MMM' }}
                 @if (w.estimates > 0) {
-                  <span class="badge" title="Some ingredients weren't counted; their cost is what was spent">≈</span>
+                  <app-status-chip
+                    label="≈ estimate"
+                    matTooltip="Some ingredients weren't counted; their cost is what was spent"
+                  />
                 }
-              </td>
-              <td class="num">{{ w.sales.netSales | currency: 'INR' : 'symbol' : '1.0-0' }}</td>
-              <td class="num">{{ w.sales.bills | number }}</td>
-              <td class="num">{{ w.foodCost | currency: 'INR' : 'symbol' : '1.0-0' }}</td>
-              <td class="num">{{ w.pct !== null ? (w.pct | percent: '1.1-1') : '—' }}</td>
-              <td class="num">{{ w.perBill !== null ? (w.perBill | currency: 'INR') : '—' }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="netSales">
+            <th mat-header-cell *matHeaderCellDef class="num">Net sales</th>
+            <td mat-cell *matCellDef="let w" class="num">{{ w.sales.netSales | currency: 'INR' : 'symbol' : '1.0-0' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="bills">
+            <th mat-header-cell *matHeaderCellDef class="num">Bills</th>
+            <td mat-cell *matCellDef="let w" class="num">{{ w.sales.bills | number }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="foodCost">
+            <th mat-header-cell *matHeaderCellDef class="num">Food cost</th>
+            <td mat-cell *matCellDef="let w" class="num">{{ w.foodCost | currency: 'INR' : 'symbol' : '1.0-0' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="pct">
+            <th mat-header-cell *matHeaderCellDef class="num">Food cost %</th>
+            <td mat-cell *matCellDef="let w" class="num">{{ w.pct !== null ? (w.pct | percent: '1.1-1') : '—' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="perBill">
+            <th mat-header-cell *matHeaderCellDef class="num">Per bill</th>
+            <td mat-cell *matCellDef="let w" class="num">{{ w.perBill !== null ? (w.perBill | currency: 'INR') : '—' }}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="trendColumns"></tr>
+          <tr mat-row *matRowDef="let w; columns: trendColumns"></tr>
+        </table>
+      </div>
+    </mat-card>
   }
 </section>

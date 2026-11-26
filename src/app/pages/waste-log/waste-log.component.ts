@@ -18,6 +18,11 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatCardModule } from '@angular/material/card';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatTableModule } from '@angular/material/table';
+import { ConfirmService } from '../../services/confirm.service';
+import { NotifyService } from '../../services/notify.service';
 import { MATERIAL_FORM_PROVIDERS } from '../../utils/material-forms';
 
 // Waste Log: stock thrown away (expired, burnt, dropped...). Saving an entry
@@ -37,6 +42,9 @@ import { MATERIAL_FORM_PROVIDERS } from '../../utils/material-forms';
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
+    MatCardModule,
+    MatProgressBarModule,
+    MatTableModule,
     QtyComponent
   ],
   templateUrl: './waste-log.component.html',
@@ -46,7 +54,20 @@ import { MATERIAL_FORM_PROVIDERS } from '../../utils/material-forms';
 export class WasteLogComponent implements OnInit {
   private readonly wasteLog = inject(WasteLogService);
   private readonly rawMaterials = inject(RawMaterialsService);
+  private readonly confirm = inject(ConfirmService);
+  private readonly notify = inject(NotifyService);
   readonly isOwner = inject(AuthService).isOwner;
+
+  // Table columns; Edit / Delete only for the owner.
+  readonly columns = computed(() => [
+    'date',
+    'ingredient',
+    'quantity',
+    'reason',
+    'value',
+    'enteredBy',
+    ...(this.isOwner() ? ['actions'] : [])
+  ]);
   readonly today = todayLocal();
   readonly maxDate = parseLocal(this.today); // datepicker: no future dates
 
@@ -66,7 +87,6 @@ export class WasteLogComponent implements OnInit {
   readonly editingId = signal<number | null>(null);
   readonly saving = signal(false);
   readonly formError = signal<string | null>(null);
-  readonly success = signal<string | null>(null);
 
   readonly form = inject(FormBuilder).nonNullable.group({
     raw_material_id: [null as number | null, Validators.required],
@@ -146,7 +166,6 @@ export class WasteLogComponent implements OnInit {
       date: parseLocal(entry.date)
     });
     this.formError.set(null);
-    this.success.set(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -163,7 +182,6 @@ export class WasteLogComponent implements OnInit {
 
     this.saving.set(true);
     this.formError.set(null);
-    this.success.set(null);
 
     const v = this.form.getRawValue();
     const input = {
@@ -179,13 +197,13 @@ export class WasteLogComponent implements OnInit {
         const created = await this.wasteLog.create(input);
         this.pageIndex.set(0);
         await this.loadPage();
-        this.success.set(
+        this.notify.success(
           `Logged ${created.quantity} ${unitLabel(created.raw_materials?.unit, created.quantity)} of ${created.raw_materials?.name ?? 'stock'} as waste.`
         );
       } else {
         const updated = await this.wasteLog.update(id, input);
         this.entries.update(list => list.map(e => (e.id === id ? updated : e)));
-        this.success.set('Waste entry updated. Stock has been adjusted.');
+        this.notify.success('Waste entry updated. Stock has been adjusted.');
         this.editingId.set(null);
       }
       this.resetForm();
@@ -198,9 +216,13 @@ export class WasteLogComponent implements OnInit {
 
   async remove(entry: WasteLog): Promise<void> {
     const label = `${entry.quantity} ${unitLabel(entry.raw_materials?.unit, entry.quantity)} of ${entry.raw_materials?.name ?? 'stock'} on ${entry.date}`;
-    if (!confirm(`Delete the waste entry for ${label}? The amount will be added back to stock.`)) {
-      return;
-    }
+    const ok = await this.confirm.ask({
+      title: 'Delete waste entry?',
+      message: `Delete the waste entry for ${label}? The amount will be added back to stock.`,
+      confirmLabel: 'Delete',
+      danger: true
+    });
+    if (!ok) return;
 
     this.error.set(null);
     try {
@@ -210,6 +232,7 @@ export class WasteLogComponent implements OnInit {
         this.pageIndex.update(i => i - 1);
       }
       await this.loadPage();
+      this.notify.success('Waste entry deleted.');
     } catch (e) {
       this.error.set((e as Error).message);
     }

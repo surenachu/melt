@@ -1,6 +1,10 @@
 .period {
   margin-bottom: 16px;
 
+  .mat-mdc-card-content {
+    padding: 16px;
+  }
+
   .presets {
     flex-wrap: wrap; // wraps onto two lines on phones
   }
@@ -18,8 +22,17 @@
   }
 
   .range {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     margin: 12px 0 0;
     font-size: 0.9rem;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
   }
 }
 
@@ -37,30 +50,46 @@
   padding: 16px;
 
   .stat-label {
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
+    font: var(--mat-sys-label-medium);
     color: var(--muted);
   }
 
   .stat-value {
-    font-size: 1.5rem;
-    font-weight: 600;
+    font: var(--mat-sys-headline-small);
     font-variant-numeric: tabular-nums;
   }
 
   .stat-note {
     font-size: 0.85rem;
   }
+
+  // The headline number: a brand-coloured edge.
+  &.highlight {
+    border-color: var(--brand);
+
+    .stat-value {
+      color: var(--brand);
+    }
+  }
 }
 
 .note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   margin: 0 0 12px;
-  padding: 10px 12px;
+  padding: 10px 16px;
   border-radius: var(--radius);
   background: var(--bg);
   border: 1px solid var(--border);
   font-size: 0.9rem;
+
+  mat-icon {
+    flex-shrink: 0;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
 
   &.warn {
     background: var(--warn-bg);
@@ -72,6 +101,7 @@
 .count-date {
   display: block;
   font-size: 0.75rem;
+  line-height: 1.2;
 }
 
 tr.estimate td {
@@ -82,12 +112,8 @@ tr.estimate td {
   color: var(--danger);
 }
 
-tfoot td {
-  font-weight: 600;
-  border-top: 1px solid var(--border);
-}
-
-.section-title {
-  font-size: 1.1rem;
-  margin: 32px 0 12px;
+.week {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }

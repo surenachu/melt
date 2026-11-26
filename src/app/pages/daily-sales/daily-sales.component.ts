@@ -4,16 +4,23 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatTableModule } from '@angular/material/table';
 import { AuthService } from '../../services/auth.service';
+import { ConfirmService } from '../../services/confirm.service';
 import { DailySalesService } from '../../services/daily-sales.service';
+import { NotifyService } from '../../services/notify.service';
 import { DailySales } from '../../models/daily-sales';
 import { parseLocal, toIsoDate, todayLocal } from '../../utils/date';
 import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '../../utils/pagination';
 import { MATERIAL_FORM_PROVIDERS } from '../../utils/material-forms';
 
+// Daily Sales: each day's Net Sales and bill count, typed in from
+// Petpooja's Day End Summary. Used by the Food Cost report.
 @Component({
   selector: 'app-daily-sales',
   imports: [
@@ -22,9 +29,12 @@ import { MATERIAL_FORM_PROVIDERS } from '../../utils/material-forms';
     DatePipe,
     MatPaginatorModule,
     MatButtonModule,
+    MatCardModule,
     MatDatepickerModule,
     MatFormFieldModule,
-    MatInputModule
+    MatInputModule,
+    MatProgressBarModule,
+    MatTableModule
   ],
   templateUrl: './daily-sales.component.html',
   styleUrl: './daily-sales.component.scss',
@@ -32,9 +42,21 @@ import { MATERIAL_FORM_PROVIDERS } from '../../utils/material-forms';
 })
 export class DailySalesComponent implements OnInit {
   private readonly sales = inject(DailySalesService);
+  private readonly confirm = inject(ConfirmService);
+  private readonly notify = inject(NotifyService);
   readonly isOwner = inject(AuthService).isOwner;
   readonly today = todayLocal();
   readonly maxDate = parseLocal(this.today); // datepicker: no future dates
+
+  // Table columns; Edit / Delete only for the owner.
+  readonly columns = computed(() => [
+    'date',
+    'bills',
+    'netSales',
+    'perBill',
+    'enteredBy',
+    ...(this.isOwner() ? ['actions'] : [])
+  ]);
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -51,7 +73,6 @@ export class DailySalesComponent implements OnInit {
   readonly editingId = signal<number | null>(null);
   readonly saving = signal(false);
   readonly formError = signal<string | null>(null);
-  readonly success = signal<string | null>(null);
 
   readonly form = inject(FormBuilder).nonNullable.group({
     date: [this.maxDate as Date | null, Validators.required], // a Date while editing; saved as 'YYYY-MM-DD'
@@ -100,7 +121,6 @@ export class DailySalesComponent implements OnInit {
     this.editingId.set(entry.id);
     this.form.reset({ date: parseLocal(entry.date), net_sales: entry.net_sales, bill_count: entry.bill_count });
     this.formError.set(null);
-    this.success.set(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -117,7 +137,6 @@ export class DailySalesComponent implements OnInit {
 
     this.saving.set(true);
     this.formError.set(null);
-    this.success.set(null);
 
     const v = this.form.getRawValue();
     const input = { date: toIsoDate(v.date), net_sales: v.net_sales!, bill_count: v.bill_count! };
@@ -128,11 +147,11 @@ export class DailySalesComponent implements OnInit {
         await this.sales.create(input);
         this.pageIndex.set(0);
         await this.loadPage();
-        this.success.set(`Sales for ${input.date} saved.`);
+        this.notify.success(`Sales for ${input.date} saved.`);
       } else {
         const updated = await this.sales.update(id, input);
         this.entries.update(list => list.map(e => (e.id === id ? updated : e)));
-        this.success.set('Sales entry updated.');
+        this.notify.success('Sales entry updated.');
         this.editingId.set(null);
       }
       this.resetForm();
@@ -144,7 +163,13 @@ export class DailySalesComponent implements OnInit {
   }
 
   async remove(entry: DailySales): Promise<void> {
-    if (!confirm(`Delete the sales entry for ${entry.date}?`)) return;
+    const ok = await this.confirm.ask({
+      title: 'Delete sales entry?',
+      message: `Delete the sales entry for ${entry.date}?`,
+      confirmLabel: 'Delete',
+      danger: true
+    });
+    if (!ok) return;
 
     this.error.set(null);
     try {
@@ -154,6 +179,7 @@ export class DailySalesComponent implements OnInit {
         this.pageIndex.update(i => i - 1);
       }
       await this.loadPage();
+      this.notify.success('Sales entry deleted.');
     } catch (e) {
       this.error.set((e as Error).message);
     }

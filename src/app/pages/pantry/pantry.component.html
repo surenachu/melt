@@ -8,7 +8,7 @@
   </header>
 
   @if (loading()) {
-    <p class="muted">Loading…</p>
+    <mat-progress-bar class="page-progress" mode="indeterminate" />
   } @else if (error()) {
     <p class="alert">
       Could not load stock: {{ error() }}
@@ -18,95 +18,105 @@
     <p class="muted">No ingredients yet. Add them on the Ingredients tab.</p>
   } @else {
     @if (lowCount() > 0) {
-      <p class="summary warn">{{ lowCount() }} ingredient(s) low or negative.</p>
+      <p class="summary warn">
+        <mat-icon>warning_amber</mat-icon>
+        {{ lowCount() }} ingredient(s) low or negative.
+      </p>
     }
     @if (editError()) {
       <p class="alert edit-error">{{ editError() }}</p>
     }
 
-    <div class="table-wrap card">
-      <table>
-        <thead>
-          <tr>
-            <th>Ingredient</th>
-            <th class="num">On hand</th>
-            <th class="num">Alert at</th>
-            <th class="num">Cost / unit</th>
-            <th>Status</th>
-            @if (isOwner()) {
-              <th></th>
-            }
-          </tr>
-        </thead>
-        <tbody>
-          @for (r of pager.page(); track r.id) {
-            <tr>
-              <td>{{ r.name }}</td>
-              <td class="num" [class.negative]="r.status === 'negative'">
-                <app-qty [value]="r.current_stock" [unit]="r.unit" />
-              </td>
+    <mat-card appearance="outlined" class="table-card">
+      <div class="table-wrap">
+        <table mat-table [dataSource]="pager.page()">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Ingredient</th>
+            <td mat-cell *matCellDef="let r">{{ r.name }}</td>
+          </ng-container>
 
-              <td class="num">
-                @if (editingId() === r.id) {
-                  <span class="qty-field">
-                    <mat-form-field>
-                      <input
-                        matInput
-                        type="number"
-                        min="0"
-                        step="0.001"
-                        [formControl]="alertControl"
-                        [attr.aria-label]="'Alert level for ' + r.name"
-                        (keydown.enter)="saveAlert(r.id)"
-                        (keydown.escape)="cancelEdit()"
-                      />
-                    </mat-form-field>
-                    <span class="qty-unit">{{ r.unit | unitLabel }}</span>
-                  </span>
-                } @else {
-                  <app-qty [value]="r.low_stock_threshold" [unit]="r.unit" />
-                }
-              </td>
+          <ng-container matColumnDef="onHand">
+            <th mat-header-cell *matHeaderCellDef class="num">On hand</th>
+            <td mat-cell *matCellDef="let r" class="num" [class.negative]="r.status === 'negative'">
+              <app-qty [value]="r.current_stock" [unit]="r.unit" />
+            </td>
+          </ng-container>
 
-              <td class="num">{{ r.cost_per_unit > 0 ? (r.cost_per_unit | currency: 'INR') : '—' }}</td>
-              <td>
-                @switch (r.status) {
-                  @case ('negative') {
-                    <span class="badge badge-danger">Negative</span>
-                  }
-                  @case ('low') {
-                    <span class="badge badge-warn">Low</span>
-                  }
-                  @default {
-                    <span class="badge badge-ok">OK</span>
-                  }
-                }
-              </td>
-
-              @if (isOwner()) {
-                <td class="num">
-                  @if (editingId() === r.id) {
-                    <span class="row-actions">
-                      <button mat-button type="button" (click)="cancelEdit()" [disabled]="saving()">Cancel</button>
-                      <button
-                        mat-flat-button
-                        type="button"
-                        (click)="saveAlert(r.id)"
-                        [disabled]="saving() || alertControl.invalid"
-                      >
-                        {{ saving() ? 'Saving…' : 'Save' }}
-                      </button>
-                    </span>
-                  } @else {
-                    <button mat-button type="button" (click)="startEdit(r)">Edit alert</button>
-                  }
-                </td>
+          <ng-container matColumnDef="alertAt">
+            <th mat-header-cell *matHeaderCellDef class="num">Alert at</th>
+            <td mat-cell *matCellDef="let r" class="num">
+              @if (editingId() === r.id) {
+                <span class="qty-field">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      type="number"
+                      min="0"
+                      step="0.001"
+                      [formControl]="alertControl"
+                      [attr.aria-label]="'Alert level for ' + r.name"
+                      (keydown.enter)="saveAlert(r.id)"
+                      (keydown.escape)="cancelEdit()"
+                    />
+                  </mat-form-field>
+                  <span class="qty-unit">{{ r.unit | unitLabel }}</span>
+                </span>
+              } @else {
+                <app-qty [value]="r.low_stock_threshold" [unit]="r.unit" />
               }
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="cost">
+            <th mat-header-cell *matHeaderCellDef class="num">Cost / unit</th>
+            <td mat-cell *matCellDef="let r" class="num">
+              {{ r.cost_per_unit > 0 ? (r.cost_per_unit | currency: 'INR') : '—' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let r">
+              @switch (r.status) {
+                @case ('negative') {
+                  <app-status-chip tone="danger" icon="close" label="Negative" />
+                }
+                @case ('low') {
+                  <app-status-chip tone="warn" icon="priority_high" label="Low" />
+                }
+                @default {
+                  <app-status-chip tone="ok" icon="check" label="OK" />
+                }
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let r" class="num">
+              @if (editingId() === r.id) {
+                <span class="row-actions">
+                  <button mat-button type="button" (click)="cancelEdit()" [disabled]="saving()">Cancel</button>
+                  <button
+                    mat-flat-button
+                    type="button"
+                    (click)="saveAlert(r.id)"
+                    [disabled]="saving() || alertControl.invalid"
+                  >
+                    {{ saving() ? 'Saving…' : 'Save' }}
+                  </button>
+                </span>
+              } @else {
+                <button mat-button type="button" (click)="startEdit(r)">Edit alert</button>
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+          <tr mat-row *matRowDef="let r; columns: columns()"></tr>
+        </table>
+      </div>
+    </mat-card>
     <mat-paginator
       class="floating-paginator"
       [length]="pager.length()"
