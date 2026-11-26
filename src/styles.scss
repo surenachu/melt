@@ -10,7 +10,8 @@
 
 // Light / dark theme
 // `color-scheme` decides which theme is shown:
-//   html               -> follows the device setting (System)
+//   html               -> follows the device setting (only before the app's
+//                         start-up script runs; it always adds one of the classes)
 //   html.theme-light   -> always light
 //   html.theme-dark    -> always dark
 // ThemeService adds the class; an inline script in index.html adds it

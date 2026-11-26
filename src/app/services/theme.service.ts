@@ -1,7 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, effect, inject, signal } from '@angular/core';
 
-export type ThemeMode = 'system' | 'light' | 'dark';
+// Only two choices (the developer removed "System" on 2026-11-27).
+export type ThemeMode = 'light' | 'dark';
 
 // Must match the inline script in index.html.
 const STORAGE_KEY = 'melt-theme';
@@ -10,9 +11,10 @@ const STORAGE_KEY = 'melt-theme';
 const HEADER_LIGHT = '#ffffff';
 const HEADER_DARK = '#000000';
 
-// Light / dark theme. 'system' follows the device setting.
-// The choice is saved in this browser only (localStorage): it's a
-// personal display preference, not shop data, so it doesn't go to Supabase.
+// Light / dark theme. The choice is saved in this browser only
+// (localStorage): it's a personal display preference, not shop data, so it
+// doesn't go to Supabase. On a first visit (nothing saved) it starts with
+// the device's current setting, then stays on what the user picks.
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   private readonly document = inject(DOCUMENT);
@@ -27,15 +29,10 @@ export class ThemeService {
       this.html.classList.toggle('theme-light', mode === 'light');
       this.html.classList.toggle('theme-dark', mode === 'dark');
       // Tell the browser too, so its own parts (scrollbars, autofill, native
-      // controls) use the chosen theme.
-      this.document
-        .querySelector('meta[name="color-scheme"]')
-        ?.setAttribute('content', mode === 'system' ? 'light dark' : mode);
-      // Phone browser bar = header colour. In System mode each meta keeps
-      // its own colour (it has a prefers-color-scheme media query).
+      // controls) and the phone browser bar match.
+      this.document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', mode);
       this.document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach(meta => {
-        const forDark = mode === 'dark' || (mode === 'system' && meta.media.includes('dark'));
-        meta.content = forDark ? HEADER_DARK : HEADER_LIGHT;
+        meta.content = mode === 'dark' ? HEADER_DARK : HEADER_LIGHT;
       });
       save(mode);
     });
@@ -47,20 +44,20 @@ export class ThemeService {
 }
 
 // localStorage can be blocked (private mode, strict settings), so every
-// access is wrapped in try/catch and falls back to 'system'.
+// access is wrapped in try/catch.
 function readSaved(): ThemeMode {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    return saved === 'light' || saved === 'dark' ? saved : 'system';
+    if (saved === 'light' || saved === 'dark') return saved;
   } catch {
-    return 'system';
+    // fall through to the device setting
   }
+  return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
 function save(mode: ThemeMode): void {
   try {
-    if (mode === 'system') localStorage.removeItem(STORAGE_KEY);
-    else localStorage.setItem(STORAGE_KEY, mode);
+    localStorage.setItem(STORAGE_KEY, mode);
   } catch {
     // Not saved; the theme still applies for this visit.
   }

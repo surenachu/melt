@@ -15,12 +15,12 @@ describe('ThemeService', () => {
     html.classList.remove('theme-light', 'theme-dark');
   });
 
-  it('defaults to system (no theme class)', () => {
+  it('first visit starts with the device setting, as light or dark', () => {
     const service = TestBed.inject(ThemeService);
     TestBed.flushEffects();
-    expect(service.mode()).toBe('system');
-    expect(html.classList.contains('theme-dark')).toBeFalse();
-    expect(html.classList.contains('theme-light')).toBeFalse();
+    const deviceDark = matchMedia('(prefers-color-scheme: dark)').matches;
+    expect(service.mode()).toBe(deviceDark ? 'dark' : 'light');
+    expect(html.classList.contains(deviceDark ? 'theme-dark' : 'theme-light')).toBeTrue();
   });
 
   it('applies and saves dark mode', () => {
@@ -31,14 +31,15 @@ describe('ThemeService', () => {
     expect(localStorage.getItem('melt-theme')).toBe('dark');
   });
 
-  it('switching back to system clears the class and the saved choice', () => {
+  it('switching from dark to light swaps the class and saves it', () => {
     const service = TestBed.inject(ThemeService);
+    service.set('dark');
+    TestBed.flushEffects();
     service.set('light');
     TestBed.flushEffects();
-    service.set('system');
-    TestBed.flushEffects();
-    expect(html.classList.contains('theme-light')).toBeFalse();
-    expect(localStorage.getItem('melt-theme')).toBeNull();
+    expect(html.classList.contains('theme-dark')).toBeFalse();
+    expect(html.classList.contains('theme-light')).toBeTrue();
+    expect(localStorage.getItem('melt-theme')).toBe('light');
   });
 
   it('restores a saved choice', () => {
@@ -57,9 +58,9 @@ describe('ThemeService', () => {
       service.set('dark');
       TestBed.flushEffects();
       expect(meta.content).toBe('dark');
-      service.set('system');
+      service.set('light');
       TestBed.flushEffects();
-      expect(meta.content).toBe('light dark');
+      expect(meta.content).toBe('light');
     } finally {
       meta.remove();
     }

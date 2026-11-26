@@ -22,7 +22,6 @@ export class ProfileMenuComponent {
   readonly signedOut = output<void>();
 
   readonly themeOptions: { value: ThemeMode; label: string }[] = [
-    { value: 'system', label: 'System' },
     { value: 'light', label: 'Light' },
     { value: 'dark', label: 'Dark' }
   ];

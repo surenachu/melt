@@ -21,16 +21,19 @@
   <!-- Apply the saved light/dark choice before the app loads, so the page
        doesn't flash the wrong theme. ThemeService takes over afterwards. -->
   <script>
-    try {
-      var t = localStorage.getItem('melt-theme');
-      if (t === 'light' || t === 'dark') {
-        document.documentElement.classList.add('theme-' + t);
-        document.querySelector('meta[name="color-scheme"]').setAttribute('content', t);
-        document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
-          m.setAttribute('content', t === 'dark' ? '#000000' : '#ffffff');
-        });
+    // Light or Dark only. Nothing saved yet = start with the device setting.
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('melt-theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') {
+        t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       }
-    } catch (e) {}
+      document.documentElement.classList.add('theme-' + t);
+      document.querySelector('meta[name="color-scheme"]').setAttribute('content', t);
+      document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+        m.setAttribute('content', t === 'dark' ? '#000000' : '#ffffff');
+      });
+    })();
   </script>
 </head>
 <body class="mat-typography">
