@@ -1,4 +1,4 @@
-<div class="app" [class.signed-in]="signedIn()">
+<div class="app">
   <header class="header">
     <span class="brand">Melt</span>
 
@@ -31,12 +31,12 @@
   </header>
 
   @if (signedIn()) {
-    <aside class="sidebar">
+    <div class="tab-bar">
       <nav>
         <a routerLink="/raw-materials" routerLinkActive="active">Raw Materials</a>
         <a routerLink="/stock-in" routerLinkActive="active">Stock In</a>
       </nav>
-    </aside>
+    </div>
   }
 
   <main class="content">

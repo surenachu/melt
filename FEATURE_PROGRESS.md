@@ -124,6 +124,10 @@ A history of every feature: what was built in each development round and what wa
 ### Phase 6 — 2026-11-26 — Done
 - The sidebar card is now aligned to the top: its top edge lines up with the page title. Both use the shared `--page-top-gap` variable (24px) in styles.scss.
 
+### Phase 7 — 2026-11-26 — Done
+- Replaced the left sidebar with a horizontal tab bar: a floating card centred below the header with the tabs in a row, and the page content below it. Same layout on every screen size; on phones the tabs scroll sideways.
+- Class renamed from `.sidebar` to `.tab-bar`, and the app shell switched from a two-column grid to a single column.
+
 ## 6. Raw materials
 
 ### Phase 1 — 2026-11-26 — In progress (database only)

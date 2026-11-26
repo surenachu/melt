@@ -1,30 +1,20 @@
-// Layout:
-//   ┌──────────── header ────────────┐
-//   │ sidebar │       content        │
-//   └─────────┴──────────────────────┘
-// Logged out (login page): header + content only.
+// Layout (top to bottom):
+//   header     "Melt" centred, profile icon on the right
+//   tab bar    floating card with the tabs in a row, centred (logged in only)
+//   content    the current page
 .app {
-  display: grid;
-  grid-template-rows: var(--header-height) 1fr;
-  grid-template-areas:
-    'header'
-    'content';
   min-height: 100vh;
-
-  &.signed-in {
-    grid-template-columns: 200px 1fr;
-    grid-template-areas:
-      'header  header'
-      'sidebar content';
-  }
+  display: flex;
+  flex-direction: column;
 }
 
 /* Header: brand centred, profile icon on the right */
 .header {
-  grid-area: header;
   position: sticky;
   top: 0;
   z-index: 10;
+  height: var(--header-height);
+  flex-shrink: 0;
   display: grid;
   grid-template-columns: 1fr auto 1fr; // equal sides keep the brand truly centred
   align-items: center;
@@ -103,35 +93,30 @@
   }
 }
 
-/* Sidebar: an invisible full-height column that holds a floating card.
-   The card's top lines up with the page title: both use --page-top-gap.
-   Sticky, so it stays put while scrolling. */
-.sidebar {
-  grid-area: sidebar;
-  position: sticky;
-  top: var(--header-height);
-  height: calc(100vh - var(--header-height));
+/* Tab bar: a floating card centred below the header, tabs in a row */
+.tab-bar {
   display: flex;
-  align-items: flex-start;
-  padding: var(--page-top-gap) 0 16px 16px;
+  justify-content: center;
+  padding: var(--page-top-gap) 16px 0;
 }
 
 nav {
-  width: 100%;
   display: flex;
-  flex-direction: column;
   gap: 4px;
-  padding: 10px;
+  max-width: 100%;
+  overflow-x: auto; // many tabs on a phone: scroll sideways
+  padding: 6px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 14px;
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
 
   a {
-    padding: 10px 12px;
+    padding: 8px 16px;
     border-radius: var(--radius);
     color: var(--text);
     text-decoration: none;
+    white-space: nowrap;
 
     &:hover {
       background: var(--bg);
@@ -146,34 +131,6 @@ nav {
 }
 
 .content {
-  grid-area: content;
+  flex: 1;
   min-width: 0; // lets wide tables scroll inside the page instead of stretching it
-}
-
-// Phones / narrow screens: tabs become a scrollable row under the header.
-@media (max-width: 767px) {
-  .app.signed-in {
-    grid-template-rows: var(--header-height) auto 1fr;
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      'header'
-      'sidebar'
-      'content';
-  }
-
-  .sidebar {
-    position: static;
-    height: auto;
-    padding: 12px 16px 0;
-  }
-
-  nav {
-    flex-direction: row;
-    overflow-x: auto;
-    padding: 6px;
-
-    a {
-      white-space: nowrap;
-    }
-  }
 }
