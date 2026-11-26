@@ -29,7 +29,7 @@ A history of every feature: what was built in each development round and what wa
 | 18 | Table pagination | Setup | Phase 3 | Done | 2026-11-26 |
 | 19 | Quantity column alignment | Setup | Phase 4 | Done | 2026-11-27 |
 | 20 | Deployment (GitHub + Vercel) | Setup | Phase 1 | Done | 2026-11-26 |
-| 5 | Auth, login & roles (owner / staff) | 1 | Phase 17 | Done | 2026-11-27 |
+| 5 | Auth, login & roles (owner / staff) | 1 | Phase 18 | Done | 2026-11-27 |
 | 6 | Raw materials (Ingredients + Pantry tabs) | 1 | Phase 6 | Done | 2026-11-26 |
 | 7 | Stock in | 1 | Phase 2 | Done | 2026-11-26 |
 | 8 | Waste log | 1 | Phase 2 | Done | 2026-11-26 |
@@ -225,6 +225,9 @@ A history of every feature: what was built in each development round and what wa
 ### Phase 7 — 2026-11-26 — Done
 - Replaced the left sidebar with a horizontal tab bar: a floating card centred below the header with the tabs in a row, and the page content below it. Same layout on every screen size; on phones the tabs scroll sideways.
 - Class renamed from `.sidebar` to `.tab-bar`, and the app shell switched from a two-column grid to a single column.
+
+### Phase 18 — 2026-11-27 — Done
+- At the developer's request, the active tab's capsule is now a **neon outline**: a crisp, bright 1px tube (`--tray-glow-edge` 0.9) with a tight glow that fades within about 6px on both sides of the edge. It's built from layered small shadows (1px, 3px, 6px outside; 2px, 4px inside) instead of one wide blur, so the glow doesn't spread. There's a new token `--tray-glow-core` (0.45), and `--tray-glow-soft` is now 0.15. The icon and name stay soft grey (Phase 17).
 
 ### Phase 17 — 2026-11-27 — Done
 - Phase 16 misread the feedback. The developer meant the active tab's **icon and name** were too bright, not the capsule. Fix:

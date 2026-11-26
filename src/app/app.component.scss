@@ -170,8 +170,9 @@
       outline-offset: -2px;
     }
 
-    // Active tab: only the capsule OUTLINE glows (a bright edge with an even
-    // halo just around it). No fill and no light underneath.
+    // Active tab: a NEON capsule outline. A crisp bright tube with a tight
+    // glow that fades within a few pixels on both sides of the edge (layered
+    // small shadows, not one wide blur). No fill, no light underneath.
     &::after {
       content: '';
       position: absolute;
@@ -179,8 +180,11 @@
       border-radius: inherit;
       border: 1px solid var(--tray-glow-edge);
       box-shadow:
+        0 0 1px var(--tray-glow-edge),
+        0 0 3px var(--tray-glow-core),
         0 0 6px var(--tray-glow-soft),
-        inset 0 0 6px var(--tray-glow-soft);
+        inset 0 0 2px var(--tray-glow-core),
+        inset 0 0 4px var(--tray-glow-soft);
       opacity: 0;
       transform: scale(0.85);
       transition: opacity 0.3s, transform 0.3s ease;

@@ -105,8 +105,10 @@ html {
   --tray-icon: #8b8f96;
   --tray-icon-hover: #d4d6da;
   --tray-active: #c8cbd0; // active tab's icon + name: soft light grey (pure white was too glaring)
-  --tray-glow-edge: rgb(255 255 255 / 0.7); // capsule outline
-  --tray-glow-soft: rgb(255 255 255 / 0.22); // glow hugging the outline (both sides of the edge)
+  // Active tab's neon capsule: bright tube, tight core glow, faint outer fade.
+  --tray-glow-edge: rgb(255 255 255 / 0.9);
+  --tray-glow-core: rgb(255 255 255 / 0.45);
+  --tray-glow-soft: rgb(255 255 255 / 0.15);
   --tray-scroll-hint: rgb(255 255 255 / 0.28); // edge glow: "more tabs this way" (phones)
   --radius: 12px; // matches the Material fields
   --header-height: 64px;
