@@ -90,11 +90,12 @@ html {
   // Main action colour (filled buttons, selected chips, highlights).
   // Light theme: soft peach fill with brown text (chosen by the developer
   // from options; orange-red, charcoal and warm grey were all rejected as too
-  // strong). Dark theme: Melt orange.
-  --brand: light-dark(#f3e1d4, #fb923c); // fills: main buttons, selected chips
-  --brand-dark: light-dark(#ecd2c0, #fdba74); // fill hover
-  --on-brand: light-dark(#7a3e1d, #1c1917); // text/icons on a brand fill
-  --brand-strong: light-dark(#8a4a26, #fb923c); // brand as text or border (readable on white)
+  // strong). Dark theme: muted terracotta with dark text (also picked from
+  // options; the bright Melt orange was too vivid).
+  --brand: light-dark(#f3e1d4, #c9825a); // fills: main buttons, selected chips
+  --brand-dark: light-dark(#ecd2c0, #d4926c); // fill hover
+  --on-brand: light-dark(#7a3e1d, #1c1410); // text/icons on a brand fill
+  --brand-strong: light-dark(#8a4a26, #d99a74); // brand as text or border (readable on the surface)
   --on-danger: light-dark(#ffffff, #1c1917); // text on a red fill (dialog Delete)
   --text: light-dark(#1f2937, #e7e5e4);
   --muted: light-dark(#6b7280, #a8a29e);
