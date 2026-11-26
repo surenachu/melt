@@ -2,6 +2,22 @@
 export const UNITS = ['kg', 'pcs', 'slices', 'L'] as const;
 export type Unit = (typeof UNITS)[number];
 
+// How each unit is shown on screen. The database keeps the short code
+// (e.g. 'pcs'); only the display changes. Use the unitLabel pipe in templates.
+const UNIT_LABELS: Record<Unit, { one: string; many: string }> = {
+  kg: { one: 'kg', many: 'kg' },
+  pcs: { one: 'piece', many: 'pieces' },
+  slices: { one: 'slice', many: 'slices' },
+  L: { one: 'L', many: 'L' }
+};
+
+/** Display name for a unit. Pass count = 1 (or 'one') for the singular. */
+export function unitLabel(unit: Unit | null | undefined, count?: number | 'one'): string {
+  if (!unit) return '';
+  const label = UNIT_LABELS[unit] ?? { one: unit, many: unit };
+  return count === 'one' || count === 1 ? label.one : label.many;
+}
+
 // One row of public.raw_materials (called "Ingredients" in the UI).
 export interface RawMaterial {
   id: number;

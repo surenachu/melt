@@ -4,6 +4,7 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { RawMaterialsService } from '../../services/raw-materials.service';
 import { RawMaterial } from '../../models/raw-material';
+import { UnitLabelPipe } from '../../pipes/unit-label.pipe';
 
 type StockStatus = 'negative' | 'low' | 'ok';
 
@@ -12,7 +13,7 @@ type StockStatus = 'negative' | 'low' | 'ok';
 // The owner can set each ingredient's low-stock alert level here.
 @Component({
   selector: 'app-pantry',
-  imports: [DecimalPipe, CurrencyPipe, ReactiveFormsModule],
+  imports: [DecimalPipe, CurrencyPipe, ReactiveFormsModule, UnitLabelPipe],
   templateUrl: './pantry.component.html',
   styleUrl: './pantry.component.scss'
 })

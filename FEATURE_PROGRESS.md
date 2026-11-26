@@ -27,7 +27,7 @@ A history of every feature: what was built in each development round and what wa
 | 16 | Angular Material (UI library) | Setup | Phase 1 | Done | 2026-11-26 |
 | 17 | Dark theme | Setup | Phase 1 | Done | 2026-11-26 |
 | 5 | Auth, login & roles (owner / staff) | 1 | Phase 2 | Done | 2026-11-26 |
-| 6 | Raw materials (Ingredients + Pantry tabs) | 1 | Phase 5 | Done | 2026-11-26 |
+| 6 | Raw materials (Ingredients + Pantry tabs) | 1 | Phase 6 | Done | 2026-11-26 |
 | 7 | Stock in | 1 | Phase 2 | Done | 2026-11-26 |
 | 8 | Waste log | 1 | Phase 1 | In progress | 2026-11-26 |
 | 9 | Stock count | 1 | Phase 1 | In progress | 2026-11-26 |
@@ -209,6 +209,11 @@ A history of every feature: what was built in each development round and what wa
 - The Edit form has an "Active" checkbox and a note explaining what inactive means. Add doesn't show it: new ingredients are Active (database default).
 - Inactive ingredients keep their history but are hidden from Pantry and from the Stock In dropdown. Waste Log and Stock Count must do the same.
 - `RawMaterialUpdate` now includes `is_active`.
+
+### Phase 6 — 2026-11-26 — Done
+- The unit `pcs` is now shown as **pieces** everywhere (developer's request). It's a display change only: the database still stores `pcs`.
+- New `unitLabel()` in `models/raw-material.ts` and a `unitLabel` pipe (`pipes/unit-label.pipe.ts`). They use the singular for 1 and in "per …" text ("1 piece", "₹12 per piece", "3 pieces"; "slice"/"slices" likewise; kg and L unchanged).
+- Used on Ingredients (unit dropdown + table), Pantry (on hand, alert at) and Stock In (dropdown, quantity label, per-unit hint, table, success and delete messages). 5 pipe tests.
 
 ## 7. Stock in
 

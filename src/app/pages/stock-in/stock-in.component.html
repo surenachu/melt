@@ -12,7 +12,7 @@
         <select formControlName="raw_material_id">
           <option [ngValue]="null" disabled>Choose…</option>
           @for (m of materialOptions(); track m.id) {
-            <option [ngValue]="m.id">{{ m.name }} ({{ m.unit }})</option>
+            <option [ngValue]="m.id">{{ m.name }} ({{ m.unit | unitLabel }})</option>
           }
         </select>
         @if (form.controls.raw_material_id.touched && form.controls.raw_material_id.invalid) {
@@ -21,7 +21,12 @@
       </label>
 
       <label class="field">
-        <span>Quantity{{ selectedMaterial() ? ' (' + selectedMaterial()!.unit + ')' : '' }}</span>
+        <span>
+          Quantity
+          @if (selectedMaterial(); as m) {
+            ({{ m.unit | unitLabel }})
+          }
+        </span>
         <input type="number" min="0.001" step="0.001" formControlName="quantity" />
         @if (form.controls.quantity.touched && form.controls.quantity.invalid) {
           <small class="field-error">Enter a quantity above 0.</small>
@@ -34,7 +39,7 @@
         @if (form.controls.cost.touched && form.controls.cost.invalid) {
           <small class="field-error">Enter the bill amount (0 or more).</small>
         } @else if (perUnitCost() !== null && selectedMaterial()) {
-          <small class="muted">= {{ perUnitCost() | currency: 'INR' }} per {{ selectedMaterial()!.unit }}</small>
+          <small class="muted">= {{ perUnitCost() | currency: 'INR' }} per {{ selectedMaterial()!.unit | unitLabel: 'one' }}</small>
         }
       </label>
 
@@ -104,7 +109,7 @@
             <tr [class.editing]="editingId() === e.id">
               <td>{{ e.date | date: 'd MMM y' }}</td>
               <td>{{ e.raw_materials?.name }}</td>
-              <td class="num">{{ e.quantity | number: '1.0-3' }} {{ e.raw_materials?.unit }}</td>
+              <td class="num">{{ e.quantity | number: '1.0-3' }} {{ e.raw_materials?.unit | unitLabel: e.quantity }}</td>
               <td class="num">{{ e.cost | currency: 'INR' }}</td>
               <td class="num">{{ e.cost / e.quantity | currency: 'INR' }}</td>
               <td>{{ e.supplier || '—' }}</td>

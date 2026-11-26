@@ -84,6 +84,7 @@ Naming (decided by the developer, 2026-11-26): in the UI, raw materials are call
 ## Angular app structure
 - `src/app/models/`: TypeScript interfaces that mirror the DB tables.
 - `src/app/services/`: `SupabaseService` (the single client), `AuthService` (session, profile and `isOwner` signals; `ready` promise; redirects to /login on SIGNED_OUT), one data service per table (e.g. `RawMaterialsService`). Data services throw readable `Error`s; components try/catch.
+- Units: the DB stores short codes (`kg | pcs | slices | L`). Never show the code directly; use the `unitLabel` pipe (`{{ unit | unitLabel: qty }}`, or `: 'one'` for "per …"), or `unitLabel()` in TypeScript. `pcs` is shown as "pieces"/"piece".
 - `src/app/services/supabase-errors.ts`: shared `toError()` for readable messages. `src/app/utils/date.ts`: `todayLocal()`; never use `toISOString()` for dates.
 - Entry screens (Stock In pattern): form card at the top, recent-entries table below, owner-only Edit/Delete per row; delete services check the deleted row count.
 - `src/app/guards/auth.guards.ts`: `authGuard` (needs session + profile) and `guestGuard` (login page). Guards only control what is shown; RLS is the real security.

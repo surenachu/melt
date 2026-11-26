@@ -23,7 +23,7 @@
           <span>Unit</span>
           <select formControlName="unit">
             @for (u of units; track u) {
-              <option [value]="u">{{ u }}</option>
+              <option [value]="u">{{ u | unitLabel }}</option>
             }
           </select>
         </label>
@@ -83,7 +83,7 @@
           @for (m of ingredients(); track m.id) {
             <tr [class.inactive]="!m.is_active">
               <td>{{ m.name }}</td>
-              <td>{{ m.unit }}</td>
+              <td>{{ m.unit | unitLabel }}</td>
               <td>
                 @if (m.is_active) {
                   <span class="badge badge-ok">Active</span>

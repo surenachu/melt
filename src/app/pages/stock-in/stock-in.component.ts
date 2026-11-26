@@ -5,13 +5,14 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { RawMaterialsService } from '../../services/raw-materials.service';
 import { StockInService } from '../../services/stock-in.service';
-import { RawMaterial } from '../../models/raw-material';
+import { RawMaterial, unitLabel } from '../../models/raw-material';
+import { UnitLabelPipe } from '../../pipes/unit-label.pipe';
 import { StockIn } from '../../models/stock-in';
 import { todayLocal } from '../../utils/date';
 
 @Component({
   selector: 'app-stock-in',
-  imports: [ReactiveFormsModule, DecimalPipe, CurrencyPipe, DatePipe],
+  imports: [ReactiveFormsModule, DecimalPipe, CurrencyPipe, DatePipe, UnitLabelPipe],
   templateUrl: './stock-in.component.html',
   styleUrl: './stock-in.component.scss'
 })
@@ -126,7 +127,7 @@ export class StockInComponent implements OnInit {
         const created = await this.stockIn.create(input);
         this.entries.update(list => [created, ...list]);
         this.success.set(
-          `Added ${created.quantity} ${created.raw_materials?.unit ?? ''} of ${created.raw_materials?.name ?? 'stock'}.`
+          `Added ${created.quantity} ${unitLabel(created.raw_materials?.unit, created.quantity)} of ${created.raw_materials?.name ?? 'stock'}.`
         );
       } else {
         const updated = await this.stockIn.update(id, input);
@@ -143,7 +144,7 @@ export class StockInComponent implements OnInit {
   }
 
   async remove(entry: StockIn): Promise<void> {
-    const label = `${entry.quantity} ${entry.raw_materials?.unit ?? ''} of ${entry.raw_materials?.name ?? 'stock'} on ${entry.date}`;
+    const label = `${entry.quantity} ${unitLabel(entry.raw_materials?.unit, entry.quantity)} of ${entry.raw_materials?.name ?? 'stock'} on ${entry.date}`;
     if (!confirm(`Delete the delivery of ${label}? This also removes it from current stock.`)) {
       return;
     }
