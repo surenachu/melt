@@ -149,6 +149,9 @@ A history of every feature: what was built in each development round and what wa
 - Replaced the left sidebar with a horizontal tab bar: a floating card centred below the header with the tabs in a row, and the page content below it. Same layout on every screen size; on phones the tabs scroll sideways.
 - Class renamed from `.sidebar` to `.tab-bar`, and the app shell switched from a two-column grid to a single column.
 
+### Phase 10 — 2026-11-26 — Done
+- The active tab is no longer orange (the developer didn't like it). It's now monochrome to match the logo: a black pill with white text in light mode, a white pill with black text in dark mode. Hovering outlines a tab in the text colour. New tokens: `--tab-active-bg` and `--tab-active-text`.
+
 ### Phase 9 — 2026-11-26 — Done
 - The header was restyled to match the Melt logo the developer supplied: a black bar in both themes, "MELT" in heavy white capitals (Roboto 900, wide letter spacing) with "BELLY MELTS YOUR MIND" underneath, centred.
 - The profile button is a dark round button with a light outline icon, like the buttons on the brand's logo page.

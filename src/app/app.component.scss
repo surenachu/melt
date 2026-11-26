@@ -178,14 +178,15 @@ nav {
     transition: background 0.15s, border-color 0.15s, color 0.15s;
 
     &:hover {
-      border-color: var(--brand);
-      color: var(--brand);
+      border-color: var(--text);
     }
 
+    // Monochrome, like the Melt logo: black pill in light mode,
+    // white pill in dark mode.
     &.active {
-      background: var(--brand);
-      border-color: var(--brand);
-      color: var(--on-brand);
+      background: var(--tab-active-bg);
+      border-color: var(--tab-active-bg);
+      color: var(--tab-active-text);
       font-weight: 600;
     }
   }
