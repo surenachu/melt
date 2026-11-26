@@ -50,6 +50,9 @@ Login, Dashboard, Raw Materials, Menu & Recipes, Stock In, Waste Log, Upload Sal
 3. Dashboard, reports, low-stock alerts
 4. Later: demand forecasting, suppliers, Petpooja partner API
 
+## Feature progress tracking
+[FEATURE_PROGRESS.md](FEATURE_PROGRESS.md) records every feature's history as numbered per-feature phases (Phase 1, Phase 2, ...). Whenever you build or change a feature, add a new phase there and update its Summary row, in the same commit as the code. Never rewrite past phases.
+
 ## Progress so far
 - Supabase project created (Data API on, auto-expose tables on, RLS on by default)
 - Angular 19 project "melt" created with SCSS, no SSR
