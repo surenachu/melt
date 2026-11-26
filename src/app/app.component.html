@@ -38,7 +38,7 @@
 
   @if (signedIn()) {
     <div class="tab-bar">
-      <!-- Icon tray: only the active tab shows its name; a glow sits under it. -->
+      <!-- Icon tray: only the active tab shows its name, inside a glowing capsule outline. -->
       <nav class="tray" aria-label="Main" #tray>
         @for (tab of tabs(); track tab.path) {
           <a

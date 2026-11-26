@@ -170,20 +170,8 @@
       outline-offset: -2px;
     }
 
-    // Soft light inside the capsule, brightest at the bottom.
-    &::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background: radial-gradient(ellipse 70% 90% at 50% 100%, var(--tray-glow-soft), transparent 80%);
-      opacity: 0;
-      transition: opacity 0.3s;
-      pointer-events: none;
-    }
-
-    // Glowing capsule outline around the whole active tab:
-    // a thin bright edge, a halo outside and a faint glow inside.
+    // Active tab: only the capsule OUTLINE glows (a bright edge with an even
+    // halo just around it). No fill and no light underneath.
     &::after {
       content: '';
       position: absolute;
@@ -191,8 +179,8 @@
       border-radius: inherit;
       border: 1px solid var(--tray-glow-edge);
       box-shadow:
-        0 0 8px 1px var(--tray-glow-soft),
-        inset 0 0 10px var(--tray-glow-soft);
+        0 0 6px var(--tray-glow-soft),
+        inset 0 0 6px var(--tray-glow-soft);
       opacity: 0;
       transform: scale(0.85);
       transition: opacity 0.3s, transform 0.3s ease;
@@ -202,10 +190,6 @@
     &.active {
       gap: 8px;
       color: var(--tray-active);
-
-      &::before {
-        opacity: 1;
-      }
 
       &::after {
         opacity: 1;
@@ -234,7 +218,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tray a,
-  .tray a::before,
   .tray a::after,
   .tab-label {
     transition: none;
