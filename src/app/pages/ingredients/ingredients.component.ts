@@ -5,7 +5,14 @@ import { RawMaterialsService } from '../../services/raw-materials.service';
 import { RawMaterial, UNITS } from '../../models/raw-material';
 import { UnitLabelPipe } from '../../pipes/unit-label.pipe';
 import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { PAGE_SIZE_OPTIONS, clientPager } from '../../utils/pagination';
+import { MATERIAL_FORM_PROVIDERS } from '../../utils/material-forms';
 
 // Ingredients = the master list of what the shop uses (Beef, Buns, ...):
 // name, unit and status. Stored in the raw_materials table. Every other
@@ -15,9 +22,20 @@ import { PAGE_SIZE_OPTIONS, clientPager } from '../../utils/pagination';
 // Stock levels and alert levels live on the Pantry tab.
 @Component({
   selector: 'app-ingredients',
-  imports: [ReactiveFormsModule, UnitLabelPipe, MatPaginatorModule],
+  imports: [
+    ReactiveFormsModule,
+    UnitLabelPipe,
+    MatPaginatorModule,
+    MatButtonModule,
+    MatCheckboxModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatSelectModule
+  ],
   templateUrl: './ingredients.component.html',
-  styleUrl: './ingredients.component.scss'
+  styleUrl: './ingredients.component.scss',
+  providers: [MATERIAL_FORM_PROVIDERS]
 })
 export class IngredientsComponent implements OnInit {
   private readonly service = inject(RawMaterialsService);

@@ -36,6 +36,12 @@ html {
     container-background-color: var(--surface)
   ));
 
+  // Filled (primary) buttons use the exact Melt brand orange in both themes.
+  @include mat.button-overrides((
+    filled-container-color: var(--brand),
+    filled-label-text-color: var(--on-brand)
+  ));
+
   &.theme-light {
     color-scheme: light;
   }
@@ -135,88 +141,42 @@ body {
   color: var(--muted);
 }
 
-/* Buttons */
-.btn {
-  font: inherit;
-  padding: 8px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
+/* ---------------------------------------------------------------------
+   Material forms and buttons (used on every screen)
+   - Fields: <mat-form-field> (outline, set once in app.config) with
+     matInput / mat-select / datepicker; <mat-error> and <mat-hint> below.
+   - Buttons: mat-flat-button = main action (brand orange),
+     mat-stroked-button = secondary, mat-button = quiet (in tables),
+     add class "danger" for delete.
+   --------------------------------------------------------------------- */
 
-  &:hover:not(:disabled) {
-    background: var(--bg);
-  }
+// Form cards: fields in a responsive grid, each field fills its cell.
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px 16px;
+  align-items: start;
 
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-}
-
-.btn-primary {
-  background: var(--brand);
-  border-color: var(--brand);
-  color: var(--on-brand);
-
-  &:hover:not(:disabled) {
-    background: var(--brand-dark);
+  .mat-mdc-form-field {
+    width: 100%;
   }
 }
 
-.btn-danger {
-  color: var(--danger);
-  border-color: var(--danger-bg);
-
-  &:hover:not(:disabled) {
-    background: var(--danger-bg);
-  }
-}
-
-.btn-small {
-  padding: 4px 10px;
-  font-size: 0.85rem;
-}
-
-/* Form fields */
-.field {
+.form-actions {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 0.9rem;
-
-  input,
-  select {
-    font: inherit;
-    padding: 8px 10px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--surface);
-    color: var(--text); // inputs don't inherit text colour by default
-
-    &:focus {
-      outline: 2px solid var(--brand);
-      outline-offset: -1px;
-    }
-  }
-
-  input.ng-touched.ng-invalid {
-    border-color: var(--danger);
-  }
-}
-
-.field-error {
-  color: var(--danger);
-}
-
-.checkbox {
-  display: flex;
+  justify-content: flex-end;
   align-items: center;
   gap: 8px;
-  font-size: 0.9rem;
-  cursor: pointer;
-  accent-color: var(--brand); // checkbox tick colour
+  margin-top: 16px;
+}
+
+// Red text (and outline) for delete buttons.
+.mat-mdc-button-base.danger {
+  @include mat.button-overrides((
+    text-label-text-color: var(--danger),
+    outlined-label-text-color: var(--danger),
+    outlined-outline-color: var(--danger)
+  ));
 }
 
 .alert {
@@ -268,6 +228,25 @@ table {
     text-align: right;
     font-variant-numeric: tabular-nums; // every digit the same width, so decimals line up
   }
+
+  // Compact Material fields and buttons inside table rows, so rows don't
+  // grow to the full 56px form-field height.
+  @include mat.form-field-overrides((
+    container-height: 36px,
+    container-vertical-padding: 6px
+  ));
+  @include mat.button-overrides((
+    text-container-height: 32px,
+    outlined-container-height: 32px,
+    filled-container-height: 32px
+  ));
+
+  // Rows of small action buttons (Edit / Delete, Save / Cancel).
+  .row-actions {
+    display: inline-flex;
+    justify-content: flex-end;
+    gap: 4px;
+  }
 }
 
 /* Quantities with units (<app-qty>, and unit labels next to inline inputs).
@@ -290,34 +269,25 @@ table {
   color: var(--muted);
 }
 
-/* Number input followed by its unit, used inside table cells:
-     <span class="qty-input"><input type="number" ... /><span class="qty-unit">kg</span></span>
-   The unit uses the same fixed-width .qty-unit slot, so the boxes line up
-   with each other down a column. */
-.qty-input {
+/* Compact Material number field followed by its unit, used inside table cells:
+     <span class="qty-field">
+       <mat-form-field><input matInput type="number" … /></mat-form-field>
+       <span class="qty-unit">kg</span>
+     </span>
+   The unit sits AFTER the box in the fixed-width .qty-unit slot, so the
+   boxes line up with each other down a column. */
+.qty-field {
   display: inline-flex;
   align-items: center;
   white-space: nowrap;
 
+  .mat-mdc-form-field {
+    width: 110px;
+  }
+
   input {
-    width: 90px;
-    padding: 5px 8px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-    font-variant-numeric: tabular-nums;
     text-align: right;
-
-    &:focus {
-      outline: 2px solid var(--brand);
-      outline-offset: -1px;
-    }
-
-    &.ng-touched.ng-invalid {
-      border-color: var(--danger);
-    }
+    font-variant-numeric: tabular-nums;
   }
 }
 

@@ -98,57 +98,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: 0 8px 24px var(--shadow);
-
-  .user-name {
-    font-weight: 600;
-    max-width: 240px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .user-role {
-    font-size: 0.85rem;
-    text-transform: capitalize;
-    margin-bottom: 8px;
-  }
-
-  .menu-label {
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-}
-
-// System / Light / Dark segmented control
-.theme-switch {
-  display: flex;
-  width: 100%;
-  margin-bottom: 12px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  overflow: hidden;
-
-  button {
-    flex: 1;
-    padding: 6px 8px;
-    border: none;
-    background: transparent;
-    color: var(--text);
-    font: inherit;
-    font-size: 0.8rem;
-    cursor: pointer;
-
-    &:hover {
-      background: var(--bg);
-    }
-
-    &.selected {
-      background: var(--brand);
-      color: var(--on-brand);
-      font-weight: 600;
-    }
-  }
+  // Contents: <app-profile-menu> (components/profile-menu).
 }
 
 /* Tab bar: a dark icon tray centred below the header.

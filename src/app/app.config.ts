@@ -5,6 +5,9 @@ import { MAT_ICON_DEFAULT_OPTIONS } from '@angular/material/icon';
 
 import { routes } from './app.routes';
 
+// Material form defaults (outline fields, datepicker) are NOT set here:
+// see utils/material-forms.ts, which each screen provides, so that code
+// loads with the screens instead of with the app.
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),

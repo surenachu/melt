@@ -21,6 +21,15 @@ export function parseLocal(iso: string): Date {
   return new Date(y, m - 1, d);
 }
 
+/**
+ * Value from a Material datepicker (a Date, or null when empty) ->
+ * 'YYYY-MM-DD' for the database. Strings pass through unchanged.
+ */
+export function toIsoDate(value: Date | string | null | undefined): string {
+  if (!value) return '';
+  return typeof value === 'string' ? value : formatLocal(value);
+}
+
 export function addDays(iso: string, days: number): string {
   const d = parseLocal(iso);
   d.setDate(d.getDate() + days);

@@ -7,17 +7,9 @@
   }
 }
 
-.form-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
-  align-items: start;
-}
-
-// Line the checkbox up with the inputs next to it (they have a label above).
+// Line the checkbox up with the middle of the fields next to it.
 .status-field {
-  align-self: end;
-  min-height: 38px;
+  align-self: center;
 }
 
 tr.inactive td {
@@ -30,12 +22,5 @@ tr.inactive td {
 }
 
 .alert {
-  margin-top: 16px;
-}
-
-.form-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
   margin-top: 16px;
 }

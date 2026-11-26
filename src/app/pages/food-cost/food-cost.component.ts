@@ -1,12 +1,27 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe, DecimalPipe, PercentPipe } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { QtyComponent } from '../../components/qty/qty.component';
 import { FoodCostService } from '../../services/food-cost.service';
 import { DailySalesService } from '../../services/daily-sales.service';
 import { FoodCostRow } from '../../models/food-cost';
 import { SalesTotals } from '../../models/daily-sales';
-import { addDays, daysInclusive, endOfMonth, startOfMonth, startOfWeek, todayLocal } from '../../utils/date';
+import {
+  addDays,
+  daysInclusive,
+  endOfMonth,
+  parseLocal,
+  startOfMonth,
+  startOfWeek,
+  toIsoDate,
+  todayLocal
+} from '../../utils/date';
+import { MATERIAL_FORM_PROVIDERS } from '../../utils/material-forms';
 
 type Preset = 'this-week' | 'last-week' | 'this-month' | 'last-month' | 'custom';
 
@@ -47,14 +62,28 @@ function summarise(rows: FoodCostRow[], sales: SalesTotals): Summary {
 
 @Component({
   selector: 'app-food-cost',
-  imports: [FormsModule, CurrencyPipe, DatePipe, DecimalPipe, PercentPipe, QtyComponent],
+  imports: [
+    ReactiveFormsModule,
+    CurrencyPipe,
+    DatePipe,
+    DecimalPipe,
+    PercentPipe,
+    MatButtonModule,
+    MatButtonToggleModule,
+    MatDatepickerModule,
+    MatFormFieldModule,
+    MatInputModule,
+    QtyComponent
+  ],
   templateUrl: './food-cost.component.html',
-  styleUrl: './food-cost.component.scss'
+  styleUrl: './food-cost.component.scss',
+  providers: [MATERIAL_FORM_PROVIDERS]
 })
 export class FoodCostComponent implements OnInit {
   private readonly foodCost = inject(FoodCostService);
   private readonly dailySales = inject(DailySalesService);
   readonly today = todayLocal();
+  readonly maxDate = parseLocal(this.today); // datepicker: no future dates
 
   readonly presets: { value: Preset; label: string }[] = [
     { value: 'last-week', label: 'Last week' },
@@ -65,9 +94,11 @@ export class FoodCostComponent implements OnInit {
   ];
   readonly preset = signal<Preset>('last-week');
   readonly period = signal<Period>(this.periodFor('last-week'));
-  // Custom range inputs (only used when preset = custom).
-  customStart = this.period().start;
-  customEnd = this.period().end;
+  // Custom range picker (only used when preset = custom).
+  readonly customRange = new FormGroup({
+    start: new FormControl<Date | null>(parseLocal(this.period().start)),
+    end: new FormControl<Date | null>(parseLocal(this.period().end))
+  });
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -104,18 +135,20 @@ export class FoodCostComponent implements OnInit {
   choosePreset(preset: Preset): void {
     this.preset.set(preset);
     if (preset === 'custom') return; // wait for the user to press Show
-    this.period.set(this.periodFor(preset));
-    this.customStart = this.period().start;
-    this.customEnd = this.period().end;
+    const period = this.periodFor(preset);
+    this.period.set(period);
+    this.customRange.setValue({ start: parseLocal(period.start), end: parseLocal(period.end) });
     this.load();
   }
 
   applyCustom(): void {
-    if (!this.customStart || !this.customEnd || this.customStart > this.customEnd) {
+    const start = toIsoDate(this.customRange.value.start);
+    const end = toIsoDate(this.customRange.value.end);
+    if (!start || !end || start > end) {
       this.error.set('Choose a start date on or before the end date.');
       return;
     }
-    this.period.set({ start: this.customStart, end: this.customEnd });
+    this.period.set({ start, end });
     this.load();
   }
 

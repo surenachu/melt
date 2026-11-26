@@ -24,24 +24,12 @@
 
         @if (menuOpen()) {
           <div class="profile-menu" role="menu">
-            <span class="user-name">{{ displayName() }}</span>
-            <span class="muted user-role">{{ auth.profile()?.role }}</span>
-
-            <span class="menu-label muted">Theme</span>
-            <div class="theme-switch" role="group" aria-label="Theme">
-              @for (opt of themeOptions; track opt.value) {
-                <button
-                  type="button"
-                  [class.selected]="theme.mode() === opt.value"
-                  [attr.aria-pressed]="theme.mode() === opt.value"
-                  (click)="theme.set(opt.value)"
-                >
-                  {{ opt.label }}
-                </button>
-              }
-            </div>
-
-            <button type="button" class="btn btn-small" role="menuitem" (click)="signOut()">Sign out</button>
+            <!-- Loaded the first time the menu opens (keeps the first download small). -->
+            @defer (on immediate) {
+              <app-profile-menu (signedOut)="menuOpen.set(false)" />
+            } @placeholder {
+              <span class="muted">Loading…</span>
+            }
           </div>
         }
       </div>

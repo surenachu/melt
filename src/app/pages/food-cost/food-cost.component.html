@@ -5,31 +5,30 @@
 
   <!-- Period picker -->
   <div class="card period">
-    <div class="presets" role="group" aria-label="Period">
+    <mat-button-toggle-group
+      class="presets"
+      aria-label="Period"
+      [hideSingleSelectionIndicator]="true"
+      [value]="preset()"
+      (change)="choosePreset($event.value)"
+    >
       @for (p of presets; track p.value) {
-        <button
-          type="button"
-          class="btn btn-small"
-          [class.selected]="preset() === p.value"
-          [attr.aria-pressed]="preset() === p.value"
-          (click)="choosePreset(p.value)"
-        >
-          {{ p.label }}
-        </button>
+        <mat-button-toggle [value]="p.value">{{ p.label }}</mat-button-toggle>
       }
-    </div>
+    </mat-button-toggle-group>
 
     @if (preset() === 'custom') {
-      <div class="custom">
-        <label class="field">
-          <span>From</span>
-          <input type="date" [(ngModel)]="customStart" [max]="today" />
-        </label>
-        <label class="field">
-          <span>To</span>
-          <input type="date" [(ngModel)]="customEnd" [max]="today" />
-        </label>
-        <button type="button" class="btn btn-primary" (click)="applyCustom()">Show</button>
+      <div class="custom" [formGroup]="customRange">
+        <mat-form-field>
+          <mat-label>From – To</mat-label>
+          <mat-date-range-input [rangePicker]="rangePicker" [max]="maxDate">
+            <input matStartDate formControlName="start" placeholder="From" />
+            <input matEndDate formControlName="end" placeholder="To" />
+          </mat-date-range-input>
+          <mat-datepicker-toggle matIconSuffix [for]="rangePicker" />
+          <mat-date-range-picker #rangePicker />
+        </mat-form-field>
+        <button mat-flat-button type="button" (click)="applyCustom()">Show</button>
       </div>
     }
 
@@ -43,7 +42,7 @@
   } @else if (error()) {
     <p class="alert">
       {{ error() }}
-      <button type="button" class="btn btn-small" (click)="load()">Retry</button>
+      <button mat-stroked-button type="button" (click)="load()">Retry</button>
     </p>
   } @else {
     <!-- Headline numbers -->
@@ -168,7 +167,7 @@
   } @else if (trendError()) {
     <p class="alert">
       {{ trendError() }}
-      <button type="button" class="btn btn-small" (click)="loadTrend()">Retry</button>
+      <button mat-stroked-button type="button" (click)="loadTrend()">Retry</button>
     </p>
   } @else {
     <div class="table-wrap card">

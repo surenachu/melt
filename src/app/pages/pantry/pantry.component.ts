@@ -7,7 +7,12 @@ import { RawMaterial } from '../../models/raw-material';
 import { UnitLabelPipe } from '../../pipes/unit-label.pipe';
 import { QtyComponent } from '../../components/qty/qty.component';
 import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { PAGE_SIZE_OPTIONS, clientPager } from '../../utils/pagination';
+import { MATERIAL_FORM_PROVIDERS } from '../../utils/material-forms';
 
 type StockStatus = 'negative' | 'low' | 'ok';
 
@@ -16,9 +21,20 @@ type StockStatus = 'negative' | 'low' | 'ok';
 // The owner can set each ingredient's low-stock alert level here.
 @Component({
   selector: 'app-pantry',
-  imports: [CurrencyPipe, ReactiveFormsModule, UnitLabelPipe, MatPaginatorModule, QtyComponent],
+  imports: [
+    CurrencyPipe,
+    ReactiveFormsModule,
+    UnitLabelPipe,
+    MatPaginatorModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    QtyComponent
+  ],
   templateUrl: './pantry.component.html',
-  styleUrl: './pantry.component.scss'
+  styleUrl: './pantry.component.scss',
+  providers: [MATERIAL_FORM_PROVIDERS]
 })
 export class PantryComponent implements OnInit {
   private readonly service = inject(RawMaterialsService);

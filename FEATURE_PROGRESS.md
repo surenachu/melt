@@ -24,10 +24,10 @@ A history of every feature: what was built in each development round and what wa
 | 2 | Supabase client & environments | Setup | Phase 2 | Done | 2026-11-26 |
 | 3 | Version control (git) | Setup | Phase 1 | Done | 2026-11-26 |
 | 4 | Project documentation | Setup | Phase 4 | Done | 2026-11-26 |
-| 16 | Angular Material (UI library) | Setup | Phase 1 | Done | 2026-11-26 |
+| 16 | Angular Material (UI library) | Setup | Phase 2 | Done | 2026-11-27 |
 | 17 | Dark theme | Setup | Phase 1 | Done | 2026-11-26 |
 | 18 | Table pagination | Setup | Phase 3 | Done | 2026-11-26 |
-| 19 | Quantity column alignment | Setup | Phase 3 | Done | 2026-11-26 |
+| 19 | Quantity column alignment | Setup | Phase 4 | Done | 2026-11-27 |
 | 20 | Deployment (GitHub + Vercel) | Setup | Phase 1 | Done | 2026-11-26 |
 | 5 | Auth, login & roles (owner / staff) | 1 | Phase 2 | Done | 2026-11-26 |
 | 6 | Raw materials (Ingredients + Pantry tabs) | 1 | Phase 6 | Done | 2026-11-26 |
@@ -106,6 +106,15 @@ A history of every feature: what was built in each development round and what wa
 - Verified: production build and unit tests pass.
 - Not done yet: existing screens (Login, Pantry, Ingredients, Stock In, app shell) still use our own CSS; they need migrating to Material components.
 
+### Phase 2 — 2026-11-27 — Done
+- At the developer's request ("use Material fields throughout"), every form and button now uses Material. Choices made by the developer: **outline** fields, the **Material datepicker**, **compact Material fields inside tables**, and **Material buttons**.
+- Fields: `mat-form-field` + `matInput` / `mat-select`, with `mat-error` and `mat-hint` replacing the old error and hint text. Supplier (Stock In) and Reason (Waste Log) suggestions use `mat-autocomplete`, filtered as you type, instead of `<datalist>`. Ingredient's Active flag is a `mat-checkbox`. ₹ prefix and unit suffix sit inside the fields.
+- Dates: all date fields use the datepicker ("27 Nov 2026", no future dates). Food Cost's custom period uses a date-range picker, and its presets are a `mat-button-toggle-group`. Date controls hold `Date` objects, converted with the new `toIsoDate()` and `parseLocal()`.
+- Buttons: flat (main, brand orange), stroked (secondary), text (in tables), and `.danger` red for Delete. The profile menu's theme switch is a button-toggle group, and Sign out has an icon.
+- Shared setup `utils/material-forms.ts` (`MATERIAL_FORM_PROVIDERS`), provided by each screen.
+- Bundle: putting these defaults in app.config and Material buttons in the header pushed the first download to 872 kB, over the 750 kB budget. They now live on the lazy screens, and the profile menu became `components/profile-menu`, loaded with `@defer` on first open. The first download is now 696 kB.
+- Removed from styles.scss: `.btn*`, `.field`, `.field-error`, `.checkbox` and `.qty-input`. `.form-grid`, `.form-actions` and `.row-actions` are now shared there instead of copied into each screen.
+
 ## 20. Deployment (GitHub + Vercel)
 
 ### Phase 1 — 2026-11-26 — Done
@@ -130,6 +139,9 @@ A history of every feature: what was built in each development round and what wa
 ### Phase 3 — 2026-11-26 — Done
 - The developer didn't like the unit inside the box. They chose (from mockups) a **centred column**: the Stock Count sheet's "Counted" header and cells are centred (`th.center` / `td.center`), with the box followed by its unit.
 - `.unit-input` was replaced by the shared `.qty-input` (a bordered input followed by the fixed-width `.qty-unit` slot, so the boxes line up down the column). It's used for the count sheet, the count correction and the Pantry alert edit.
+
+### Phase 4 — 2026-11-27 — Done
+- Part of the Material migration (feature 16, Phase 2): table inputs are now compact Material outline fields (36px high, 110px wide), with the unit still AFTER the box in the `.qty-unit` slot. The wrapper class is `.qty-field` (replaces `.qty-input`). The Counted column is still centred.
 
 ## 18. Table pagination
 

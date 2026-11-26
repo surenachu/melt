@@ -10,24 +10,45 @@ import { WasteLogService } from '../../services/waste-log.service';
 import { RawMaterial, unitLabel } from '../../models/raw-material';
 import { COMMON_WASTE_REASONS, WasteLog } from '../../models/waste-log';
 import { UnitLabelPipe } from '../../pipes/unit-label.pipe';
-import { todayLocal } from '../../utils/date';
+import { parseLocal, toIsoDate, todayLocal } from '../../utils/date';
 import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '../../utils/pagination';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MATERIAL_FORM_PROVIDERS } from '../../utils/material-forms';
 
 // Waste Log: stock thrown away (expired, burnt, dropped...). Saving an entry
 // subtracts it from stock via a database trigger. Same layout as Stock In:
 // form at the top, history below; owner-only edit/delete.
 @Component({
   selector: 'app-waste-log',
-  imports: [ReactiveFormsModule, CurrencyPipe, DatePipe, UnitLabelPipe, MatPaginatorModule, QtyComponent],
+  imports: [
+    ReactiveFormsModule,
+    CurrencyPipe,
+    DatePipe,
+    UnitLabelPipe,
+    MatPaginatorModule,
+    MatAutocompleteModule,
+    MatButtonModule,
+    MatDatepickerModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    QtyComponent
+  ],
   templateUrl: './waste-log.component.html',
-  styleUrl: './waste-log.component.scss'
+  styleUrl: './waste-log.component.scss',
+  providers: [MATERIAL_FORM_PROVIDERS]
 })
 export class WasteLogComponent implements OnInit {
   private readonly wasteLog = inject(WasteLogService);
   private readonly rawMaterials = inject(RawMaterialsService);
   readonly isOwner = inject(AuthService).isOwner;
   readonly today = todayLocal();
-  readonly reasons = COMMON_WASTE_REASONS;
+  readonly maxDate = parseLocal(this.today); // datepicker: no future dates
 
   readonly materials = signal<RawMaterial[]>([]);
   readonly loading = signal(true); // first load of the page
@@ -51,10 +72,16 @@ export class WasteLogComponent implements OnInit {
     raw_material_id: [null as number | null, Validators.required],
     quantity: [null as number | null, [Validators.required, Validators.min(0.001)]],
     reason: ['', [Validators.required, Validators.maxLength(200)]],
-    date: [this.today, Validators.required]
+    date: [this.maxDate as Date | null, Validators.required] // a Date while editing; saved as 'YYYY-MM-DD'
   });
 
   private readonly formValue = toSignal(this.form.valueChanges, { initialValue: this.form.value });
+
+  // Common reasons that match what has been typed so far.
+  readonly reasonOptions = computed(() => {
+    const typed = (this.formValue().reason ?? '').trim().toLowerCase();
+    return typed ? COMMON_WASTE_REASONS.filter(r => r.toLowerCase().includes(typed)) : COMMON_WASTE_REASONS;
+  });
 
   readonly selectedMaterial = computed(() =>
     this.materials().find(m => m.id === this.formValue().raw_material_id) ?? null
@@ -116,7 +143,7 @@ export class WasteLogComponent implements OnInit {
       raw_material_id: entry.raw_material_id,
       quantity: entry.quantity,
       reason: entry.reason,
-      date: entry.date
+      date: parseLocal(entry.date)
     });
     this.formError.set(null);
     this.success.set(null);
@@ -143,7 +170,7 @@ export class WasteLogComponent implements OnInit {
       raw_material_id: v.raw_material_id!,
       quantity: v.quantity!,
       reason: v.reason.trim(),
-      date: v.date
+      date: toIsoDate(v.date)
     };
 
     try {
@@ -190,7 +217,7 @@ export class WasteLogComponent implements OnInit {
 
   // Keep the date, clear everything else.
   private resetForm(): void {
-    const date = this.form.controls.date.value || this.today;
+    const date = this.form.controls.date.value || this.maxDate;
     this.form.reset({ raw_material_id: null, quantity: null, reason: '', date });
   }
 }

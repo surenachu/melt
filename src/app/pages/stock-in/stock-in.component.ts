@@ -9,21 +9,43 @@ import { StockInService } from '../../services/stock-in.service';
 import { RawMaterial, unitLabel } from '../../models/raw-material';
 import { UnitLabelPipe } from '../../pipes/unit-label.pipe';
 import { StockIn } from '../../models/stock-in';
-import { todayLocal } from '../../utils/date';
+import { parseLocal, toIsoDate, todayLocal } from '../../utils/date';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '../../utils/pagination';
+import { MATERIAL_FORM_PROVIDERS } from '../../utils/material-forms';
 
 @Component({
   selector: 'app-stock-in',
-  imports: [ReactiveFormsModule, CurrencyPipe, DatePipe, UnitLabelPipe, MatPaginatorModule, QtyComponent],
+  imports: [
+    ReactiveFormsModule,
+    CurrencyPipe,
+    DatePipe,
+    UnitLabelPipe,
+    MatPaginatorModule,
+    MatAutocompleteModule,
+    MatButtonModule,
+    MatDatepickerModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    QtyComponent
+  ],
   templateUrl: './stock-in.component.html',
-  styleUrl: './stock-in.component.scss'
+  styleUrl: './stock-in.component.scss',
+  providers: [MATERIAL_FORM_PROVIDERS]
 })
 export class StockInComponent implements OnInit {
   private readonly stockIn = inject(StockInService);
   private readonly rawMaterials = inject(RawMaterialsService);
   readonly isOwner = inject(AuthService).isOwner;
   readonly today = todayLocal();
+  readonly maxDate = parseLocal(this.today); // datepicker: no future dates
 
   readonly materials = signal<RawMaterial[]>([]);
   readonly loading = signal(true); // first load of the page
@@ -48,7 +70,7 @@ export class StockInComponent implements OnInit {
     quantity: [null as number | null, [Validators.required, Validators.min(0.001)]],
     cost: [null as number | null, [Validators.required, Validators.min(0)]],
     supplier: ['', Validators.maxLength(100)],
-    date: [this.today, Validators.required]
+    date: [this.maxDate as Date | null, Validators.required] // a Date while editing; saved as 'YYYY-MM-DD'
   });
 
   // Form values as signals, so the template can show the unit and the
@@ -72,6 +94,11 @@ export class StockInComponent implements OnInit {
 
   // Previous supplier names, offered as suggestions while typing.
   readonly suppliers = signal<string[]>([]);
+  // The suggestions that match what has been typed so far.
+  readonly supplierOptions = computed(() => {
+    const typed = (this.formValue().supplier ?? '').trim().toLowerCase();
+    return typed ? this.suppliers().filter(s => s.toLowerCase().includes(typed)) : this.suppliers();
+  });
 
   ngOnInit(): void {
     this.load();
@@ -120,7 +147,7 @@ export class StockInComponent implements OnInit {
       quantity: entry.quantity,
       cost: entry.cost,
       supplier: entry.supplier ?? '',
-      date: entry.date
+      date: parseLocal(entry.date)
     });
     this.formError.set(null);
     this.success.set(null);
@@ -148,7 +175,7 @@ export class StockInComponent implements OnInit {
       quantity: v.quantity!,
       cost: v.cost!,
       supplier: v.supplier.trim() || null,
-      date: v.date
+      date: toIsoDate(v.date)
     };
 
     try {
@@ -206,7 +233,7 @@ export class StockInComponent implements OnInit {
   // Keep the date (deliveries are often entered in a batch for the same
   // day), clear everything else.
   private resetForm(): void {
-    const date = this.form.controls.date.value || this.today;
+    const date = this.form.controls.date.value || this.maxDate;
     this.form.reset({ raw_material_id: null, quantity: null, cost: null, supplier: '', date });
   }
 }

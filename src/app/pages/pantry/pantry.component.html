@@ -1,7 +1,10 @@
 <section class="page">
   <header class="page-header">
     <h1>Pantry</h1>
-    <button type="button" class="btn" (click)="load()" [disabled]="loading()">Refresh</button>
+    <button mat-stroked-button type="button" (click)="load()" [disabled]="loading()">
+      <mat-icon>refresh</mat-icon>
+      Refresh
+    </button>
   </header>
 
   @if (loading()) {
@@ -9,7 +12,7 @@
   } @else if (error()) {
     <p class="alert">
       Could not load stock: {{ error() }}
-      <button type="button" class="btn btn-small" (click)="load()">Retry</button>
+      <button mat-stroked-button type="button" (click)="load()">Retry</button>
     </p>
   } @else if (rows().length === 0) {
     <p class="muted">No ingredients yet. Add them on the Ingredients tab.</p>
@@ -45,16 +48,19 @@
 
               <td class="num">
                 @if (editingId() === r.id) {
-                  <span class="qty-input">
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.001"
-                      [formControl]="alertControl"
-                      [attr.aria-label]="'Alert level for ' + r.name"
-                      (keydown.enter)="saveAlert(r.id)"
-                      (keydown.escape)="cancelEdit()"
-                    />
+                  <span class="qty-field">
+                    <mat-form-field>
+                      <input
+                        matInput
+                        type="number"
+                        min="0"
+                        step="0.001"
+                        [formControl]="alertControl"
+                        [attr.aria-label]="'Alert level for ' + r.name"
+                        (keydown.enter)="saveAlert(r.id)"
+                        (keydown.escape)="cancelEdit()"
+                      />
+                    </mat-form-field>
                     <span class="qty-unit">{{ r.unit | unitLabel }}</span>
                   </span>
                 } @else {
@@ -81,12 +87,10 @@
                 <td class="num">
                   @if (editingId() === r.id) {
                     <span class="row-actions">
-                      <button type="button" class="btn btn-small" (click)="cancelEdit()" [disabled]="saving()">
-                        Cancel
-                      </button>
+                      <button mat-button type="button" (click)="cancelEdit()" [disabled]="saving()">Cancel</button>
                       <button
+                        mat-flat-button
                         type="button"
-                        class="btn btn-small btn-primary"
                         (click)="saveAlert(r.id)"
                         [disabled]="saving() || alertControl.invalid"
                       >
@@ -94,7 +98,7 @@
                       </button>
                     </span>
                   } @else {
-                    <button type="button" class="btn btn-small" (click)="startEdit(r)">Edit alert</button>
+                    <button mat-button type="button" (click)="startEdit(r)">Edit alert</button>
                   }
                 </td>
               }

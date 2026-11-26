@@ -3,22 +3,38 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { AuthService } from '../../services/auth.service';
 import { DailySalesService } from '../../services/daily-sales.service';
 import { DailySales } from '../../models/daily-sales';
-import { todayLocal } from '../../utils/date';
+import { parseLocal, toIsoDate, todayLocal } from '../../utils/date';
 import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '../../utils/pagination';
+import { MATERIAL_FORM_PROVIDERS } from '../../utils/material-forms';
 
 @Component({
   selector: 'app-daily-sales',
-  imports: [ReactiveFormsModule, CurrencyPipe, DatePipe, MatPaginatorModule],
+  imports: [
+    ReactiveFormsModule,
+    CurrencyPipe,
+    DatePipe,
+    MatPaginatorModule,
+    MatButtonModule,
+    MatDatepickerModule,
+    MatFormFieldModule,
+    MatInputModule
+  ],
   templateUrl: './daily-sales.component.html',
-  styleUrl: './daily-sales.component.scss'
+  styleUrl: './daily-sales.component.scss',
+  providers: [MATERIAL_FORM_PROVIDERS]
 })
 export class DailySalesComponent implements OnInit {
   private readonly sales = inject(DailySalesService);
   readonly isOwner = inject(AuthService).isOwner;
   readonly today = todayLocal();
+  readonly maxDate = parseLocal(this.today); // datepicker: no future dates
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -38,7 +54,7 @@ export class DailySalesComponent implements OnInit {
   readonly success = signal<string | null>(null);
 
   readonly form = inject(FormBuilder).nonNullable.group({
-    date: [this.today, Validators.required],
+    date: [this.maxDate as Date | null, Validators.required], // a Date while editing; saved as 'YYYY-MM-DD'
     net_sales: [null as number | null, [Validators.required, Validators.min(0)]],
     bill_count: [null as number | null, [Validators.required, Validators.min(0), Validators.pattern(/^\d+$/)]]
   });
@@ -82,7 +98,7 @@ export class DailySalesComponent implements OnInit {
 
   startEdit(entry: DailySales): void {
     this.editingId.set(entry.id);
-    this.form.reset({ date: entry.date, net_sales: entry.net_sales, bill_count: entry.bill_count });
+    this.form.reset({ date: parseLocal(entry.date), net_sales: entry.net_sales, bill_count: entry.bill_count });
     this.formError.set(null);
     this.success.set(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -104,7 +120,7 @@ export class DailySalesComponent implements OnInit {
     this.success.set(null);
 
     const v = this.form.getRawValue();
-    const input = { date: v.date, net_sales: v.net_sales!, bill_count: v.bill_count! };
+    const input = { date: toIsoDate(v.date), net_sales: v.net_sales!, bill_count: v.bill_count! };
 
     try {
       const id = this.editingId();
@@ -146,6 +162,6 @@ export class DailySalesComponent implements OnInit {
   // Days are usually entered one after another, so clear the numbers and
   // reset the date to today.
   private resetForm(): void {
-    this.form.reset({ date: this.today, net_sales: null, bill_count: null });
+    this.form.reset({ date: this.maxDate, net_sales: null, bill_count: null });
   }
 }

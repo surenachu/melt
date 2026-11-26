@@ -8,28 +8,29 @@
     <p class="muted hint">From Petpooja: Reports › Day End Summary. Copy <strong>Net Sales</strong> and <strong>Count</strong>.</p>
 
     <div class="form-grid">
-      <label class="field">
-        <span>Date</span>
-        <input type="date" formControlName="date" [max]="today" />
-      </label>
+      <mat-form-field>
+        <mat-label>Date</mat-label>
+        <input matInput [matDatepicker]="datePicker" formControlName="date" [max]="maxDate" />
+        <mat-datepicker-toggle matIconSuffix [for]="datePicker" />
+        <mat-datepicker #datePicker />
+        <mat-error>Choose a date (not in the future).</mat-error>
+      </mat-form-field>
 
-      <label class="field">
-        <span>Net sales (₹)</span>
-        <input type="number" min="0" step="0.01" formControlName="net_sales" />
-        @if (form.controls.net_sales.touched && form.controls.net_sales.invalid) {
-          <small class="field-error">Enter the Net Sales amount.</small>
-        }
-      </label>
+      <mat-form-field>
+        <mat-label>Net sales</mat-label>
+        <span matTextPrefix>₹&nbsp;</span>
+        <input matInput type="number" min="0" step="0.01" formControlName="net_sales" />
+        <mat-error>Enter the Net Sales amount.</mat-error>
+      </mat-form-field>
 
-      <label class="field">
-        <span>Bills (Count)</span>
-        <input type="number" min="0" step="1" formControlName="bill_count" />
-        @if (form.controls.bill_count.touched && form.controls.bill_count.invalid) {
-          <small class="field-error">Enter the number of bills (a whole number).</small>
-        } @else if (avgBill() !== null) {
-          <small class="muted">= {{ avgBill() | currency: 'INR' }} per bill</small>
+      <mat-form-field>
+        <mat-label>Bills (Count)</mat-label>
+        <input matInput type="number" min="0" step="1" formControlName="bill_count" />
+        @if (avgBill() !== null) {
+          <mat-hint>= {{ avgBill() | currency: 'INR' }} per bill</mat-hint>
         }
-      </label>
+        <mat-error>Enter the number of bills (a whole number).</mat-error>
+      </mat-form-field>
     </div>
 
     @if (formError()) {
@@ -41,9 +42,9 @@
 
     <div class="form-actions">
       @if (editingId() !== null) {
-        <button type="button" class="btn" (click)="cancelEdit()" [disabled]="saving()">Cancel</button>
+        <button mat-stroked-button type="button" (click)="cancelEdit()" [disabled]="saving()">Cancel</button>
       }
-      <button type="submit" class="btn btn-primary" [disabled]="saving()">
+      <button mat-flat-button type="submit" [disabled]="saving()">
         {{ saving() ? 'Saving…' : editingId() === null ? 'Save day' : 'Save changes' }}
       </button>
     </div>
@@ -56,7 +57,7 @@
   } @else if (error()) {
     <p class="alert">
       {{ error() }}
-      <button type="button" class="btn btn-small" (click)="load()">Retry</button>
+      <button mat-stroked-button type="button" (click)="load()">Retry</button>
     </p>
   } @else if (total() === 0) {
     <p class="muted">No sales entered yet.</p>
@@ -86,8 +87,8 @@
               @if (isOwner()) {
                 <td>
                   <div class="row-actions">
-                    <button type="button" class="btn btn-small" (click)="startEdit(e)">Edit</button>
-                    <button type="button" class="btn btn-small btn-danger" (click)="remove(e)">Delete</button>
+                    <button mat-button type="button" (click)="startEdit(e)">Edit</button>
+                    <button mat-button type="button" class="danger" (click)="remove(e)">Delete</button>
                   </div>
                 </td>
               }

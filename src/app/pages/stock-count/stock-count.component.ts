@@ -10,8 +10,13 @@ import { RawMaterial } from '../../models/raw-material';
 import { StockCount, StockCountInput } from '../../models/stock-count';
 import { UnitLabelPipe } from '../../pipes/unit-label.pipe';
 import { QtyComponent } from '../../components/qty/qty.component';
-import { todayLocal } from '../../utils/date';
+import { parseLocal, toIsoDate, todayLocal } from '../../utils/date';
 import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '../../utils/pagination';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MATERIAL_FORM_PROVIDERS } from '../../utils/material-forms';
 
 // Stock Count: a physical check of what's on the shelf.
 //  - Count sheet: every active ingredient with its expected stock; staff
@@ -21,15 +26,28 @@ import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '../../utils/pagination';
 //  - History below, paged from the database; owner can correct or delete.
 @Component({
   selector: 'app-stock-count',
-  imports: [ReactiveFormsModule, DecimalPipe, DatePipe, UnitLabelPipe, MatPaginatorModule, QtyComponent],
+  imports: [
+    ReactiveFormsModule,
+    DecimalPipe,
+    DatePipe,
+    UnitLabelPipe,
+    MatPaginatorModule,
+    MatButtonModule,
+    MatDatepickerModule,
+    MatFormFieldModule,
+    MatInputModule,
+    QtyComponent
+  ],
   templateUrl: './stock-count.component.html',
-  styleUrl: './stock-count.component.scss'
+  styleUrl: './stock-count.component.scss',
+  providers: [MATERIAL_FORM_PROVIDERS]
 })
 export class StockCountComponent implements OnInit {
   private readonly stockCounts = inject(StockCountService);
   private readonly rawMaterials = inject(RawMaterialsService);
   readonly isOwner = inject(AuthService).isOwner;
   readonly today = todayLocal();
+  readonly maxDate = parseLocal(this.today); // datepicker: no future dates
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -38,7 +56,7 @@ export class StockCountComponent implements OnInit {
   readonly sheetIngredients = signal<RawMaterial[]>([]);
   // One control per ingredient, in the same order as sheetIngredients.
   readonly sheet = new FormArray<FormControl<number | null>>([]);
-  readonly countDate = new FormControl(this.today, { nonNullable: true, validators: Validators.required });
+  readonly countDate = new FormControl<Date | null>(this.maxDate, Validators.required);
   private readonly sheetValues = toSignal(this.sheet.valueChanges, { initialValue: [] as (number | null)[] });
 
   readonly sheetRows = computed(() => {
@@ -128,7 +146,7 @@ export class StockCountComponent implements OnInit {
       return;
     }
 
-    const date = this.countDate.value;
+    const date = toIsoDate(this.countDate.value);
     const counts: StockCountInput[] = this.sheetRows()
       .filter(r => r.difference !== null)
       .map(r => ({ raw_material_id: r.ingredient.id, counted_quantity: this.sheet.at(r.index).value!, date }));

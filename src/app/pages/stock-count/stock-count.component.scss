@@ -28,7 +28,7 @@
 }
 
 .date-field {
-  min-width: 170px;
+  width: 200px;
 }
 
 tr.filled td {
@@ -53,14 +53,6 @@ tr.filled td {
   margin-top: 16px;
 }
 
-.form-actions {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 8px;
-  margin-top: 16px;
-}
-
 .filled-count {
   margin-right: auto;
   font-size: 0.85rem;
@@ -69,12 +61,6 @@ tr.filled td {
 .section-title {
   font-size: 1.1rem;
   margin: 0 0 12px;
-}
-
-.row-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 6px;
 }
 
 .page-loading table {

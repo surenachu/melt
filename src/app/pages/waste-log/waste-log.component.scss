@@ -7,20 +7,6 @@
   }
 }
 
-.form-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
-  align-items: start;
-}
-
-.form-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 16px;
-}
-
 .alert,
 .success {
   margin-top: 16px;
@@ -29,12 +15,6 @@
 .section-title {
   font-size: 1.1rem;
   margin: 0 0 12px;
-}
-
-.row-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 6px;
 }
 
 // Reasons can be long: let them wrap instead of widening the table.

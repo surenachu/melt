@@ -1,0 +1,20 @@
+<span class="user-name">{{ displayName() }}</span>
+<span class="muted user-role">{{ auth.profile()?.role }}</span>
+
+<span class="menu-label muted">Theme</span>
+<mat-button-toggle-group
+  class="theme-switch"
+  aria-label="Theme"
+  [hideSingleSelectionIndicator]="true"
+  [value]="theme.mode()"
+  (change)="theme.set($event.value)"
+>
+  @for (opt of themeOptions; track opt.value) {
+    <mat-button-toggle [value]="opt.value">{{ opt.label }}</mat-button-toggle>
+  }
+</mat-button-toggle-group>
+
+<button mat-stroked-button type="button" role="menuitem" (click)="signOut()">
+  <mat-icon>logout</mat-icon>
+  Sign out
+</button>
