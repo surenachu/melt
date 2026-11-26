@@ -26,7 +26,7 @@ A history of every feature: what was built in each development round and what wa
 | 4 | Project documentation | Setup | Phase 4 | Done | 2026-11-26 |
 | 16 | Angular Material (UI library) | Setup | Phase 1 | Done | 2026-11-26 |
 | 17 | Dark theme | Setup | Phase 1 | Done | 2026-11-26 |
-| 18 | Table pagination | Setup | Phase 2 | Done | 2026-11-26 |
+| 18 | Table pagination | Setup | Phase 3 | Done | 2026-11-26 |
 | 19 | Quantity column alignment | Setup | Phase 3 | Done | 2026-11-26 |
 | 20 | Deployment (GitHub + Vercel) | Setup | Phase 1 | Done | 2026-11-26 |
 | 5 | Auth, login & roles (owner / staff) | 1 | Phase 2 | Done | 2026-11-26 |
@@ -141,7 +141,12 @@ A history of every feature: what was built in each development round and what wa
 ### Phase 2 — 2026-11-26 — Done
 - The paginator is no longer attached to the table's bottom edge (developer's request). It now **floats below the table** as a separate centred capsule (`.floating-paginator` in styles.scss): fit-content width, fully rounded ends, its own surface background, a border and a shadow, with a 16px gap above. It scrolls sideways on very narrow phones.
 - Then moved from centred to **right-aligned** (lines up with the table's right edge), at the developer's request.
+- (See Phase 3 for the phone layout.)
 - In all three templates, `<mat-paginator class="floating-paginator">` now comes after the `.table-wrap` card instead of inside it. The Material paginator background override is now `var(--surface)` (it was transparent).
+
+### Phase 3 — 2026-11-26 — Done
+- Found by testing the live site on a phone: the floating paginator wrapped onto two lines and was cut off on the right, and the tables were much wider than the screen.
+- Phones (under 600px), in styles.scss: the paginator hides the "Items per page" picker so the range and arrows fit on one line inside the capsule (its sideways scroll was removed). Tables get tighter cell padding (8px 10px) and slightly smaller text, so more columns fit before sideways scrolling. Computers are unchanged.
 
 ## 17. Dark theme
 

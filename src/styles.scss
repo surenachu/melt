@@ -337,7 +337,49 @@ table td.center {
   border: 1px solid var(--border);
   border-radius: 999px;
   box-shadow: 0 8px 24px var(--shadow);
-  overflow-x: auto; // very narrow phones: scroll instead of breaking the page
+}
+
+/* ---------------------------------------------------------------------
+   Phones (under 600px)
+   --------------------------------------------------------------------- */
+@media (max-width: 599px) {
+  // Tighter tables so more columns fit before sideways scrolling.
+  table {
+    th,
+    td {
+      padding: 8px 10px;
+    }
+
+    td {
+      font-size: 0.9rem;
+    }
+
+    th {
+      font-size: 0.7rem;
+    }
+  }
+
+  // Paginator: drop the "Items per page" picker so the range and arrows
+  // fit on one line inside the capsule.
+  .floating-paginator.mat-mdc-paginator {
+    padding: 0 4px;
+
+    .mat-mdc-paginator-page-size {
+      display: none;
+    }
+
+    .mat-mdc-paginator-container {
+      flex-wrap: nowrap;
+      justify-content: flex-end;
+      min-height: 48px;
+      padding: 0;
+    }
+
+    .mat-mdc-paginator-range-label {
+      margin: 0 8px 0 12px;
+      white-space: nowrap;
+    }
+  }
 }
 
 /* Status badges */
