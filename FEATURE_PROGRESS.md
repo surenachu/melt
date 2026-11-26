@@ -149,6 +149,15 @@ A history of every feature: what was built in each development round and what wa
 - Replaced the left sidebar with a horizontal tab bar: a floating card centred below the header with the tabs in a row, and the page content below it. Same layout on every screen size; on phones the tabs scroll sideways.
 - Class renamed from `.sidebar` to `.tab-bar`, and the app shell switched from a two-column grid to a single column.
 
+### Phase 11 — 2026-11-26 — Done
+- Tabs replaced by an **icon tray**, based on a reference image from the developer (its idea, not its colours). It's a dark rounded tray (dark in both themes) centred below the header.
+  - Inactive tabs show only an outlined icon, with a Material tooltip giving the name.
+  - The active tab shows icon + name (the name slides open), with no filled background. Instead a white glowing line sits under it, with a soft radial light rising from it.
+- Icons: Pantry `kitchen`, Ingredients `egg`, Stock In `local_shipping` (checked against the official Material Icons Outlined list). Tabs are defined in the `tabs` array in `app.component.ts`.
+- First use of Angular Material: `MatIconModule` and `MatTooltipModule`. The default icon font is now Material Icons **Outlined** (`MAT_ICON_DEFAULT_OPTIONS` in app.config, with the font link in index.html).
+- Accessibility: `aria-label` on each tab, `aria-current="page"` on the active one, a keyboard focus ring, and animations turned off for users who ask for reduced motion.
+- New tokens `--tray-*` replace `--tab-active-*`.
+
 ### Phase 10 — 2026-11-26 — Done
 - The active tab is no longer orange (the developer didn't like it). It's now monochrome to match the logo: a black pill with white text in light mode, a white pill with black text in dark mode. Hovering outlines a tab in the text colour. New tokens: `--tab-active-bg` and `--tab-active-text`.
 

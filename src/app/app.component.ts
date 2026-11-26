@@ -1,11 +1,13 @@
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { AuthService } from './services/auth.service';
 import { ThemeMode, ThemeService } from './services/theme.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatIconModule, MatTooltipModule],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
   host: {
@@ -17,6 +19,14 @@ import { ThemeMode, ThemeService } from './services/theme.service';
 export class AppComponent {
   readonly auth = inject(AuthService);
   readonly theme = inject(ThemeService);
+
+  // Tabs in the icon tray. Add new screens here. Icon names come from
+  // Material Icons (outlined): https://fonts.google.com/icons
+  readonly tabs = [
+    { path: '/pantry', label: 'Pantry', icon: 'kitchen' },
+    { path: '/ingredients', label: 'Ingredients', icon: 'egg' },
+    { path: '/stock-in', label: 'Stock In', icon: 'local_shipping' }
+  ];
   readonly themeOptions: { value: ThemeMode; label: string }[] = [
     { value: 'system', label: 'System' },
     { value: 'light', label: 'Light' },

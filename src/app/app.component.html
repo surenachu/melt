@@ -50,10 +50,21 @@
 
   @if (signedIn()) {
     <div class="tab-bar">
-      <nav>
-        <a routerLink="/pantry" routerLinkActive="active">Pantry</a>
-        <a routerLink="/ingredients" routerLinkActive="active">Ingredients</a>
-        <a routerLink="/stock-in" routerLinkActive="active">Stock In</a>
+      <!-- Icon tray: only the active tab shows its name; a glow sits under it. -->
+      <nav class="tray" aria-label="Main">
+        @for (tab of tabs; track tab.path) {
+          <a
+            [routerLink]="tab.path"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            #link="routerLinkActive"
+            [attr.aria-label]="tab.label"
+            [matTooltip]="link.isActive ? '' : tab.label"
+          >
+            <mat-icon>{{ tab.icon }}</mat-icon>
+            <span class="tab-label" aria-hidden="true">{{ tab.label }}</span>
+          </a>
+        }
       </nav>
     </div>
   }

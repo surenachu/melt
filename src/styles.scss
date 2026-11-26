@@ -65,9 +65,15 @@ html {
   --header-border: light-dark(#000000, #26282c);
   --header-button: #1d1f23;
   --header-button-hover: #2a2d32;
-  // Active tab: monochrome like the logo (black in light mode, white in dark mode).
-  --tab-active-bg: light-dark(#111111, #f2f2f2);
-  --tab-active-text: light-dark(#ffffff, #000000);
+  // Icon tray (tabs): dark in both themes, like the header. White glow under
+  // the active tab.
+  --tray-bg: light-dark(#17191c, #1d1f23);
+  --tray-border: light-dark(#17191c, #2c2f34);
+  --tray-icon: #8b8f96;
+  --tray-icon-hover: #d4d6da;
+  --tray-active: #ffffff;
+  --tray-glow: rgb(255 255 255 / 0.9);
+  --tray-glow-soft: rgb(255 255 255 / 0.16);
   --radius: 8px;
   --header-height: 64px;
   --page-top-gap: 24px; // space under the header; shared by .page and the tab bar

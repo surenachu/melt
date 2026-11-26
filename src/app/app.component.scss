@@ -151,44 +151,120 @@
   }
 }
 
-/* Tab bar: separate capsule-shaped tabs centred below the header,
-   no shared background behind them */
+/* Tab bar: a dark icon tray centred below the header.
+   Inactive tabs = icon only. Active tab = icon + name, with a glowing
+   light underneath instead of a filled background. */
 .tab-bar {
   display: flex;
   justify-content: center;
   padding: var(--page-top-gap) 16px 0;
 }
 
-nav {
+.tray {
   display: flex;
-  gap: 10px;
+  align-items: center;
+  gap: 4px;
   max-width: 100%;
   overflow-x: auto; // many tabs on a phone: scroll sideways
-  padding: 4px; // room for the shadow so it isn't clipped by the scroll area
+  padding: 6px 8px;
+  background: var(--tray-bg);
+  border: 1px solid var(--tray-border);
+  border-radius: 999px;
+  box-shadow: 0 10px 30px var(--shadow);
 
   a {
-    padding: 8px 20px;
-    border: 1px solid var(--border);
-    border-radius: 999px; // fully rounded ends = capsule
-    background: var(--surface);
-    box-shadow: 0 2px 6px var(--shadow);
-    color: var(--text);
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    height: 46px;
+    padding: 0 14px;
+    border-radius: 999px;
+    color: var(--tray-icon);
     text-decoration: none;
-    white-space: nowrap;
-    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    transition: color 0.25s, gap 0.3s ease;
 
     &:hover {
-      border-color: var(--text);
+      color: var(--tray-icon-hover);
     }
 
-    // Monochrome, like the Melt logo: black pill in light mode,
-    // white pill in dark mode.
-    &.active {
-      background: var(--tab-active-bg);
-      border-color: var(--tab-active-bg);
-      color: var(--tab-active-text);
-      font-weight: 600;
+    &:focus-visible {
+      outline: 2px solid var(--tray-icon-hover);
+      outline-offset: -2px;
     }
+
+    // Soft light rising from the bottom edge.
+    &::before {
+      content: '';
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      bottom: 0;
+      height: 80%;
+      background: radial-gradient(ellipse 50% 100% at 50% 100%, var(--tray-glow-soft), transparent 75%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+
+    // The bright glowing line itself.
+    &::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: 4px;
+      width: 0;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--tray-glow);
+      box-shadow:
+        0 0 6px 1px var(--tray-glow),
+        0 0 16px 3px var(--tray-glow-soft);
+      transform: translateX(-50%);
+      opacity: 0;
+      transition: width 0.3s ease, opacity 0.3s;
+      pointer-events: none;
+    }
+
+    &.active {
+      gap: 8px;
+      color: var(--tray-active);
+
+      &::before {
+        opacity: 1;
+      }
+
+      &::after {
+        width: 55%;
+        opacity: 1;
+      }
+
+      .tab-label {
+        max-width: 140px;
+        opacity: 1;
+      }
+    }
+  }
+}
+
+// The name is always in the page but collapsed to zero width unless
+// active, so it can slide open smoothly.
+.tab-label {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: max-width 0.3s ease, opacity 0.25s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tray a,
+  .tray a::before,
+  .tray a::after,
+  .tab-label {
+    transition: none;
   }
 }
 
