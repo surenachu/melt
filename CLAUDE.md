@@ -52,9 +52,24 @@ Login, Dashboard, Raw Materials, Menu & Recipes, Stock In, Waste Log, Upload Sal
 
 ## Progress so far
 - Supabase project created (Data API on, auto-expose tables on, RLS on by default)
-- Angular project "melt" created with SCSS, no SSR
-- supabase-js installed; environments generated (add supabaseUrl and supabaseKey)
-- Next: SupabaseService (single shared client), then create Phase 1 tables in Supabase via SQL with RLS policies
+- Angular 19 project "melt" created with SCSS, no SSR
+- supabase-js installed
+- Environments: `environment.ts` (production, used by `ng build`) and `environment.development.ts` (used by `ng serve`) both hold supabaseUrl + publishable key. Production build verified passing.
+- `src/app/services/supabase.service.ts`: single shared client (`providedIn: 'root'`, `readonly client`). Inject this service everywhere; never call createClient elsewhere.
+- Git repo initialised on `main` (identity: surendranath / buvaneshsurendranath@gmail.com). Commits: initial setup; env + service fix. No remote yet.
+- Next: Phase 1 SQL script (run by the developer in the Supabase SQL Editor), after the open decisions below are settled.
+
+## Dev environment notes
+- Git is at `C:\Program Files\Git\cmd`. If `git` is not recognised in a shell, prepend it: `$env:Path = "C:\Program Files\Git\cmd;" + $env:Path` (restarting VS Code also fixes it).
+- LF→CRLF warnings on commit are harmless.
+
+## Phase 1 decisions (proposed, awaiting developer confirmation)
+Proposed by the assistant on 2026-11-26; the developer has not confirmed yet. Confirm before writing the SQL, then move confirmed items into the main sections.
+1. Roles storage: add a `profiles` table (id = auth.users.id, full_name, role 'owner' | 'staff'). RLS policies check the role from it.
+2. Staff cannot edit (update) entries either, only insert and read; the owner corrects mistakes. Keeps an audit trail.
+3. A stock count resets `current_stock` to the counted quantity and records the difference (expected vs counted).
+4. OPEN QUESTION: is `stock_in.cost` the total paid for the delivery or the price per unit? Needs the developer's answer.
+5. Add `entered_by` to `stock_counts`, matching the other entry tables.
 
 ## Still needed from the shop owner
 Exact Petpooja menu names, recipe quantities, a sample sales export, and opening stock levels.
