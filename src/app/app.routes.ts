@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './guards/auth.guards';
+import { authGuard, guestGuard, ownerGuard } from './guards/auth.guards';
 
 // Every screen is lazy-loaded (loadComponent): its code is downloaded only
 // when the user first opens it, which keeps the app's first load small.
@@ -33,6 +33,16 @@ export const routes: Routes = [
     path: 'stock-count',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/stock-count/stock-count.component').then(m => m.StockCountComponent)
+  },
+  {
+    path: 'daily-sales',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/daily-sales/daily-sales.component').then(m => m.DailySalesComponent)
+  },
+  {
+    path: 'food-cost',
+    canActivate: [authGuard, ownerGuard],
+    loadComponent: () => import('./pages/food-cost/food-cost.component').then(m => m.FoodCostComponent)
   },
   // Old address, kept so saved links/bookmarks still work.
   { path: 'raw-materials', redirectTo: 'pantry' },

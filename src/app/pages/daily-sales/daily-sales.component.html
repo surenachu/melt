@@ -1,0 +1,111 @@
+<section class="page">
+  <header class="page-header">
+    <h1>Daily Sales</h1>
+  </header>
+
+  <form class="card entry-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <h2>{{ editingId() === null ? "Enter a day's sales" : 'Edit sales entry' }}</h2>
+    <p class="muted hint">From Petpooja: Reports › Day End Summary. Copy <strong>Net Sales</strong> and <strong>Count</strong>.</p>
+
+    <div class="form-grid">
+      <label class="field">
+        <span>Date</span>
+        <input type="date" formControlName="date" [max]="today" />
+      </label>
+
+      <label class="field">
+        <span>Net sales (₹)</span>
+        <input type="number" min="0" step="0.01" formControlName="net_sales" />
+        @if (form.controls.net_sales.touched && form.controls.net_sales.invalid) {
+          <small class="field-error">Enter the Net Sales amount.</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>Bills (Count)</span>
+        <input type="number" min="0" step="1" formControlName="bill_count" />
+        @if (form.controls.bill_count.touched && form.controls.bill_count.invalid) {
+          <small class="field-error">Enter the number of bills (a whole number).</small>
+        } @else if (avgBill() !== null) {
+          <small class="muted">= {{ avgBill() | currency: 'INR' }} per bill</small>
+        }
+      </label>
+    </div>
+
+    @if (formError()) {
+      <p class="alert">{{ formError() }}</p>
+    }
+    @if (success()) {
+      <p class="success">{{ success() }}</p>
+    }
+
+    <div class="form-actions">
+      @if (editingId() !== null) {
+        <button type="button" class="btn" (click)="cancelEdit()" [disabled]="saving()">Cancel</button>
+      }
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : editingId() === null ? 'Save day' : 'Save changes' }}
+      </button>
+    </div>
+  </form>
+
+  <h2 class="section-title">Days entered</h2>
+
+  @if (loading()) {
+    <p class="muted">Loading…</p>
+  } @else if (error()) {
+    <p class="alert">
+      {{ error() }}
+      <button type="button" class="btn btn-small" (click)="load()">Retry</button>
+    </p>
+  } @else if (total() === 0) {
+    <p class="muted">No sales entered yet.</p>
+  } @else {
+    <div class="table-wrap card" [class.page-loading]="pageLoading()" [attr.aria-busy]="pageLoading()">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th class="num">Bills</th>
+            <th class="num">Net sales</th>
+            <th class="num">Per bill</th>
+            <th>Entered by</th>
+            @if (isOwner()) {
+              <th></th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of entries(); track e.id) {
+            <tr [class.editing]="editingId() === e.id">
+              <td>{{ e.date | date: 'EEE d MMM y' }}</td>
+              <td class="num">{{ e.bill_count }}</td>
+              <td class="num">{{ e.net_sales | currency: 'INR' }}</td>
+              <td class="num">{{ e.bill_count ? (e.net_sales / e.bill_count | currency: 'INR') : '—' }}</td>
+              <td>{{ e.profiles?.full_name || '—' }}</td>
+              @if (isOwner()) {
+                <td>
+                  <div class="row-actions">
+                    <button type="button" class="btn btn-small" (click)="startEdit(e)">Edit</button>
+                    <button type="button" class="btn btn-small btn-danger" (click)="remove(e)">Delete</button>
+                  </div>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <mat-paginator
+      class="floating-paginator"
+      [length]="total()"
+      [pageIndex]="pageIndex()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="pageSizeOptions"
+      [showFirstLastButtons]="true"
+      [disabled]="pageLoading()"
+      (page)="onPage($event)"
+      aria-label="Daily sales pages"
+    />
+  }
+</section>

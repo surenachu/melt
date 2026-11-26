@@ -22,13 +22,17 @@ export class AppComponent {
 
   // Tabs in the icon tray. Add new screens here. Icon names come from
   // Material Icons (outlined): https://fonts.google.com/icons
-  readonly tabs = [
+  // ownerOnly tabs are hidden from staff (the route has ownerGuard too).
+  private readonly allTabs = [
     { path: '/ingredients', label: 'Ingredients', icon: 'egg' },
     { path: '/pantry', label: 'Pantry', icon: 'kitchen' },
     { path: '/stock-in', label: 'Stock In', icon: 'local_shipping' },
     { path: '/waste-log', label: 'Waste Log', icon: 'delete_sweep' },
-    { path: '/stock-count', label: 'Stock Count', icon: 'fact_check' }
+    { path: '/stock-count', label: 'Stock Count', icon: 'fact_check' },
+    { path: '/daily-sales', label: 'Daily Sales', icon: 'point_of_sale' },
+    { path: '/food-cost', label: 'Food Cost', icon: 'pie_chart', ownerOnly: true }
   ];
+  readonly tabs = computed(() => this.allTabs.filter(t => !t.ownerOnly || this.auth.isOwner()));
   readonly themeOptions: { value: ThemeMode; label: string }[] = [
     { value: 'system', label: 'System' },
     { value: 'light', label: 'Light' },

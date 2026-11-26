@@ -34,9 +34,11 @@ A history of every feature: what was built in each development round and what wa
 | 7 | Stock in | 1 | Phase 2 | Done | 2026-11-26 |
 | 8 | Waste log | 1 | Phase 2 | Done | 2026-11-26 |
 | 9 | Stock count | 1 | Phase 2 | Done | 2026-11-26 |
-| 10 | Menu & recipes | 2 | — | Not started | — |
-| 11 | Petpooja sales upload | 2 | — | Not started | — |
-| 12 | Automatic consumption | 2 | — | Not started | — |
+| 10 | Menu & recipes | Parked | — | Parked | 2026-11-27 |
+| 11 | Petpooja sales upload | Parked | — | Parked | 2026-11-27 |
+| 12 | Automatic consumption | Parked | — | Parked | 2026-11-27 |
+| 21 | Daily sales | 2 | Phase 1 | Done (migration to run) | 2026-11-27 |
+| 22 | Food cost report | 2 | Phase 1 | Done (migration to run) | 2026-11-27 |
 | 13 | Dashboard | 3 | — | Not started | — |
 | 14 | Reports | 3 | — | Not started | — |
 | 15 | Low-stock alerts | 3 | — | Not started | — |
@@ -312,13 +314,32 @@ A history of every feature: what was built in each development round and what wa
 - **Build phase 1 is complete.**
 
 ## 10. Menu & recipes
-_Not started._
+_Parked on 2026-11-27._ The shop owner said gram-by-gram recipes don't work for this business (usage varies; groceries are bought weekly). Replaced by features 21 and 22. Notes for later are in CLAUDE.md under "Food cost approach".
 
 ## 11. Petpooja sales upload
-_Not started._ Needs a sample sales export from the shop owner.
+_Parked on 2026-11-27._ Exports aren't available right now; daily totals are typed in from the Day End Summary instead (feature 21).
 
 ## 12. Automatic consumption
-_Not started._
+_Parked on 2026-11-27._ Usage is now measured from stock counts: opening + bought − closing (feature 22).
+
+## 21. Daily sales
+
+### Phase 1 — 2026-11-27 — Done (migration still to run)
+- New table `daily_sales` (date unique, net_sales, bill_count, entered_by) in `20261127000001_phase2_daily_sales_food_cost.sql`. RLS: owner and staff view and add; only the owner edits or deletes.
+- Daily Sales screen (`/daily-sales`, `point_of_sale` icon): a form for date, Net sales (₹) and Bills (Count), copied from Petpooja's Day End Summary, with an average per bill shown as you type. History table paged in the database, with owner Edit / Delete. A second entry for the same date gets a readable "already entered" message.
+
+## 22. Food cost report
+
+### Phase 1 — 2026-11-27 — Done (migration still to run)
+- Database function `public.food_cost_report(p_start, p_end)` (same migration). Per ingredient: opening count (latest before the period), deliveries, closing count (latest inside the period), used = opening + bought − closing, and its cost (used × average price paid in the window). Ingredients without both counts fall back to "amount spent" and are flagged as estimates. Counts are treated as end-of-day. It's `security invoker`, so RLS applies, and it returns rows only for the owner. Execute is revoked from `anon`.
+- Food Cost screen (`/food-cost`, `pie_chart` icon), **owner only** (new `ownerGuard`; tabs can be marked `ownerOnly`). It has:
+  - Period presets (Last week, This week, Last month, This month, Custom).
+  - Headline cards: food cost %, food cost, net sales, and food cost per bill.
+  - Warnings for missing sales days, uncounted ingredients and negative usage.
+  - A per-ingredient table with share of the total and a total row.
+  - A 6-week trend table.
+  - Report tables are not paginated on purpose (they're reports with totals).
+- New date helpers in `utils/date.ts` (`addDays`, `startOfWeek` (Monday), `startOfMonth`, `endOfMonth`, `daysInclusive`, `parseLocal`, `formatLocal`), with 4 tests.
 
 ## 13. Dashboard
 _Not started._

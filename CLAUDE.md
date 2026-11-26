@@ -35,6 +35,9 @@ Phase 1 tables are defined in `supabase/migrations/20261126000001_phase1_invento
 - sales_lines: id, upload_id, menu_item_id, quantity_sold, revenue, order_type (dine-in, takeaway, Swiggy, Zomato)
 - consumption: id, raw_material_id, date, quantity_used (sales_lines x recipes)
 - stock_counts: id, raw_material_id, counted_quantity, expected_quantity (set by trigger), difference (generated), date, entered_by
+- daily_sales (phase 2, `20261127000001_phase2_daily_sales_food_cost.sql`): id, date (unique), net_sales, bill_count, entered_by. Typed in from Petpooja's Day End Summary ("Net Sales", "Count"). Same RLS as stock_in.
+- `public.food_cost_report(p_start, p_end)` (same migration): a SQL function called with `rpc()`; returns per-ingredient opening/bought/closing/used and cost. Returns rows only for the owner.
+- menu_items, recipes, sales_uploads, sales_lines, consumption: **parked, not created** (see "Food cost approach").
 
 Stock formula: current = previous + stock_in - consumption - waste. A stock count resets current_stock to the counted amount and stores the difference (counted - expected).
 
@@ -47,22 +50,26 @@ Stock formula: current = previous + stock_in - consumption - waste. A stock coun
 - Raw materials are retired with `is_active = false`, not deleted (foreign keys protect history).
 - Known limitation: triggers apply entries in the order they are saved, not by their `date`. A back-dated delivery entered after a stock count still adds to the post-count stock.
 
-## Petpooja upload flow
-1. Export the day's item-wise sales report from Petpooja.
-2. Upload it in the app; parse it with SheetJS or PapaParse.
-3. Save rows to sales_lines; flag item names that don't match so they can be mapped once.
-4. Calculate consumption from recipes and update stock.
+## Food cost approach (decided with the shop owner, 2026-11-27)
+The owner said gram-by-gram recipes don't work for this business: usage goes up and down, and groceries are bought weekly. Food cost is measured **in total, per week or month**:
+- used = opening stock + bought − closing stock (per ingredient; includes waste)
+- food cost % = cost of what was used ÷ net sales; also food cost per bill
+- Stock counts are treated as **end-of-day** (closing time). Opening = latest count before the period; closing = latest count inside it. Deliveries between the two counts are "bought". Value = used qty × average price paid in that window (or the latest cost per unit if nothing was bought).
+- An ingredient without both counts falls back to "what was spent on it in the period" and is shown as an estimate (≈).
+- Sales come from Petpooja's **Day End Summary** (Net Sales + Count), typed into Daily Sales. No file export is needed. The developer can't export from Petpooja right now.
+- Asked of the shop: enter every purchase in Stock In with the total paid; do a weekly Stock Count at closing time (same night each week; at least chicken, beef, buns, cheese, with the meat weighed); enter each day's Net Sales and bill count.
+- **Parked** (only if the owner asks later): menu items, recipes, the Petpooja item-wise upload and automatic consumption. Notes for then: Petpooja items have modifiers (variations + add-ons) and combos/boxes, and the menu names are inconsistent ("Coca Cola330ml", "Baick Pepsi 330 Ml"), so names must come from the export, not be typed by hand. Order types in Petpooja are Dine In, Pick Up and Delivery (Zomato, Swiggy, Toing).
 
 ## Screens
-Login, Dashboard, Pantry, Ingredients, Menu & Recipes, Stock In, Waste Log, Upload Sales, Stock Count, Reports.
+Built: Login, Ingredients, Pantry, Stock In, Waste Log, Stock Count, Daily Sales, Food Cost (owner only). Later: Dashboard, Reports. Parked: Menu & Recipes, Upload Sales.
 
 Naming (decided by the developer, 2026-11-26): in the UI, raw materials are called **Ingredients**. The **Ingredients** tab is the master list and shows ONLY name, unit and status (Active/Inactive), with owner Add/Edit (the developer wants nothing else there). Inactive ingredients keep their history but must be hidden from Pantry and from every entry screen's ingredient dropdown. The **Pantry** tab shows current stock (read-only); the owner sets each ingredient's low-stock alert level there with inline "Edit alert". New ingredients start at 0 stock (no opening stock field); first stock comes from Stock In or Stock Count. Every entry screen picks from the Ingredients list. In code and the DB the table stays `raw_materials` (`RawMaterialsService`, `RawMaterial`). Don't use "item" or "category" for these.
 
 ## Build phases
 1. Supabase tables, raw materials, stock in, waste log, stock count (with RLS)
-2. Menu, recipes, Petpooja upload, automatic consumption
+2. Daily sales + Food Cost report (changed 2026-11-27; replaces menu, recipes, Petpooja upload and automatic consumption, which are parked)
 3. Dashboard, reports, low-stock alerts
-4. Later: demand forecasting, suppliers, Petpooja partner API
+4. Later: demand forecasting, suppliers, Petpooja partner API, and the parked recipe-based items if the owner wants them
 
 ## Feature progress tracking
 [FEATURE_PROGRESS.md](FEATURE_PROGRESS.md) records every feature's history as numbered per-feature phases (Phase 1, Phase 2, ...). Whenever you build or change a feature, add a new phase there and update its Summary row, in the same commit as the code. Never rewrite past phases.
@@ -79,8 +86,8 @@ Naming (decided by the developer, 2026-11-26): in the UI, raw materials are call
 - Keep public sign-ups OFF in Supabase Auth: every new user becomes staff automatically. Add staff via Authentication > Users > Add user / Invite. Promote someone to owner with `update public.profiles set role = 'owner' where id = (select id from auth.users where email = '...');`.
 - Angular side (2026-11-26): Login screen, auth guards, header with profile menu, Pantry (read-only stock, landing page), Ingredients (master list; owner can add and edit), Stock In. Production build and unit tests pass. Not yet tested by hand against the live project.
 - Stock In, Waste Log and Stock Count screens done (2026-11-26). **Build phase 1 is complete.** Tabs: Ingredients, Pantry, Stock In, Waste Log, Stock Count.
-- Consumption plan (agreed 2026-11-26): there is NO manual "stock out" screen. Consumption will come automatically from Petpooja sales × recipes in build phase 2. Until then, the shop relies on regular Stock Counts to correct stock.
-- Next: build phase 2 (menu items, recipes, Petpooja upload, automatic consumption). It's blocked until the shop owner provides exact Petpooja menu names, recipe quantities and a sample sales export.
+- Consumption plan: there is NO manual "stock out" screen. Usage comes from Stock Counts (opening + bought − closing); see "Food cost approach". The earlier plan (sales × recipes) was dropped on 2026-11-27 after talking to the owner.
+- Build phase 2 code done (2026-11-27): Daily Sales tab (`/daily-sales`, everyone) and Food Cost tab (`/food-cost`, owner only: `ownerGuard` + `ownerOnly` in the tabs array). Migration `20261127000001_phase2_daily_sales_food_cost.sql` must be run in the SQL Editor before pushing, or the live site's new tabs will fail.
 - Open question for the developer: migrate the existing screens' forms, buttons and tables to Angular Material components, or keep the current custom styles (only the paginator, icons and tooltips use Material so far).
 
 ## Angular app structure
@@ -114,5 +121,5 @@ Naming (decided by the developer, 2026-11-26): in the UI, raw materials are call
 - LF→CRLF warnings on commit are harmless.
 
 
-## Still needed from the shop owner
-Exact Petpooja menu names, recipe quantities, a sample sales export, and opening stock levels.
+## Still needed from the shop
+Start the routine: every purchase in Stock In, a weekly closing-time Stock Count, and daily Net Sales + bill count. The first full week of counts gives the first exact food cost %.

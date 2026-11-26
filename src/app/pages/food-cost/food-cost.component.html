@@ -1,0 +1,206 @@
+<section class="page">
+  <header class="page-header">
+    <h1>Food Cost</h1>
+  </header>
+
+  <!-- Period picker -->
+  <div class="card period">
+    <div class="presets" role="group" aria-label="Period">
+      @for (p of presets; track p.value) {
+        <button
+          type="button"
+          class="btn btn-small"
+          [class.selected]="preset() === p.value"
+          [attr.aria-pressed]="preset() === p.value"
+          (click)="choosePreset(p.value)"
+        >
+          {{ p.label }}
+        </button>
+      }
+    </div>
+
+    @if (preset() === 'custom') {
+      <div class="custom">
+        <label class="field">
+          <span>From</span>
+          <input type="date" [(ngModel)]="customStart" [max]="today" />
+        </label>
+        <label class="field">
+          <span>To</span>
+          <input type="date" [(ngModel)]="customEnd" [max]="today" />
+        </label>
+        <button type="button" class="btn btn-primary" (click)="applyCustom()">Show</button>
+      </div>
+    }
+
+    <p class="muted range">
+      {{ period().start | date: 'EEE d MMM' }} – {{ period().end | date: 'EEE d MMM y' }} ({{ periodDays() }} days)
+    </p>
+  </div>
+
+  @if (loading()) {
+    <p class="muted">Loading…</p>
+  } @else if (error()) {
+    <p class="alert">
+      {{ error() }}
+      <button type="button" class="btn btn-small" (click)="load()">Retry</button>
+    </p>
+  } @else {
+    <!-- Headline numbers -->
+    <div class="stats">
+      <div class="card stat">
+        <span class="stat-label">Food cost %</span>
+        <span class="stat-value">{{ summary().pct !== null ? (summary().pct | percent: '1.1-1') : '—' }}</span>
+      </div>
+      <div class="card stat">
+        <span class="stat-label">Food cost</span>
+        <span class="stat-value">{{ summary().foodCost | currency: 'INR' : 'symbol' : '1.0-0' }}</span>
+      </div>
+      <div class="card stat">
+        <span class="stat-label">Net sales</span>
+        <span class="stat-value">{{ summary().sales.netSales | currency: 'INR' : 'symbol' : '1.0-0' }}</span>
+      </div>
+      <div class="card stat">
+        <span class="stat-label">Food cost per bill</span>
+        <span class="stat-value">{{ summary().perBill !== null ? (summary().perBill | currency: 'INR') : '—' }}</span>
+        <span class="muted stat-note">{{ summary().sales.bills | number }} bills</span>
+      </div>
+    </div>
+
+    <!-- Data gaps that make the numbers less reliable -->
+    @if (summary().sales.daysEntered < periodDays()) {
+      <p class="note warn">
+        Sales entered for {{ summary().sales.daysEntered }} of {{ periodDays() }} days. Add the missing days on the
+        Daily Sales tab, or the food cost % will look too high.
+      </p>
+    }
+    @if (estimateCount() > 0) {
+      <p class="note">
+        {{ estimateCount() }} ingredient(s) weren't counted at both ends of this period, so their cost is what was
+        <strong>spent</strong> on them, not what was used. For exact numbers, do a Stock Count at closing time on the
+        night before the period starts and on its last day.
+      </p>
+    }
+    @if (negativeCount() > 0) {
+      <p class="note warn">
+        {{ negativeCount() }} ingredient(s) show negative usage: more was counted than was available. A delivery
+        is probably missing from Stock In.
+      </p>
+    }
+
+    @if (rows().length === 0) {
+      <p class="muted">No ingredients yet.</p>
+    } @else {
+      <!-- Not paginated on purpose: it's a report with a total; splitting it hides the picture. -->
+      <div class="table-wrap card">
+        <table>
+          <thead>
+            <tr>
+              <th>Ingredient</th>
+              <th class="num">Opening</th>
+              <th class="num">+ Bought</th>
+              <th class="num">− Closing</th>
+              <th class="num">= Used</th>
+              <th class="num">Cost</th>
+              <th class="num">Share</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of rows(); track r.raw_material_id) {
+              <tr [class.estimate]="r.is_estimate">
+                <td>{{ r.name }}</td>
+                <td class="num">
+                  @if (r.is_estimate) {
+                    <span class="muted">—</span>
+                  } @else {
+                    <app-qty [value]="r.opening_qty" [unit]="r.unit" />
+                    @if (r.openingLate) {
+                      <small class="muted count-date">counted {{ r.opening_date | date: 'd MMM' }}</small>
+                    }
+                  }
+                </td>
+                <td class="num">
+                  <app-qty [value]="r.bought_qty" [unit]="r.unit" />
+                  @if (r.bought_cost > 0) {
+                    <small class="muted count-date">{{ r.bought_cost | currency: 'INR' : 'symbol' : '1.0-0' }}</small>
+                  }
+                </td>
+                <td class="num">
+                  @if (r.is_estimate) {
+                    <span class="muted">—</span>
+                  } @else {
+                    <app-qty [value]="r.closing_qty" [unit]="r.unit" />
+                    @if (r.closingEarly) {
+                      <small class="muted count-date">counted {{ r.closing_date | date: 'd MMM' }}</small>
+                    }
+                  }
+                </td>
+                <td class="num">
+                  @if (r.is_estimate) {
+                    <span class="badge">Not counted</span>
+                  } @else {
+                    <span [class.negative]="r.used_qty! < 0"><app-qty [value]="r.used_qty" [unit]="r.unit" /></span>
+                  }
+                </td>
+                <td class="num">
+                  {{ r.is_estimate ? '≈ ' : '' }}{{ r.used_cost | currency: 'INR' : 'symbol' : '1.0-0' }}
+                </td>
+                <td class="num">{{ r.share !== null ? (r.share | percent: '1.0-0') : '—' }}</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="5">Total food cost</td>
+              <td class="num">{{ summary().foodCost | currency: 'INR' : 'symbol' : '1.0-0' }}</td>
+              <td class="num">{{ summary().foodCost > 0 ? '100%' : '—' }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    }
+  }
+
+  <!-- Week-by-week trend -->
+  <h2 class="section-title">Last {{ trend().length || 6 }} weeks</h2>
+  @if (trendLoading()) {
+    <p class="muted">Loading…</p>
+  } @else if (trendError()) {
+    <p class="alert">
+      {{ trendError() }}
+      <button type="button" class="btn btn-small" (click)="loadTrend()">Retry</button>
+    </p>
+  } @else {
+    <div class="table-wrap card">
+      <table>
+        <thead>
+          <tr>
+            <th>Week</th>
+            <th class="num">Net sales</th>
+            <th class="num">Bills</th>
+            <th class="num">Food cost</th>
+            <th class="num">Food cost %</th>
+            <th class="num">Per bill</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (w of trend(); track w.start) {
+            <tr>
+              <td>
+                {{ w.start | date: 'd MMM' }} – {{ w.end | date: 'd MMM' }}
+                @if (w.estimates > 0) {
+                  <span class="badge" title="Some ingredients weren't counted; their cost is what was spent">≈</span>
+                }
+              </td>
+              <td class="num">{{ w.sales.netSales | currency: 'INR' : 'symbol' : '1.0-0' }}</td>
+              <td class="num">{{ w.sales.bills | number }}</td>
+              <td class="num">{{ w.foodCost | currency: 'INR' : 'symbol' : '1.0-0' }}</td>
+              <td class="num">{{ w.pct !== null ? (w.pct | percent: '1.1-1') : '—' }}</td>
+              <td class="num">{{ w.perBill !== null ? (w.perBill | currency: 'INR') : '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

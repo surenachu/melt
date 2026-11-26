@@ -14,6 +14,14 @@ export const authGuard: CanActivateFn = async () => {
   return auth.session() && auth.profile() ? true : router.createUrlTree(['/login']);
 };
 
+/** Owner-only pages (use after authGuard). Staff are sent to the Pantry. */
+export const ownerGuard: CanActivateFn = async () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  await auth.ready;
+  return auth.isOwner() ? true : router.createUrlTree(['/pantry']);
+};
+
 /** The login page: logged-in users are sent into the app instead. */
 export const guestGuard: CanActivateFn = async () => {
   const auth = inject(AuthService);

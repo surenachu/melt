@@ -52,7 +52,7 @@
     <div class="tab-bar">
       <!-- Icon tray: only the active tab shows its name; a glow sits under it. -->
       <nav class="tray" aria-label="Main">
-        @for (tab of tabs; track tab.path) {
+        @for (tab of tabs(); track tab.path) {
           <a
             [routerLink]="tab.path"
             routerLinkActive="active"
