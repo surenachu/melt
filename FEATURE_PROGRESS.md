@@ -29,7 +29,7 @@ A history of every feature: what was built in each development round and what wa
 | 18 | Table pagination | Setup | Phase 3 | Done | 2026-11-26 |
 | 19 | Quantity column alignment | Setup | Phase 4 | Done | 2026-11-27 |
 | 20 | Deployment (GitHub + Vercel) | Setup | Phase 1 | Done | 2026-11-26 |
-| 5 | Auth, login & roles (owner / staff) | 1 | Phase 16 | Done | 2026-11-27 |
+| 5 | Auth, login & roles (owner / staff) | 1 | Phase 17 | Done | 2026-11-27 |
 | 6 | Raw materials (Ingredients + Pantry tabs) | 1 | Phase 6 | Done | 2026-11-26 |
 | 7 | Stock in | 1 | Phase 2 | Done | 2026-11-26 |
 | 8 | Waste log | 1 | Phase 2 | Done | 2026-11-26 |
@@ -225,6 +225,11 @@ A history of every feature: what was built in each development round and what wa
 ### Phase 7 — 2026-11-26 — Done
 - Replaced the left sidebar with a horizontal tab bar: a floating card centred below the header with the tabs in a row, and the page content below it. Same layout on every screen size; on phones the tabs scroll sideways.
 - Class renamed from `.sidebar` to `.tab-bar`, and the app shell switched from a two-column grid to a single column.
+
+### Phase 17 — 2026-11-27 — Done
+- Phase 16 misread the feedback. The developer meant the active tab's **icon and name** were too bright, not the capsule. Fix:
+  - The capsule glow is back to the Phase 15 strength (`--tray-glow-edge` 0.7, `--tray-glow-soft` 0.22).
+  - The active icon and name are now a soft light grey (`--tray-active` `#c8cbd0`, was pure white `#ffffff`).
 
 ### Phase 16 — 2026-11-27 — Done
 - The active tab's glowing outline was too bright (developer's feedback), so it's dimmer now: `--tray-glow-edge` went from 0.7 to 0.4 and `--tray-glow-soft` from 0.22 to 0.12. Same shape, outline only.
