@@ -46,4 +46,76 @@ describe('ThemeService', () => {
     const service = TestBed.inject(ThemeService);
     expect(service.mode()).toBe('dark');
   });
+
+  it('tells the browser which theme is in use (meta color-scheme)', () => {
+    const meta = document.createElement('meta');
+    meta.name = 'color-scheme';
+    meta.content = 'light dark';
+    document.head.appendChild(meta);
+    try {
+      const service = TestBed.inject(ThemeService);
+      service.set('dark');
+      TestBed.flushEffects();
+      expect(meta.content).toBe('dark');
+      service.set('system');
+      TestBed.flushEffects();
+      expect(meta.content).toBe('light dark');
+    } finally {
+      meta.remove();
+    }
+  });
+});
+
+// Uses the real global stylesheet (loaded by the test runner): every themed
+// colour must actually change between the forced Light and Dark themes.
+describe('Theme colours', () => {
+  const html = document.documentElement;
+
+  afterEach(() => html.classList.remove('theme-light', 'theme-dark'));
+
+  function colours(theme: 'light' | 'dark'): Record<string, string> {
+    html.classList.remove('theme-light', 'theme-dark');
+    html.classList.add('theme-' + theme);
+    const probe = document.createElement('div');
+    document.body.appendChild(probe);
+    const read = (cssVar: string) => {
+      probe.style.color = `var(${cssVar})`;
+      return getComputedStyle(probe).color; // resolved rgb(), so light-dark() is evaluated
+    };
+    const result: Record<string, string> = {
+      body: getComputedStyle(document.body).backgroundColor,
+      ...Object.fromEntries(
+        [
+          '--bg',
+          '--surface',
+          '--text',
+          '--muted',
+          '--border',
+          '--brand',
+          '--on-brand',
+          '--danger',
+          '--warn',
+          '--ok',
+          '--mat-sys-surface', // Material's own colours follow too
+          '--mat-sys-on-surface',
+          '--mat-sys-primary'
+        ].map(v => [v, read(v)])
+      )
+    };
+    probe.remove();
+    return result;
+  }
+
+  it('switches every themed colour between light and dark', () => {
+    const light = colours('light');
+    const dark = colours('dark');
+    for (const key of Object.keys(light)) {
+      expect(dark[key]).withContext(key).not.toBe(light[key]);
+    }
+  });
+
+  it('uses a light page in Light and a dark page in Dark', () => {
+    expect(colours('light')['body']).toBe('rgb(245, 245, 244)');
+    expect(colours('dark')['body']).toBe('rgb(20, 18, 16)');
+  });
 });

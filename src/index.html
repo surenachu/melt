@@ -5,6 +5,11 @@
   <title>Melt</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- The page supports both themes (the browser paints the right background
+       before the CSS loads). ThemeService narrows it when Light/Dark is forced. -->
+  <meta name="color-scheme" content="light dark">
+  <!-- Phone browser bar matches the black Melt header in both themes. -->
+  <meta name="theme-color" content="#000000">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <!-- Angular Material: Roboto font and the outlined Material Icons font used
        by <mat-icon> (set as the default in app.config.ts) -->
@@ -16,7 +21,10 @@
   <script>
     try {
       var t = localStorage.getItem('melt-theme');
-      if (t === 'light' || t === 'dark') document.documentElement.classList.add('theme-' + t);
+      if (t === 'light' || t === 'dark') {
+        document.documentElement.classList.add('theme-' + t);
+        document.querySelector('meta[name="color-scheme"]').setAttribute('content', t);
+      }
     } catch (e) {}
   </script>
 </head>

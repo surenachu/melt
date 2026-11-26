@@ -11,7 +11,8 @@ const STORAGE_KEY = 'melt-theme';
 // personal display preference, not shop data, so it doesn't go to Supabase.
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
-  private readonly html = inject(DOCUMENT).documentElement;
+  private readonly document = inject(DOCUMENT);
+  private readonly html = this.document.documentElement;
 
   readonly mode = signal<ThemeMode>(readSaved());
 
@@ -21,6 +22,11 @@ export class ThemeService {
       const mode = this.mode();
       this.html.classList.toggle('theme-light', mode === 'light');
       this.html.classList.toggle('theme-dark', mode === 'dark');
+      // Tell the browser too, so its own parts (scrollbars, autofill, native
+      // controls) use the chosen theme.
+      this.document
+        .querySelector('meta[name="color-scheme"]')
+        ?.setAttribute('content', mode === 'system' ? 'light dark' : mode);
       save(mode);
     });
   }
