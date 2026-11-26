@@ -86,7 +86,7 @@ Naming (decided by the developer, 2026-11-26): in the UI, raw materials are call
 4. Later: demand forecasting, suppliers, Petpooja partner API, and the parked recipe-based items if the owner wants them
 
 ## Feature progress tracking
-[FEATURE_PROGRESS.md](FEATURE_PROGRESS.md) records every feature's history as numbered per-feature phases (Phase 1, Phase 2, ...). Whenever you build or change a feature, add a new phase there and update its Summary row, in the same commit as the code. Never rewrite past phases.
+[FEATURE_PROGRESS.md](FEATURE_PROGRESS.md) is a short, readable record for the developer (rewritten on 2026-11-27 at their request; the old version was 400+ lines of per-prompt phases). It has an "At a glance" table, dated **milestones** for major developments only, and a "Features in detail" section describing what each feature does now. Record only major work: a new feature, a big redesign, a plan change, an important decision. Do NOT add entries for small fixes or tweaks (colours, glow, spacing, small bugs). If the result matters, update that feature's description; otherwise git history is enough. Update it in the same commit as the code.
 
 ## Progress so far
 - Supabase project created (Data API on, auto-expose tables on, RLS on by default)
