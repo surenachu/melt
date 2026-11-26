@@ -58,8 +58,15 @@ html {
   --ok: light-dark(#166534, #4ade80);
   --ok-bg: light-dark(#dcfce7, #11291b);
   --shadow: light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.4));
+  // Header follows the Melt logo: black with white text in BOTH themes.
+  --header-bg: #000000;
+  --header-text: #f2f2f2;
+  --header-muted: #b5b5b5;
+  --header-border: light-dark(#000000, #26282c);
+  --header-button: #1d1f23;
+  --header-button-hover: #2a2d32;
   --radius: 8px;
-  --header-height: 56px;
+  --header-height: 64px;
   --page-top-gap: 24px; // space under the header; shared by .page and the tab bar
 }
 

@@ -149,6 +149,11 @@ A history of every feature: what was built in each development round and what wa
 - Replaced the left sidebar with a horizontal tab bar: a floating card centred below the header with the tabs in a row, and the page content below it. Same layout on every screen size; on phones the tabs scroll sideways.
 - Class renamed from `.sidebar` to `.tab-bar`, and the app shell switched from a two-column grid to a single column.
 
+### Phase 9 — 2026-11-26 — Done
+- The header was restyled to match the Melt logo the developer supplied: a black bar in both themes, "MELT" in heavy white capitals (Roboto 900, wide letter spacing) with "BELLY MELTS YOUR MIND" underneath, centred.
+- The profile button is a dark round button with a light outline icon, like the buttons on the brand's logo page.
+- Header height went from 56px to 64px. New tokens: `--header-bg`, `--header-text`, `--header-muted`, `--header-border`, `--header-button`, `--header-button-hover`. Roboto 900 was added to the font link.
+
 ### Phase 8 — 2026-11-26 — Done
 - Removed the shared card behind the tabs. Each tab is now its own capsule (fully rounded ends, thin border, white, light shadow) with a 10px gap between tabs. The active tab is filled brand orange with white text; hovering outlines a tab in orange.
 
