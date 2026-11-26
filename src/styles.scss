@@ -30,6 +30,12 @@ html {
     density: 0
   ));
 
+  // Paginators sit inside our table cards: no background of their own, and
+  // a divider line above them.
+  @include mat.paginator-overrides((
+    container-background-color: transparent
+  ));
+
   &.theme-light {
     color-scheme: light;
   }
@@ -261,6 +267,10 @@ table {
   .num {
     text-align: right;
   }
+}
+
+.table-wrap .mat-mdc-paginator {
+  border-top: 1px solid var(--border);
 }
 
 /* Status badges */

@@ -41,6 +41,8 @@ tr.editing td {
   background: var(--warn-bg);
 }
 
-.small {
-  font-size: 0.85rem;
+// While the next page is loading, fade the old rows slightly.
+.page-loading table {
+  opacity: 0.5;
+  transition: opacity 0.15s;
 }

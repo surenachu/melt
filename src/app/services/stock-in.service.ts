@@ -13,16 +13,34 @@ const SELECT = '*, raw_materials(name, unit), profiles(full_name)';
 export class StockInService {
   private readonly supabase = inject(SupabaseService).client;
 
-  /** Most recent deliveries first. */
-  async listRecent(limit = 50): Promise<StockIn[]> {
-    const { data, error } = await this.supabase
+  /**
+   * One page of deliveries, most recent first, plus the total count.
+   * Paging happens in the database: .range(from, to) asks Supabase for
+   * just those rows, and count: 'exact' returns how many there are in
+   * total (for the paginator), so the browser never loads every delivery.
+   */
+  async listPage(pageIndex: number, pageSize: number): Promise<{ rows: StockIn[]; total: number }> {
+    const from = pageIndex * pageSize;
+    const { data, error, count } = await this.supabase
       .from('stock_in')
-      .select(SELECT)
+      .select(SELECT, { count: 'exact' })
       .order('date', { ascending: false })
       .order('created_at', { ascending: false })
-      .limit(limit);
+      .range(from, from + pageSize - 1);
     if (error) throw toError(error);
-    return data as StockIn[];
+    return { rows: data as StockIn[], total: count ?? 0 };
+  }
+
+  /** Distinct supplier names used before (for the supplier suggestions). */
+  async suppliers(): Promise<string[]> {
+    const { data, error } = await this.supabase
+      .from('stock_in')
+      .select('supplier')
+      .not('supplier', 'is', null)
+      .order('supplier')
+      .limit(1000);
+    if (error) throw toError(error);
+    return [...new Set((data as { supplier: string }[]).map(r => r.supplier))];
   }
 
   async create(entry: StockInInput): Promise<StockIn> {

@@ -80,7 +80,7 @@
           </tr>
         </thead>
         <tbody>
-          @for (m of ingredients(); track m.id) {
+          @for (m of pager.page(); track m.id) {
             <tr [class.inactive]="!m.is_active">
               <td>{{ m.name }}</td>
               <td>{{ m.unit | unitLabel }}</td>
@@ -100,6 +100,15 @@
           }
         </tbody>
       </table>
+      <mat-paginator
+        [length]="pager.length()"
+        [pageIndex]="pager.pageIndex()"
+        [pageSize]="pager.pageSize()"
+        [pageSizeOptions]="pageSizeOptions"
+        [showFirstLastButtons]="true"
+        (page)="pager.onPage($event)"
+        aria-label="Ingredients pages"
+      />
     </div>
   }
 </section>

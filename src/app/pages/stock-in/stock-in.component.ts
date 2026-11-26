@@ -9,10 +9,12 @@ import { RawMaterial, unitLabel } from '../../models/raw-material';
 import { UnitLabelPipe } from '../../pipes/unit-label.pipe';
 import { StockIn } from '../../models/stock-in';
 import { todayLocal } from '../../utils/date';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '../../utils/pagination';
 
 @Component({
   selector: 'app-stock-in',
-  imports: [ReactiveFormsModule, DecimalPipe, CurrencyPipe, DatePipe, UnitLabelPipe],
+  imports: [ReactiveFormsModule, DecimalPipe, CurrencyPipe, DatePipe, UnitLabelPipe, MatPaginatorModule],
   templateUrl: './stock-in.component.html',
   styleUrl: './stock-in.component.scss'
 })
@@ -23,9 +25,16 @@ export class StockInComponent implements OnInit {
   readonly today = todayLocal();
 
   readonly materials = signal<RawMaterial[]>([]);
-  readonly entries = signal<StockIn[]>([]);
-  readonly loading = signal(true);
+  readonly loading = signal(true); // first load of the page
   readonly error = signal<string | null>(null);
+
+  // Deliveries table: one page at a time, fetched from the database.
+  readonly entries = signal<StockIn[]>([]);
+  readonly total = signal(0);
+  readonly pageIndex = signal(0);
+  readonly pageSize = signal(DEFAULT_PAGE_SIZE);
+  readonly pageSizeOptions = PAGE_SIZE_OPTIONS;
+  readonly pageLoading = signal(false);
 
   // Form state. editingId = null means "adding a new delivery".
   readonly editingId = signal<number | null>(null);
@@ -61,9 +70,7 @@ export class StockInComponent implements OnInit {
   );
 
   // Previous supplier names, offered as suggestions while typing.
-  readonly suppliers = computed(() =>
-    [...new Set(this.entries().map(e => e.supplier).filter((s): s is string => !!s))].sort()
-  );
+  readonly suppliers = signal<string[]>([]);
 
   ngOnInit(): void {
     this.load();
@@ -73,14 +80,36 @@ export class StockInComponent implements OnInit {
     this.loading.set(true);
     this.error.set(null);
     try {
-      const [materials, entries] = await Promise.all([this.rawMaterials.list(), this.stockIn.listRecent()]);
+      const [materials, suppliers] = await Promise.all([this.rawMaterials.list(), this.stockIn.suppliers()]);
       this.materials.set(materials);
-      this.entries.set(entries);
+      this.suppliers.set(suppliers);
+      await this.loadPage();
     } catch (e) {
       this.error.set((e as Error).message);
     } finally {
       this.loading.set(false);
     }
+  }
+
+  /** Fetch the current page of deliveries. */
+  async loadPage(): Promise<void> {
+    this.pageLoading.set(true);
+    this.error.set(null);
+    try {
+      const { rows, total } = await this.stockIn.listPage(this.pageIndex(), this.pageSize());
+      this.entries.set(rows);
+      this.total.set(total);
+    } catch (e) {
+      this.error.set((e as Error).message);
+    } finally {
+      this.pageLoading.set(false);
+    }
+  }
+
+  onPage(event: PageEvent): void {
+    this.pageIndex.set(event.pageIndex);
+    this.pageSize.set(event.pageSize);
+    this.loadPage();
   }
 
   startEdit(entry: StockIn): void {
@@ -125,7 +154,9 @@ export class StockInComponent implements OnInit {
       const id = this.editingId();
       if (id === null) {
         const created = await this.stockIn.create(input);
-        this.entries.update(list => [created, ...list]);
+        // Show the newest deliveries, where this one appears (if it isn't back-dated).
+        this.pageIndex.set(0);
+        await this.loadPage();
         this.success.set(
           `Added ${created.quantity} ${unitLabel(created.raw_materials?.unit, created.quantity)} of ${created.raw_materials?.name ?? 'stock'}.`
         );
@@ -135,6 +166,7 @@ export class StockInComponent implements OnInit {
         this.success.set('Delivery updated. Stock has been adjusted.');
         this.editingId.set(null);
       }
+      this.rememberSupplier(input.supplier);
       this.resetForm();
     } catch (e) {
       this.formError.set((e as Error).message);
@@ -152,10 +184,21 @@ export class StockInComponent implements OnInit {
     this.error.set(null);
     try {
       await this.stockIn.remove(entry.id);
-      this.entries.update(list => list.filter(e => e.id !== entry.id));
       if (this.editingId() === entry.id) this.cancelEdit();
+      // Deleting the only row on the last page: step back a page, otherwise
+      // we'd ask the database for a page that no longer exists.
+      if (this.entries().length === 1 && this.pageIndex() > 0) {
+        this.pageIndex.update(i => i - 1);
+      }
+      await this.loadPage();
     } catch (e) {
       this.error.set((e as Error).message);
+    }
+  }
+
+  private rememberSupplier(supplier: string | null): void {
+    if (supplier && !this.suppliers().includes(supplier)) {
+      this.suppliers.update(list => [...list, supplier].sort());
     }
   }
 

@@ -1,15 +1,29 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './guards/auth.guards';
-import { LoginComponent } from './pages/login/login.component';
-import { PantryComponent } from './pages/pantry/pantry.component';
-import { IngredientsComponent } from './pages/ingredients/ingredients.component';
-import { StockInComponent } from './pages/stock-in/stock-in.component';
 
+// Every screen is lazy-loaded (loadComponent): its code is downloaded only
+// when the user first opens it, which keeps the app's first load small.
 export const routes: Routes = [
-  { path: 'login', component: LoginComponent, canActivate: [guestGuard] },
-  { path: 'pantry', component: PantryComponent, canActivate: [authGuard] },
-  { path: 'ingredients', component: IngredientsComponent, canActivate: [authGuard] },
-  { path: 'stock-in', component: StockInComponent, canActivate: [authGuard] },
+  {
+    path: 'login',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./pages/login/login.component').then(m => m.LoginComponent)
+  },
+  {
+    path: 'ingredients',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/ingredients/ingredients.component').then(m => m.IngredientsComponent)
+  },
+  {
+    path: 'pantry',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/pantry/pantry.component').then(m => m.PantryComponent)
+  },
+  {
+    path: 'stock-in',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/stock-in/stock-in.component').then(m => m.StockInComponent)
+  },
   // Old address, kept so saved links/bookmarks still work.
   { path: 'raw-materials', redirectTo: 'pantry' },
   // Pantry is the landing page until the Dashboard (build phase 3) exists.

@@ -5,6 +5,8 @@ import { AuthService } from '../../services/auth.service';
 import { RawMaterialsService } from '../../services/raw-materials.service';
 import { RawMaterial } from '../../models/raw-material';
 import { UnitLabelPipe } from '../../pipes/unit-label.pipe';
+import { MatPaginatorModule } from '@angular/material/paginator';
+import { PAGE_SIZE_OPTIONS, clientPager } from '../../utils/pagination';
 
 type StockStatus = 'negative' | 'low' | 'ok';
 
@@ -13,7 +15,7 @@ type StockStatus = 'negative' | 'low' | 'ok';
 // The owner can set each ingredient's low-stock alert level here.
 @Component({
   selector: 'app-pantry',
-  imports: [DecimalPipe, CurrencyPipe, ReactiveFormsModule, UnitLabelPipe],
+  imports: [DecimalPipe, CurrencyPipe, ReactiveFormsModule, UnitLabelPipe, MatPaginatorModule],
   templateUrl: './pantry.component.html',
   styleUrl: './pantry.component.scss'
 })
@@ -34,6 +36,9 @@ export class PantryComponent implements OnInit {
   );
 
   readonly lowCount = computed(() => this.rows().filter(r => r.status !== 'ok').length);
+
+  readonly pager = clientPager(this.rows);
+  readonly pageSizeOptions = PAGE_SIZE_OPTIONS;
 
   // Inline editing of the alert level (owner only; RLS enforces it too).
   readonly editingId = signal<number | null>(null);

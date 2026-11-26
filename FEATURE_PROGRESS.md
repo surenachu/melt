@@ -26,6 +26,7 @@ A history of every feature: what was built in each development round and what wa
 | 4 | Project documentation | Setup | Phase 4 | Done | 2026-11-26 |
 | 16 | Angular Material (UI library) | Setup | Phase 1 | Done | 2026-11-26 |
 | 17 | Dark theme | Setup | Phase 1 | Done | 2026-11-26 |
+| 18 | Table pagination | Setup | Phase 1 | Done | 2026-11-26 |
 | 5 | Auth, login & roles (owner / staff) | 1 | Phase 2 | Done | 2026-11-26 |
 | 6 | Raw materials (Ingredients + Pantry tabs) | 1 | Phase 6 | Done | 2026-11-26 |
 | 7 | Stock in | 1 | Phase 2 | Done | 2026-11-26 |
@@ -100,6 +101,15 @@ A history of every feature: what was built in each development round and what wa
 - `index.html`: Roboto and Material Icons fonts from Google Fonts; `mat-typography` class on body.
 - Verified: production build and unit tests pass.
 - Not done yet: existing screens (Login, Pantry, Ingredients, Stock In, app shell) still use our own CSS; they need migrating to Material components.
+
+## 18. Table pagination
+
+### Phase 1 — 2026-11-26 — Done
+- Every table now has Angular Material's paginator (`MatPaginatorModule`): 10 rows per page by default, with 25 or 50 as options, plus first / previous / next / last buttons.
+  - **Ingredients, Pantry**: paging happens in the browser with the shared `clientPager()` helper (`utils/pagination.ts`, 4 tests). If rows shrink, it falls back to the last page that still exists.
+  - **Stock In**: paging happens in the database. `StockInService.listPage(pageIndex, pageSize)` uses `.range()` plus `count: 'exact'`, so only one page is downloaded. This also removes the old 50-delivery limit: all history can be browsed. Supplier suggestions now come from a separate `suppliers()` query (previously taken from the loaded rows). After adding, it jumps to page 1; after deleting the last row on a page, it steps back a page; while a page loads, the rows fade.
+- The paginator has a transparent background (`mat.paginator-overrides`) and a divider line, so it sits inside the table card in both themes.
+- The bundle went over the 750 kB budget, so **all routes are now lazy-loaded** (`loadComponent`). The first download is about 676 kB; each screen is a separate 1–4 kB chunk.
 
 ## 17. Dark theme
 

@@ -36,7 +36,7 @@
           </tr>
         </thead>
         <tbody>
-          @for (r of rows(); track r.id) {
+          @for (r of pager.page(); track r.id) {
             <tr>
               <td>{{ r.name }}</td>
               <td class="num" [class.negative]="r.status === 'negative'">
@@ -102,6 +102,15 @@
           }
         </tbody>
       </table>
+      <mat-paginator
+        [length]="pager.length()"
+        [pageIndex]="pager.pageIndex()"
+        [pageSize]="pager.pageSize()"
+        [pageSizeOptions]="pageSizeOptions"
+        [showFirstLastButtons]="true"
+        (page)="pager.onPage($event)"
+        aria-label="Pantry pages"
+      />
     </div>
   }
 </section>

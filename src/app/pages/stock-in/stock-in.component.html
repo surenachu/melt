@@ -76,7 +76,7 @@
     </div>
   </form>
 
-  <h2 class="section-title">Recent deliveries</h2>
+  <h2 class="section-title">Deliveries</h2>
 
   @if (loading()) {
     <p class="muted">Loading…</p>
@@ -85,10 +85,10 @@
       {{ error() }}
       <button type="button" class="btn btn-small" (click)="load()">Retry</button>
     </p>
-  } @else if (entries().length === 0) {
+  } @else if (total() === 0) {
     <p class="muted">No deliveries recorded yet.</p>
   } @else {
-    <div class="table-wrap card">
+    <div class="table-wrap card" [class.page-loading]="pageLoading()" [attr.aria-busy]="pageLoading()">
       <table>
         <thead>
           <tr>
@@ -126,7 +126,16 @@
           }
         </tbody>
       </table>
+      <mat-paginator
+        [length]="total()"
+        [pageIndex]="pageIndex()"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="pageSizeOptions"
+        [showFirstLastButtons]="true"
+        [disabled]="pageLoading()"
+        (page)="onPage($event)"
+        aria-label="Delivery pages"
+      />
     </div>
-    <p class="muted small">Showing the latest {{ entries().length }} deliveries.</p>
   }
 </section>

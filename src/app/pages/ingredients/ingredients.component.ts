@@ -4,6 +4,8 @@ import { AuthService } from '../../services/auth.service';
 import { RawMaterialsService } from '../../services/raw-materials.service';
 import { RawMaterial, UNITS } from '../../models/raw-material';
 import { UnitLabelPipe } from '../../pipes/unit-label.pipe';
+import { MatPaginatorModule } from '@angular/material/paginator';
+import { PAGE_SIZE_OPTIONS, clientPager } from '../../utils/pagination';
 
 // Ingredients = the master list of what the shop uses (Beef, Buns, ...):
 // name, unit and status. Stored in the raw_materials table. Every other
@@ -13,7 +15,7 @@ import { UnitLabelPipe } from '../../pipes/unit-label.pipe';
 // Stock levels and alert levels live on the Pantry tab.
 @Component({
   selector: 'app-ingredients',
-  imports: [ReactiveFormsModule, UnitLabelPipe],
+  imports: [ReactiveFormsModule, UnitLabelPipe, MatPaginatorModule],
   templateUrl: './ingredients.component.html',
   styleUrl: './ingredients.component.scss'
 })
@@ -23,6 +25,8 @@ export class IngredientsComponent implements OnInit {
   readonly units = UNITS;
 
   readonly ingredients = signal<RawMaterial[]>([]);
+  readonly pager = clientPager(this.ingredients);
+  readonly pageSizeOptions = PAGE_SIZE_OPTIONS;
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
 
