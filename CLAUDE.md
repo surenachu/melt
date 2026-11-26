@@ -75,11 +75,14 @@ Login, Dashboard, Raw Materials, Menu & Recipes, Stock In, Waste Log, Upload Sal
 - Email auto-confirm is OFF in this project, so new users can't log in ("Email not confirmed") until they are confirmed. Create users with Add user > Create new user and tick "Auto Confirm User", or run `update auth.users set email_confirmed_at = now() where email = '...';`. This caused the first login failure on 2026-11-26. Two owner accounts exist: buvaneshsurendranath@gmail.com and melt@gmail.com.
 - Keep public sign-ups OFF in Supabase Auth: every new user becomes staff automatically. Add staff via Authentication > Users > Add user / Invite. Promote someone to owner with `update public.profiles set role = 'owner' where id = (select id from auth.users where email = '...');`.
 - Angular side (2026-11-26): Login screen, auth guards, top bar with sign out, Raw Materials screen (list for everyone; owner can add and edit). Production build and unit tests pass. Not yet tested by hand against the live project.
-- Next: Stock In screen, then Waste Log, then Stock Count.
+- Stock In screen done (2026-11-26).
+- Next: Waste Log, then Stock Count (follow the Stock In page pattern), which completes build phase 1.
 
 ## Angular app structure
 - `src/app/models/`: TypeScript interfaces that mirror the DB tables.
 - `src/app/services/`: `SupabaseService` (the single client), `AuthService` (session, profile and `isOwner` signals; `ready` promise; redirects to /login on SIGNED_OUT), one data service per table (e.g. `RawMaterialsService`). Data services throw readable `Error`s; components try/catch.
+- `src/app/services/supabase-errors.ts`: shared `toError()` for readable messages. `src/app/utils/date.ts`: `todayLocal()`; never use `toISOString()` for dates.
+- Entry screens (Stock In pattern): form card at the top, recent-entries table below, owner-only Edit/Delete per row; delete services check the deleted row count.
 - `src/app/guards/auth.guards.ts`: `authGuard` (needs session + profile) and `guestGuard` (login page). Guards only control what is shown; RLS is the real security.
 - `src/app/pages/<screen>/`: one standalone component per screen. Use signals for state, reactive forms, and the `@if`/`@for` control flow.
 - `src/styles.scss`: shared design (CSS variables, `.btn`, `.card`, `.field`, tables, `.badge`). Component SCSS holds only screen-specific styles (budget 4 kB).

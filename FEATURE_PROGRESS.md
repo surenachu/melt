@@ -26,7 +26,7 @@ A history of every feature: what was built in each development round and what wa
 | 4 | Project documentation | Setup | Phase 4 | Done | 2026-11-26 |
 | 5 | Auth, login & roles (owner / staff) | 1 | Phase 2 | Done | 2026-11-26 |
 | 6 | Raw materials | 1 | Phase 2 | Done | 2026-11-26 |
-| 7 | Stock in | 1 | Phase 1 | In progress | 2026-11-26 |
+| 7 | Stock in | 1 | Phase 2 | Done | 2026-11-26 |
 | 8 | Waste log | 1 | Phase 1 | In progress | 2026-11-26 |
 | 9 | Stock count | 1 | Phase 1 | In progress | 2026-11-26 |
 | 10 | Menu & recipes | 2 | — | Not started | — |
@@ -128,6 +128,15 @@ A history of every feature: what was built in each development round and what wa
 - `stock_in` table. A trigger adds the quantity to stock and sets `cost_per_unit = cost / quantity`. Owner edits or deletes are reversed correctly.
 - Owner and staff can add and view entries. Only the owner can edit or delete them. `entered_by` is filled in automatically and can't be faked.
 - Not built yet: Stock In screen.
+
+### Phase 2 — 2026-11-26 — Done
+- Stock In screen (`/stock-in`, in the top nav). The entry form sits at the top: material (active only), quantity (shows the unit), total paid (shows the price per unit as you type), supplier (suggests previous suppliers) and date (defaults to today, can't be in the future).
+- After saving, the form clears but keeps the date, so several deliveries can be entered quickly.
+- Recent deliveries table (latest 50): date, material, quantity, total, per unit, supplier and who entered it.
+- Owner only: Edit (loads the entry into the form) and Delete (asks for confirmation). Stock is adjusted by the existing triggers.
+- `StockInService` joins material and profile names in one request. `remove()` checks the deleted row count, because an RLS-blocked delete removes nothing without raising an error.
+- Moved the error-message helper to `services/supabase-errors.ts` (shared). Added `utils/date.ts` → `todayLocal()`, because `toISOString()` gives the UTC date, which is still the previous day in India until 5:30 am.
+- Known gaps: (1) staff see "—" under "Entered by" for other people's entries, because RLS only lets staff read their own profile; (2) editing an old delivery's cost doesn't update `raw_materials.cost_per_unit` (the trigger sets it on insert only).
 
 ## 8. Waste log
 

@@ -98,6 +98,15 @@ body {
   }
 }
 
+.btn-danger {
+  color: var(--danger);
+  border-color: var(--danger-bg);
+
+  &:hover:not(:disabled) {
+    background: var(--danger-bg);
+  }
+}
+
 .btn-small {
   padding: 4px 10px;
   font-size: 0.85rem;
@@ -147,6 +156,14 @@ body {
   border-radius: var(--radius);
   background: var(--danger-bg);
   color: var(--danger);
+}
+
+.success {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--ok-bg);
+  color: var(--ok);
 }
 
 /* Tables */
