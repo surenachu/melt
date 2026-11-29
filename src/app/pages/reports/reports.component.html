@@ -68,6 +68,16 @@
         <span>Sales come from the Daily Sales tab because no Petpooja order list is uploaded for this month. Those amounts
           may include GST, so profit can look too high, and there is no channel split. Upload the order list for exact figures.</span></p>
     }
+    @if (missingDays().length) {
+      <p class="note warn"><mat-icon>warning_amber</mat-icon>
+        <span>
+          No Petpooja orders for
+          @for (d of missingDays(); track d.date) {{{ $first ? '' : ', ' }}{{ d.date | date: 'd MMM' }}}
+          ({{ missingSales() | currency: 'INR' : 'symbol' : '1.0-0' }} on the Daily Sales tab). Those sales are
+          <strong>not</strong> in net sales or profit, but that spend is, so profit looks lower than it is.
+          Download the order list again up to the 1st of next month and upload it: orders already saved are skipped.
+        </span></p>
+    }
     @if (r.channels.length) {
       <p class="note"><mat-icon>info</mat-icon>
         <span>Profit is <strong>before</strong> Swiggy and Zomato commission (often 20–30% of their orders).
@@ -300,7 +310,13 @@
           </ng-container>
           <ng-container matColumnDef="orders">
             <th mat-header-cell *matHeaderCellDef class="num">Orders</th>
-            <td mat-cell *matCellDef="let d" class="num">{{ d.orders || '—' }}</td>
+            <td mat-cell *matCellDef="let d" class="num">
+              @if (d.notInTotals) {
+                <app-status-chip tone="warn" label="Not in totals" />
+              } @else {
+                {{ d.orders || '—' }}
+              }
+            </td>
           </ng-container>
           <ng-container matColumnDef="sales">
             <th mat-header-cell *matHeaderCellDef>Sales</th>

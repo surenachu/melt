@@ -86,9 +86,15 @@ export class ReportsComponent implements OnInit {
   readonly days = computed(() => {
     const d = this.report()?.days ?? [];
     const max = Math.max(0, ...d.map(x => Math.max(x.sales, x.purchases)));
+    const fromOrders = this.report()?.sales_source === 'orders';
     return d.map(x => ({ ...x, salesBar: bar(x.sales, max), buyBar: bar(x.purchases, max),
+                         notInTotals: fromOrders && x.source === 'daily_sales',
                          weekend: [0, 6].includes(new Date(x.date + 'T00:00').getDay()) }));
   });
+
+  /** Days missing from the order list (their sales aren't in the totals). */
+  readonly missingDays = computed(() => this.report()?.days_without_orders ?? []);
+  readonly missingSales = computed(() => this.missingDays().reduce((s, d) => s + d.sales, 0));
 
   readonly busiest = computed(() => {
     const h = [...(this.report()?.hours ?? [])].sort((a, b) => b.orders - a.orders).slice(0, 3);

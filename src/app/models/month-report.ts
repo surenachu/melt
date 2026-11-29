@@ -20,7 +20,10 @@ export interface MonthReport {
   payments: { payment_type: string; orders: number; gross: number }[];
   cancelled: { orders: number; value: number };
   hours: { hour: number; orders: number }[];
-  days: { date: string; sales: number; orders: number; purchases: number }[];
+  days: { date: string; sales: number; orders: number; purchases: number; source: 'orders' | 'daily_sales' | null }[];
+  // Days with Daily Sales but no orders, when sales come from orders: NOT in net_sales / profit.
+  // Missing (undefined) until migration 20261129000003 is run.
+  days_without_orders?: { date: string; sales: number }[];
   spend_by_category: { name: string; kind: 'Purchases' | 'Expenses' | 'Salaries'; total: number }[];
   suppliers: { supplier: string; bills: number; billed: number; paid: number }[];
   bill_checks: { date: string; supplier: string; bill_no: string; total_on_bill: number | null; lines_total: number;

@@ -112,6 +112,7 @@ What the Melt KNK Inventory app can do, how it got there, and what's next.
 ### Reports (owner only)
 - Pick a month. Headline numbers: net sales before GST (and incl. GST), total spend, **profit before Swiggy/Zomato commission** (red when it's a loss), food purchases ÷ net sales, orders and average bill.
 - Sales by channel (Dine In, Swiggy, Zomato, Pick Up) with discounts, busiest hours, share after midnight, cancelled orders.
+- A warning (and "Not in totals" rows in Day by day) when some days have Daily Sales but no Petpooja orders, e.g. an order list downloaded before the month's last trading day ended.
 - Where the money went (purchases by category, expenses by category, salaries), bill checks, price changes, suppliers (billed vs payments recorded), the top 15 things bought, and day by day sales vs purchases.
 
 ### Daily Sales
@@ -132,7 +133,7 @@ What the Melt KNK Inventory app can do, how it got there, and what's next.
 - **Menu & recipes, Petpooja upload, automatic consumption**: not wanted for now (owner prefers total food cost). Notes for later (modifiers, combos, inconsistent Petpooja names, order types) are in CLAUDE.md under "Food cost approach".
 
 ## Next
-- **Run the two 29 Nov migrations, in order**: `20261129000001_pantry_count_merge.sql`, then `20261129000002_monthly_upload.sql`. Then upload October's workbook and order list as the first real test.
+- **Run the two 29 Nov migrations, in order**: `20261129000001_pantry_count_merge.sql`, then `20261129000002_monthly_upload.sql`, then `20261129000003_report_days_without_orders.sql`. Then upload October's workbook and order list as the first real test.
 - Get from the shop: the order list re-downloaded up to 1 Nov, Petpooja's item-wise report, Swiggy/Zomato payout statements, the oil tin size, and the kitchen's real portion weights.
 - **Run the phase 2 migration** in Supabase (`20261127000001_phase2_daily_sales_food_cost.sql`) if it hasn't been run. Daily Sales and Food Cost need it.
 - Build phase 3: Dashboard, Reports, low-stock alerts.
