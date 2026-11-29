@@ -39,6 +39,37 @@
               </mat-select>
             </mat-form-field>
 
+            <mat-form-field>
+              <mat-label>Category</mat-label>
+              <mat-select formControlName="category">
+                <mat-option [value]="null">—</mat-option>
+                @for (c of categories; track c) {
+                  <mat-option [value]="c">{{ c }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>Bought as</mat-label>
+              <input matInput type="text" formControlName="pack_name" maxlength="20" placeholder="tin, pack, bottle…" />
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>Pack size</mat-label>
+              <input matInput type="number" min="0" step="0.001" formControlName="pack_size" />
+              <mat-hint>e.g. 2.27 for a 2.27 kg loaf</mat-hint>
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>Pack size unit</mat-label>
+              <mat-select formControlName="pack_unit">
+                <mat-option [value]="null">—</mat-option>
+                @for (u of units; track u) {
+                  <mat-option [value]="u">{{ u | unitLabel }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
             @if (editingId() !== null) {
               <mat-checkbox class="status-field" formControlName="is_active">Active</mat-checkbox>
             }

@@ -34,7 +34,9 @@ export class AppComponent {
     { path: '/stock-in', label: 'Stock In', icon: 'local_shipping' },
     { path: '/waste-log', label: 'Waste Log', icon: 'delete_sweep' },
     { path: '/daily-sales', label: 'Daily Sales', icon: 'point_of_sale' },
-    { path: '/food-cost', label: 'Food Cost', icon: 'pie_chart', ownerOnly: true }
+    { path: '/food-cost', label: 'Food Cost', icon: 'pie_chart', ownerOnly: true },
+    { path: '/upload', label: 'Upload', icon: 'upload_file', ownerOnly: true },
+    { path: '/reports', label: 'Reports', icon: 'insights', ownerOnly: true }
   ];
   // Tab tooltips are for desktop only: a device with a real mouse (hover +
   // precise pointer). Phones and tablets fake a hover on tap, which made the

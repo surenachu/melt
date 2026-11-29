@@ -19,7 +19,9 @@ What the Melt KNK Inventory app can do, how it got there, and what's next.
 | Stock count (in Pantry) | ✅ Built (migration to run) | Blind weekly count inside Pantry; stock resets to the count and differences are recorded |
 | Daily Sales | ✅ Built (migration to run) | Type in each day's Net Sales and bill count from Petpooja |
 | Food Cost | ✅ Built (migration to run) | Food cost % per week or month, per ingredient, with a 6-week trend |
-| Menu, recipes, Petpooja upload, auto consumption | ⏸ Parked | Dropped after talking to the owner (see the 27 Nov milestone) |
+| Monthly upload (workbook + Petpooja orders) | ✅ Built (migration to run) | Upload two Excel files a month; preview, checks, one-step import, undo |
+| Reports | ✅ Built (migration to run) | Sales vs spend, profit before commission, channels, bill checks, prices, suppliers, day by day |
+| Menu, recipes, automatic consumption | ⏸ Parked | Dropped after talking to the owner (see the 27 Nov milestone) |
 | Dashboard, Reports, Low-stock alerts | ⏳ Next | Build phase 3 |
 
 ---
@@ -54,6 +56,12 @@ What the Melt KNK Inventory app can do, how it got there, and what's next.
 - **Count** is a **blind count**: the expected number is hidden while counting, so staff type what they really see. Chicken, beef, buns and cheese are marked **Must count**. The result (expected vs counted) is shown after saving.
 - Why: once the Petpooja sales upload deducts stock automatically, Pantry becomes "the app's number vs the shelf's number", and the gap shows real losses.
 - Migration `20261129000001_pantry_count_merge.sql`: `must_count` on ingredients and the `latest_stock_counts` view.
+
+### 29 Nov 2026: Shop documents → monthly upload and Reports
+- The owner shared October's documents (supplier bills, the expense sheet, salaries, GST challan) plus Petpooja's Day End summary and order list. Every line of the owner's October expense sheet was checked against its bills, which found billing errors and purchases far above what sales explain (figures stay in the private, git-ignored analysis file).
+- Plan changed: each month the owner uploads **two files**: the **monthly workbook** (one Excel file, one tab per kind of record: Purchases, Bill Totals, Supplier Payments, Expenses, Salaries, Daily Sales + master lists) and **Petpooja's order list**. Bills come on paper from 14+ suppliers, so they are typed into the workbook, not imported from Petpooja.
+- Built: the **Upload** tab (preview with checks, then one-step import, undo per upload) and the **Reports** tab. Migration `20261129000002_monthly_upload.sql` adds the tables and functions.
+- Decisions: uploads never change Pantry stock; ingredient category and buying pack live in the Ingredients form only; oil tins are 1 L for now (to confirm).
 
 ---
 
@@ -95,6 +103,17 @@ What the Melt KNK Inventory app can do, how it got there, and what's next.
 - Count at **closing time**: Food Cost treats counts as end-of-day.
 - Known limitation: entries apply in the order they're saved, not by their date.
 
+### Upload (owner only)
+- Two cards: **Monthly workbook** and **Petpooja order list**. Picking a file reads it in the browser and shows what was found (month, bills, purchases, expenses, salaries; or orders, cancelled, sales by channel) and any problems. Errors (missing data, unknown category) must be fixed in the file; warnings (a paper bill that doesn't match its items, a list that stops before month-end) are shown but don't block.
+- Import saves the whole file in one step. A workbook can be imported once per month (undo it to replace it); orders already saved are skipped, so a longer re-download only adds new orders.
+- Customer names, phones and addresses in Petpooja's file are never saved.
+- Uploads history with **Undo** (removes everything that upload added; ingredients, suppliers and staff are kept) and a link to that month's report.
+
+### Reports (owner only)
+- Pick a month. Headline numbers: net sales before GST (and incl. GST), total spend, **profit before Swiggy/Zomato commission** (red when it's a loss), food purchases ÷ net sales, orders and average bill.
+- Sales by channel (Dine In, Swiggy, Zomato, Pick Up) with discounts, busiest hours, share after midnight, cancelled orders.
+- Where the money went (purchases by category, expenses by category, salaries), bill checks, price changes, suppliers (billed vs payments recorded), the top 15 things bought, and day by day sales vs purchases.
+
 ### Daily Sales
 - One entry per day: Net Sales (₹) and bill count from Petpooja's Day End Summary, with the average per bill shown.
 - Staff and owner can add; the owner can edit or delete.
@@ -113,6 +132,7 @@ What the Melt KNK Inventory app can do, how it got there, and what's next.
 - **Menu & recipes, Petpooja upload, automatic consumption**: not wanted for now (owner prefers total food cost). Notes for later (modifiers, combos, inconsistent Petpooja names, order types) are in CLAUDE.md under "Food cost approach".
 
 ## Next
-- **Run the 29 Nov migration** (`20261129000001_pantry_count_merge.sql`) for Last counted, Gap and Must count on Pantry.
+- **Run the two 29 Nov migrations, in order**: `20261129000001_pantry_count_merge.sql`, then `20261129000002_monthly_upload.sql`. Then upload October's workbook and order list as the first real test.
+- Get from the shop: the order list re-downloaded up to 1 Nov, Petpooja's item-wise report, Swiggy/Zomato payout statements, the oil tin size, and the kitchen's real portion weights.
 - **Run the phase 2 migration** in Supabase (`20261127000001_phase2_daily_sales_food_cost.sql`) if it hasn't been run. Daily Sales and Food Cost need it.
 - Build phase 3: Dashboard, Reports, low-stock alerts.

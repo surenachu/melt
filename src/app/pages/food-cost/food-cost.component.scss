@@ -43,68 +43,6 @@
   }
 }
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.stat {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 16px;
-
-  .stat-label {
-    font: var(--mat-sys-label-medium);
-    color: var(--muted);
-  }
-
-  .stat-value {
-    font: var(--mat-sys-headline-small);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .stat-note {
-    font-size: 0.85rem;
-  }
-
-  // The headline number: a brand-coloured edge.
-  &.highlight {
-    border-color: var(--brand-strong);
-
-    .stat-value {
-      color: var(--brand-strong);
-    }
-  }
-}
-
-.note {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin: 0 0 12px;
-  padding: 10px 16px;
-  border-radius: var(--radius);
-  background: var(--bg);
-  border: 1px solid var(--border);
-  font-size: 0.9rem;
-
-  mat-icon {
-    flex-shrink: 0;
-    font-size: 20px;
-    width: 20px;
-    height: 20px;
-  }
-
-  &.warn {
-    background: var(--warn-bg);
-    border-color: transparent;
-    color: var(--warn);
-  }
-}
-
 .count-date {
   display: block;
   font-size: 0.75rem;

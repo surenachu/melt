@@ -40,6 +40,16 @@ export const routes: Routes = [
     canActivate: [authGuard, ownerGuard],
     loadComponent: () => import('./pages/food-cost/food-cost.component').then(m => m.FoodCostComponent)
   },
+  {
+    path: 'upload',
+    canActivate: [authGuard, ownerGuard],
+    loadComponent: () => import('./pages/upload/upload.component').then(m => m.UploadComponent)
+  },
+  {
+    path: 'reports',
+    canActivate: [authGuard, ownerGuard],
+    loadComponent: () => import('./pages/reports/reports.component').then(m => m.ReportsComponent)
+  },
   // Old address, kept so saved links/bookmarks still work.
   { path: 'raw-materials', redirectTo: 'pantry' },
   // Stock Count is now the Count view inside Pantry (merged 2026-11-29).

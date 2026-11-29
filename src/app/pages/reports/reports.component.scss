@@ -1,0 +1,64 @@
+.month-field {
+  width: 200px;
+}
+
+// A loss shows the profit tile in red.
+.stat.loss {
+  border-color: var(--danger);
+
+  .stat-value {
+    color: var(--danger);
+  }
+}
+
+.facts {
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+}
+
+.negative {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+// Little horizontal bars next to a value (share, day by day). The bar's
+// width is a % of a fixed 120px track, so rows compare at a glance.
+.bar-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.track {
+  display: inline-block;
+  width: 120px;
+  flex-shrink: 0;
+}
+
+.bar {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--brand-strong);
+
+  &.buy {
+    background: var(--muted);
+  }
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+
+  .bar {
+    display: inline-block;
+    width: 16px;
+  }
+}
+
+.days .weekend {
+  font-weight: 600;
+}

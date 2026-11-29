@@ -1,0 +1,318 @@
+<section class="page">
+  <header class="page-header">
+    <h1>Reports</h1>
+    @if (months().length) {
+      <mat-form-field class="month-field">
+        <mat-label>Month</mat-label>
+        <mat-select [value]="month()" (selectionChange)="show($event.value)">
+          @for (m of months(); track m) {
+            <mat-option [value]="m">{{ m | date: 'MMMM y' }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+  </header>
+
+  @if (loading()) {
+    <mat-progress-bar class="page-progress" mode="indeterminate" />
+  } @else if (error()) {
+    <p class="alert">
+      {{ error() }}
+      @if (month()) {
+        <button mat-stroked-button type="button" (click)="show(month()!)">Retry</button>
+      }
+    </p>
+  } @else if (!report()) {
+    <p class="muted">No data yet. Upload the monthly workbook and Petpooja's order list on the <a routerLink="/upload">Upload</a> tab.</p>
+  } @else {
+    @let r = report()!;
+
+    <!-- Headline numbers -->
+    <div class="stats">
+      <mat-card appearance="outlined" class="stat">
+        <span class="stat-label">Net sales (before GST)</span>
+        <span class="stat-value">{{ r.net_sales | currency: 'INR' : 'symbol' : '1.0-0' }}</span>
+        @if (r.gross_sales !== null) {
+          <span class="muted stat-note">{{ r.gross_sales | currency: 'INR' : 'symbol' : '1.0-0' }} incl. GST</span>
+        }
+      </mat-card>
+      <mat-card appearance="outlined" class="stat">
+        <span class="stat-label">Total spend</span>
+        <span class="stat-value">{{ r.total_spend | currency: 'INR' : 'symbol' : '1.0-0' }}</span>
+        <span class="muted stat-note">bills, expenses, salaries</span>
+      </mat-card>
+      <mat-card appearance="outlined" class="stat highlight" [class.loss]="(r.profit_before_commission ?? 0) < 0">
+        <span class="stat-label">Profit before Swiggy/Zomato commission</span>
+        <span class="stat-value">{{ r.profit_before_commission !== null ? (r.profit_before_commission | currency: 'INR' : 'symbol' : '1.0-0') : '—' }}</span>
+        <span class="muted stat-note">net sales − spend (GST paid left out)</span>
+      </mat-card>
+      <mat-card appearance="outlined" class="stat">
+        <span class="stat-label">Food purchases ÷ net sales</span>
+        <span class="stat-value">{{ foodPct() !== null ? (foodPct() | percent: '1.1-1') : '—' }}</span>
+        <span class="muted stat-note">purchases, not usage</span>
+      </mat-card>
+      <mat-card appearance="outlined" class="stat">
+        <span class="stat-label">Orders</span>
+        <span class="stat-value">{{ r.orders | number }}</span>
+        @if (avgBill() !== null) {
+          <span class="muted stat-note">average bill {{ avgBill() | currency: 'INR' : 'symbol' : '1.0-0' }}</span>
+        }
+      </mat-card>
+    </div>
+
+    @if (r.sales_source === 'none') {
+      <p class="note warn"><mat-icon>warning_amber</mat-icon>
+        <span>No sales for this month yet, so profit can't be worked out. Upload Petpooja's order list.</span></p>
+    } @else if (r.sales_source === 'daily_sales') {
+      <p class="note"><mat-icon>info</mat-icon>
+        <span>Sales come from the Daily Sales tab (no Petpooja order list for this month), so there is no channel split.</span></p>
+    }
+    @if (r.channels.length) {
+      <p class="note"><mat-icon>info</mat-icon>
+        <span>Profit is <strong>before</strong> Swiggy and Zomato commission (often 20–30% of their orders).
+          Their payout statements would give the exact figure.</span></p>
+    }
+
+    <!-- Sales by channel -->
+    @if (channels().length) {
+      <h2 class="section-title">Sales by channel</h2>
+      <mat-card appearance="outlined" class="table-card">
+        <div class="table-wrap">
+          <table mat-table [dataSource]="channels()">
+            <ng-container matColumnDef="channel">
+              <th mat-header-cell *matHeaderCellDef>Channel</th>
+              <td mat-cell *matCellDef="let c">{{ c.channel }}</td>
+            </ng-container>
+            <ng-container matColumnDef="orders">
+              <th mat-header-cell *matHeaderCellDef class="num">Orders</th>
+              <td mat-cell *matCellDef="let c" class="num">{{ c.orders | number }}</td>
+            </ng-container>
+            <ng-container matColumnDef="gross">
+              <th mat-header-cell *matHeaderCellDef class="num">Sales incl. GST</th>
+              <td mat-cell *matCellDef="let c" class="num">{{ c.gross | currency: 'INR' : 'symbol' : '1.0-0' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="share">
+              <th mat-header-cell *matHeaderCellDef>Share</th>
+              <td mat-cell *matCellDef="let c"><span class="bar-cell"><span class="track"><span class="bar" [style.width.%]="c.bar"></span></span>{{ c.share | percent }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="avg">
+              <th mat-header-cell *matHeaderCellDef class="num">Avg bill</th>
+              <td mat-cell *matCellDef="let c" class="num">{{ c.avg | currency: 'INR' : 'symbol' : '1.0-0' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="discount">
+              <th mat-header-cell *matHeaderCellDef class="num">Discounts</th>
+              <td mat-cell *matCellDef="let c" class="num">{{ c.discount | currency: 'INR' : 'symbol' : '1.0-0' }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="channelColumns"></tr>
+            <tr mat-row *matRowDef="let c; columns: channelColumns"></tr>
+          </table>
+        </div>
+      </mat-card>
+      <p class="muted facts">
+        @if (busiest()) { Busiest hours: {{ busiest() }}. }
+        @if (lateNight() !== null) { {{ lateNight() | percent }} of orders come after midnight. }
+        @if (r.cancelled.orders > 0) { {{ r.cancelled.orders }} cancelled orders worth {{ r.cancelled.value | currency: 'INR' : 'symbol' : '1.0-0' }}. }
+      </p>
+    }
+
+    <!-- Where the money went -->
+    <h2 class="section-title">Where the money went</h2>
+    <mat-card appearance="outlined" class="table-card">
+      <div class="table-wrap">
+        <table mat-table [dataSource]="spend()">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Category</th>
+            <td mat-cell *matCellDef="let s">{{ s.name }}</td>
+            <td mat-footer-cell *matFooterCellDef>Total spend</td>
+          </ng-container>
+          <ng-container matColumnDef="kind">
+            <th mat-header-cell *matHeaderCellDef>From</th>
+            <td mat-cell *matCellDef="let s" class="muted">{{ s.kind }}</td>
+            <td mat-footer-cell *matFooterCellDef></td>
+          </ng-container>
+          <ng-container matColumnDef="total">
+            <th mat-header-cell *matHeaderCellDef class="num">Amount</th>
+            <td mat-cell *matCellDef="let s" class="num">{{ s.total | currency: 'INR' : 'symbol' : '1.0-0' }}</td>
+            <td mat-footer-cell *matFooterCellDef class="num">{{ r.total_spend | currency: 'INR' : 'symbol' : '1.0-0' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="share">
+            <th mat-header-cell *matHeaderCellDef>Share</th>
+            <td mat-cell *matCellDef="let s"><span class="bar-cell"><span class="track"><span class="bar" [style.width.%]="s.bar"></span></span>{{ s.share | percent }}</span></td>
+            <td mat-footer-cell *matFooterCellDef></td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="spendColumns"></tr>
+          <tr mat-row *matRowDef="let s; columns: spendColumns"></tr>
+          <tr mat-footer-row *matFooterRowDef="spendColumns"></tr>
+        </table>
+      </div>
+    </mat-card>
+
+    <!-- Bill checks -->
+    <h2 class="section-title">Bill checks</h2>
+    @if (r.bill_checks.length === 0) {
+      <p><app-status-chip tone="ok" icon="check" label="Every bill matches its items" /></p>
+    } @else {
+      <mat-card appearance="outlined" class="table-card">
+        <div class="table-wrap">
+          <table mat-table [dataSource]="r.bill_checks">
+            <ng-container matColumnDef="date">
+              <th mat-header-cell *matHeaderCellDef>Date</th>
+              <td mat-cell *matCellDef="let b">{{ b.date | date: 'd MMM' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="supplier">
+              <th mat-header-cell *matHeaderCellDef>Supplier</th>
+              <td mat-cell *matCellDef="let b">{{ b.supplier }}</td>
+            </ng-container>
+            <ng-container matColumnDef="bill">
+              <th mat-header-cell *matHeaderCellDef>Bill</th>
+              <td mat-cell *matCellDef="let b">{{ b.bill_no }}</td>
+            </ng-container>
+            <ng-container matColumnDef="onBill">
+              <th mat-header-cell *matHeaderCellDef class="num">On paper bill</th>
+              <td mat-cell *matCellDef="let b" class="num">
+                @if (b.total_on_bill === null) {
+                  <app-status-chip tone="warn" label="No bill" />
+                } @else {
+                  {{ b.total_on_bill | currency: 'INR' : 'symbol' : '1.0-0' }}
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="lines">
+              <th mat-header-cell *matHeaderCellDef class="num">Items add up to</th>
+              <td mat-cell *matCellDef="let b" class="num">{{ b.lines_total | currency: 'INR' : 'symbol' : '1.0-0' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="diff">
+              <th mat-header-cell *matHeaderCellDef class="num">Overcharged</th>
+              <td mat-cell *matCellDef="let b" class="num" [class.negative]="b.total_on_bill > b.lines_total">
+                {{ b.total_on_bill !== null ? (b.total_on_bill - b.lines_total | currency: 'INR' : 'symbol' : '1.0-0') : '—' }}
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="checkColumns"></tr>
+            <tr mat-row *matRowDef="let b; columns: checkColumns"></tr>
+          </table>
+        </div>
+      </mat-card>
+    }
+
+    <!-- Price changes -->
+    @if (prices().length) {
+      <h2 class="section-title">Price changes this month</h2>
+      <mat-card appearance="outlined" class="table-card">
+        <div class="table-wrap">
+          <table mat-table [dataSource]="prices()">
+            <ng-container matColumnDef="ingredient">
+              <th mat-header-cell *matHeaderCellDef>Ingredient</th>
+              <td mat-cell *matCellDef="let p">{{ p.ingredient }} <span class="muted">per {{ p.unitLabel }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="first">
+              <th mat-header-cell *matHeaderCellDef class="num">First</th>
+              <td mat-cell *matCellDef="let p" class="num">{{ p.first_rate | currency: 'INR' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="last">
+              <th mat-header-cell *matHeaderCellDef class="num">Last</th>
+              <td mat-cell *matCellDef="let p" class="num">{{ p.last_rate | currency: 'INR' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="range">
+              <th mat-header-cell *matHeaderCellDef class="num">Lowest – highest</th>
+              <td mat-cell *matCellDef="let p" class="num">{{ p.min_rate | number: '1.0-2' }} – {{ p.max_rate | number: '1.0-2' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="change">
+              <th mat-header-cell *matHeaderCellDef class="num">Change</th>
+              <td mat-cell *matCellDef="let p" class="num" [class.negative]="p.change > 0">
+                {{ p.change !== null ? (p.change > 0 ? '+' : '') + (p.change | percent: '1.0-1') : '—' }}
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="priceColumns"></tr>
+            <tr mat-row *matRowDef="let p; columns: priceColumns"></tr>
+          </table>
+        </div>
+      </mat-card>
+    }
+
+    <!-- Suppliers -->
+    @if (r.suppliers.length) {
+      <h2 class="section-title">Suppliers</h2>
+      <mat-card appearance="outlined" class="table-card">
+        <div class="table-wrap">
+          <table mat-table [dataSource]="r.suppliers">
+            <ng-container matColumnDef="supplier">
+              <th mat-header-cell *matHeaderCellDef>Supplier</th>
+              <td mat-cell *matCellDef="let s">{{ s.supplier }}</td>
+            </ng-container>
+            <ng-container matColumnDef="bills">
+              <th mat-header-cell *matHeaderCellDef class="num">Bills</th>
+              <td mat-cell *matCellDef="let s" class="num">{{ s.bills }}</td>
+            </ng-container>
+            <ng-container matColumnDef="billed">
+              <th mat-header-cell *matHeaderCellDef class="num">Billed</th>
+              <td mat-cell *matCellDef="let s" class="num">{{ s.billed | currency: 'INR' : 'symbol' : '1.0-0' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="paid">
+              <th mat-header-cell *matHeaderCellDef class="num">Payments recorded</th>
+              <td mat-cell *matCellDef="let s" class="num">{{ s.paid > 0 ? (s.paid | currency: 'INR' : 'symbol' : '1.0-0') : '—' }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="supplierColumns"></tr>
+            <tr mat-row *matRowDef="let s; columns: supplierColumns"></tr>
+          </table>
+        </div>
+      </mat-card>
+    }
+
+    <!-- What was bought -->
+    @if (usage().length) {
+      <h2 class="section-title">What was bought (top 15 by spend)</h2>
+      <mat-card appearance="outlined" class="table-card">
+        <div class="table-wrap">
+          <table mat-table [dataSource]="usage()">
+            <ng-container matColumnDef="ingredient">
+              <th mat-header-cell *matHeaderCellDef>Ingredient</th>
+              <td mat-cell *matCellDef="let u">{{ u.ingredient }}</td>
+            </ng-container>
+            <ng-container matColumnDef="category">
+              <th mat-header-cell *matHeaderCellDef>Category</th>
+              <td mat-cell *matCellDef="let u" class="muted">{{ u.category }}</td>
+            </ng-container>
+            <ng-container matColumnDef="qty">
+              <th mat-header-cell *matHeaderCellDef class="num">Quantity</th>
+              <td mat-cell *matCellDef="let u" class="num">{{ u.qty | number: '1.0-2' }} {{ u.unitText }}</td>
+            </ng-container>
+            <ng-container matColumnDef="spend">
+              <th mat-header-cell *matHeaderCellDef class="num">Spend</th>
+              <td mat-cell *matCellDef="let u" class="num">{{ u.spend | currency: 'INR' : 'symbol' : '1.0-0' }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="usageColumns"></tr>
+            <tr mat-row *matRowDef="let u; columns: usageColumns"></tr>
+          </table>
+        </div>
+      </mat-card>
+    }
+
+    <!-- Day by day -->
+    <h2 class="section-title">Day by day</h2>
+    <p class="muted legend"><span class="bar sales"></span> sales incl. GST <span class="bar buy"></span> purchases</p>
+    <mat-card appearance="outlined" class="table-card">
+      <div class="table-wrap">
+        <table mat-table [dataSource]="days()" class="days">
+          <ng-container matColumnDef="date">
+            <th mat-header-cell *matHeaderCellDef>Day</th>
+            <td mat-cell *matCellDef="let d" [class.weekend]="d.weekend">{{ d.date | date: 'EEE d' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="orders">
+            <th mat-header-cell *matHeaderCellDef class="num">Orders</th>
+            <td mat-cell *matCellDef="let d" class="num">{{ d.orders || '—' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="sales">
+            <th mat-header-cell *matHeaderCellDef>Sales</th>
+            <td mat-cell *matCellDef="let d"><span class="bar-cell"><span class="track"><span class="bar sales" [style.width.%]="d.salesBar"></span></span>{{ d.sales | currency: 'INR' : 'symbol' : '1.0-0' }}</span></td>
+          </ng-container>
+          <ng-container matColumnDef="purchases">
+            <th mat-header-cell *matHeaderCellDef>Purchases</th>
+            <td mat-cell *matCellDef="let d"><span class="bar-cell"><span class="track"><span class="bar buy" [style.width.%]="d.buyBar"></span></span>{{ d.purchases | currency: 'INR' : 'symbol' : '1.0-0' }}</span></td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="dayColumns"></tr>
+          <tr mat-row *matRowDef="let d; columns: dayColumns"></tr>
+        </table>
+      </div>
+    </mat-card>
+  }
+</section>

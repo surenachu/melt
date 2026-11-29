@@ -2,7 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { RawMaterialsService } from '../../services/raw-materials.service';
-import { RawMaterial, UNITS } from '../../models/raw-material';
+import { RawMaterial, INGREDIENT_CATEGORIES, UNITS } from '../../models/raw-material';
 import { UnitLabelPipe } from '../../pipes/unit-label.pipe';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatButtonModule } from '@angular/material/button';
@@ -51,6 +51,7 @@ export class IngredientsComponent implements OnInit {
   private readonly notify = inject(NotifyService);
   readonly isOwner = inject(AuthService).isOwner;
   readonly units = UNITS;
+  readonly categories = INGREDIENT_CATEGORIES;
 
   // Table columns; the Edit column only for the owner.
   readonly columns = computed(() => ['name', 'unit', 'status', ...(this.isOwner() ? ['actions'] : [])]);
@@ -70,7 +71,12 @@ export class IngredientsComponent implements OnInit {
   readonly form = inject(FormBuilder).nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(50)]],
     unit: ['kg' as RawMaterial['unit'], Validators.required],
-    is_active: [true] // shown on Edit only; new ingredients are active
+    is_active: [true], // shown on Edit only; new ingredients are active
+    // Form only, not table columns (decided 2026-11-29). Used by uploads and reports.
+    category: [null as string | null],
+    pack_name: [''], // how it is bought, e.g. tin
+    pack_size: [null as number | null, Validators.min(0)],
+    pack_unit: [null as string | null]
   });
 
   ngOnInit(): void {
@@ -91,14 +97,17 @@ export class IngredientsComponent implements OnInit {
 
   openAdd(): void {
     this.editingId.set(null);
-    this.form.reset({ name: '', unit: 'kg', is_active: true });
+    this.form.reset({ name: '', unit: 'kg', is_active: true, category: null, pack_name: '', pack_size: null, pack_unit: null });
     this.formError.set(null);
     this.formOpen.set(true);
   }
 
   openEdit(m: RawMaterial): void {
     this.editingId.set(m.id);
-    this.form.reset({ name: m.name, unit: m.unit, is_active: m.is_active });
+    this.form.reset({
+      name: m.name, unit: m.unit, is_active: m.is_active, category: m.category ?? null,
+      pack_name: m.pack_name ?? '', pack_size: m.pack_size ?? null, pack_unit: m.pack_unit ?? null
+    });
     this.formError.set(null);
     this.formOpen.set(true);
   }
@@ -117,17 +126,18 @@ export class IngredientsComponent implements OnInit {
     this.formError.set(null);
     const v = this.form.getRawValue();
     const name = v.name.trim();
+    const extra = { category: v.category, pack_name: v.pack_name.trim() || null, pack_size: v.pack_size, pack_unit: v.pack_unit };
     const byName = (a: RawMaterial, b: RawMaterial) => a.name.localeCompare(b.name);
 
     try {
       const id = this.editingId();
       if (id === null) {
         // is_active defaults to true in the database.
-        const created = await this.service.create({ name, unit: v.unit });
+        const created = await this.service.create({ name, unit: v.unit, ...extra });
         this.ingredients.update(list => [...list, created].sort(byName));
         this.notify.success(`${created.name} added.`);
       } else {
-        const updated = await this.service.update(id, { name, unit: v.unit, is_active: v.is_active });
+        const updated = await this.service.update(id, { name, unit: v.unit, is_active: v.is_active, ...extra });
         this.ingredients.update(list => list.map(m => (m.id === id ? updated : m)).sort(byName));
         this.notify.success(`${updated.name} updated.`);
       }

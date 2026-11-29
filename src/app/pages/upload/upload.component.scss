@@ -1,0 +1,86 @@
+// Two upload cards side by side on wide screens, stacked on phones.
+.uploads {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.pick {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.file-name {
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+}
+
+// What was found in the file: label / value pairs.
+.found {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  margin: 12px 0;
+  font-size: 0.9rem;
+
+  dt {
+    color: var(--muted);
+  }
+
+  dt.sub {
+    padding-left: 12px;
+  }
+
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.small {
+  font-size: 0.8rem;
+}
+
+.issues-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+
+.issues {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.85rem;
+
+  li {
+    margin: 4px 0;
+    color: var(--warn);
+  }
+
+  li.error {
+    color: var(--danger);
+  }
+
+  .where {
+    font-weight: 600;
+  }
+}
+
+.ok {
+  margin: 12px 0 0;
+}
+
+.file-cell {
+  max-width: 220px;
+  overflow-wrap: anywhere;
+}
+
+.counts {
+  max-width: 320px;
+  font-size: 0.85rem;
+}
