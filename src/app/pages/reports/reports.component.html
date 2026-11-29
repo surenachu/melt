@@ -30,7 +30,7 @@
     <!-- Headline numbers -->
     <div class="stats">
       <mat-card appearance="outlined" class="stat">
-        <span class="stat-label">Net sales (before GST)</span>
+        <span class="stat-label">{{ r.sales_source === 'orders' ? 'Net sales (before GST)' : 'Sales (Daily Sales tab)' }}</span>
         <span class="stat-value">{{ r.net_sales | currency: 'INR' : 'symbol' : '1.0-0' }}</span>
         @if (r.gross_sales !== null) {
           <span class="muted stat-note">{{ r.gross_sales | currency: 'INR' : 'symbol' : '1.0-0' }} incl. GST</span>
@@ -44,7 +44,7 @@
       <mat-card appearance="outlined" class="stat highlight" [class.loss]="(r.profit_before_commission ?? 0) < 0">
         <span class="stat-label">Profit before Swiggy/Zomato commission</span>
         <span class="stat-value">{{ r.profit_before_commission !== null ? (r.profit_before_commission | currency: 'INR' : 'symbol' : '1.0-0') : '—' }}</span>
-        <span class="muted stat-note">net sales − spend (GST paid left out)</span>
+        <span class="muted stat-note">sales − spend (GST paid left out)</span>
       </mat-card>
       <mat-card appearance="outlined" class="stat">
         <span class="stat-label">Food purchases ÷ net sales</span>
@@ -65,7 +65,8 @@
         <span>No sales for this month yet, so profit can't be worked out. Upload Petpooja's order list.</span></p>
     } @else if (r.sales_source === 'daily_sales') {
       <p class="note"><mat-icon>info</mat-icon>
-        <span>Sales come from the Daily Sales tab (no Petpooja order list for this month), so there is no channel split.</span></p>
+        <span>Sales come from the Daily Sales tab because no Petpooja order list is uploaded for this month. Those amounts
+          may include GST, so profit can look too high, and there is no channel split. Upload the order list for exact figures.</span></p>
     }
     @if (r.channels.length) {
       <p class="note"><mat-icon>info</mat-icon>

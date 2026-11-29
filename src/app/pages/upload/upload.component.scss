@@ -75,12 +75,18 @@
   margin: 12px 0 0;
 }
 
-.file-cell {
+// Long file names and "Added" summaries wrap, so the Report / Undo
+// buttons stay on screen (table cells don't wrap by default).
+.mat-mdc-cell.file-cell {
+  min-width: 160px;
   max-width: 220px;
+  white-space: normal;
   overflow-wrap: anywhere;
 }
 
-.counts {
+.mat-mdc-cell.counts {
+  min-width: 220px;
   max-width: 320px;
+  white-space: normal;
   font-size: 0.85rem;
 }
