@@ -1,23 +1,23 @@
-.summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 12px;
-  padding: 10px 16px;
-  border-radius: var(--radius);
-  font-size: 0.9rem;
-
-  &.warn {
-    background: var(--warn-bg);
-    color: var(--warn);
+// On hand | Count | History switch. On phones it takes the full width
+// under the title, with three equal parts.
+.view-switch {
+  .mat-button-toggle {
+    font-size: 0.85rem;
   }
-}
 
-.edit-error {
-  margin-bottom: 12px;
-}
+  mat-icon {
+    margin-right: 4px;
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    vertical-align: -4px;
+  }
 
-.negative {
-  color: var(--danger);
-  font-weight: 600;
+  @media (max-width: 599px) {
+    width: 100%;
+
+    .mat-button-toggle {
+      flex: 1;
+    }
+  }
 }

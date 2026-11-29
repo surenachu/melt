@@ -40,3 +40,7 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+# Shop documents from the franchise (bills, salaries, sales). Private: never commit.
+/src/app/asset/
+/samples/

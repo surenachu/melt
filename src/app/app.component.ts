@@ -33,7 +33,6 @@ export class AppComponent {
     { path: '/pantry', label: 'Pantry', icon: 'kitchen' },
     { path: '/stock-in', label: 'Stock In', icon: 'local_shipping' },
     { path: '/waste-log', label: 'Waste Log', icon: 'delete_sweep' },
-    { path: '/stock-count', label: 'Stock Count', icon: 'fact_check' },
     { path: '/daily-sales', label: 'Daily Sales', icon: 'point_of_sale' },
     { path: '/food-cost', label: 'Food Cost', icon: 'pie_chart', ownerOnly: true }
   ];

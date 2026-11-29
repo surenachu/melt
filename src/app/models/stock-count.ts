@@ -21,3 +21,10 @@ export interface StockCount {
 // What the count sheet sends for each counted ingredient. expected_quantity,
 // difference and entered_by are all filled in by the database.
 export type StockCountInput = Pick<StockCount, 'raw_material_id' | 'counted_quantity' | 'date'>;
+
+// One row of the view public.latest_stock_counts: an ingredient's most
+// recent count (used for "Last counted" and "Gap" on Pantry).
+export type LatestCount = Pick<
+  StockCount,
+  'raw_material_id' | 'date' | 'counted_quantity' | 'expected_quantity' | 'difference'
+>;

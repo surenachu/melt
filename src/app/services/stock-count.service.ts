@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { SupabaseService } from './supabase.service';
 import { toError } from './supabase-errors';
-import { StockCount, StockCountInput } from '../models/stock-count';
+import { LatestCount, StockCount, StockCountInput } from '../models/stock-count';
 
 const SELECT = '*, raw_materials(name, unit), profiles(full_name)';
 
@@ -22,6 +22,13 @@ export class StockCountService {
       .range(from, from + pageSize - 1);
     if (error) throw toError(error);
     return { rows: data as StockCount[], total: count ?? 0 };
+  }
+
+  /** Each ingredient's most recent count (view latest_stock_counts). */
+  async latest(): Promise<LatestCount[]> {
+    const { data, error } = await this.supabase.from('latest_stock_counts').select('*');
+    if (error) throw toError(error);
+    return data as LatestCount[];
   }
 
   /**

@@ -1,4 +1,4 @@
-// The count sheet: a card with its header, table and actions inside.
+// The count sheet (and the saved result): a card with header, table and actions.
 .sheet {
   overflow: hidden;
   margin-bottom: 8px;
@@ -8,7 +8,7 @@
     font: var(--mat-sys-title-large);
   }
 
-  // The sheet's table runs edge to edge inside the card, with lines above and below.
+  // The table runs edge to edge inside the card, with lines above and below.
   .table-wrap {
     border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
@@ -27,6 +27,7 @@
 .hint {
   margin: 4px 0 0;
   font-size: 0.85rem;
+  max-width: 60ch;
 }
 
 .date-field {
@@ -45,21 +46,16 @@
   padding: 0 16px 16px;
 }
 
-tr.filled td {
-  background: var(--bg);
+// Name with its "Must count" chip beside it (wraps under it on phones).
+.ingredient {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-// Difference: red = missing, green = extra.
-.diff {
-  font-weight: 600;
-
-  &.minus {
-    color: var(--danger);
-  }
-
-  &.plus {
-    color: var(--ok);
-  }
+tr.filled td {
+  background: var(--bg);
 }
 
 .filled-count {

@@ -204,6 +204,39 @@ body {
   color: var(--muted);
 }
 
+// Count difference (counted − expected): red = missing, green = extra.
+// Used on Pantry's On hand, Count and History views.
+.diff {
+  font-weight: 600;
+
+  &.minus {
+    color: var(--danger);
+  }
+
+  &.plus {
+    color: var(--ok);
+  }
+}
+
+// One-line notice above a table, with an icon (e.g. "2 ingredient(s) low").
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+
+  &.warn {
+    background: var(--warn-bg);
+    border-color: transparent;
+    color: var(--warn);
+  }
+}
+
 /* ---------------------------------------------------------------------
    Material building blocks (used on every screen)
    - Panels: <mat-card appearance="outlined">. Forms use mat-card-header /
@@ -397,7 +430,7 @@ table.mat-mdc-table {
   }
 }
 
-/* Centred table column (header and cells), e.g. Stock Count's Counted column. */
+/* Centred table column (header and cells), e.g. the Counted column on Pantry > Count. */
 table.mat-mdc-table .center {
   text-align: center;
 }

@@ -13,10 +13,10 @@ What the Melt KNK Inventory app can do, how it got there, and what's next.
 | Setup & hosting | ✅ Done | Angular 19 + Supabase, live on Vercel, auto-deploys on push |
 | Login & roles | ✅ Done | Email login; owner can do everything, staff can add entries only |
 | App look & navigation | ✅ Done | Melt-branded header, icon tab tray, light/dark theme, full Material design |
-| Ingredients & Pantry | ✅ Done | Master list of ingredients; live stock levels with low-stock alerts |
+| Ingredients & Pantry | ✅ Done | Master list of ingredients; Pantry shows expected stock, last count and gap, plus the weekly count |
 | Stock In | ✅ Done | Record deliveries and what was paid |
 | Waste Log | ✅ Done | Record wasted stock with a reason |
-| Stock Count | ✅ Done | Count the shelf; stock resets to the count and differences are recorded |
+| Stock count (in Pantry) | ✅ Built (migration to run) | Blind weekly count inside Pantry; stock resets to the count and differences are recorded |
 | Daily Sales | ✅ Built (migration to run) | Type in each day's Net Sales and bill count from Petpooja |
 | Food Cost | ✅ Built (migration to run) | Food cost % per week or month, per ingredient, with a 6-week trend |
 | Menu, recipes, Petpooja upload, auto consumption | ⏸ Parked | Dropped after talking to the owner (see the 27 Nov milestone) |
@@ -48,6 +48,13 @@ What the Melt KNK Inventory app can do, how it got there, and what's next.
 - The first download stays under the 750 kB budget: form, dialog and table code loads with each screen, and the profile menu loads when first opened.
 - **Light theme made subtle**: the black header and tray became white, and the orange-red buttons became soft peach with brown text (the developer picked it from a preview of six colour options). The dark theme is unchanged.
 
+### 29 Nov 2026: Pantry and Stock Count merged
+- The two tabs looked the same, so they became one **Pantry** tab with three views: **On hand | Count | History**. The Stock Count tab is gone; old links open the Count view.
+- **On hand** now shows Expected stock next to the **last count** (and its date) and the **gap** that count found, plus a "weekly count due" banner.
+- **Count** is a **blind count**: the expected number is hidden while counting, so staff type what they really see. Chicken, beef, buns and cheese are marked **Must count**. The result (expected vs counted) is shown after saving.
+- Why: once the Petpooja sales upload deducts stock automatically, Pantry becomes "the app's number vs the shelf's number", and the gap shows real losses.
+- Migration `20261129000001_pantry_count_merge.sql`: `must_count` on ingredients and the `latest_stock_counts` view.
+
 ---
 
 ## Features in detail
@@ -69,7 +76,7 @@ What the Melt KNK Inventory app can do, how it got there, and what's next.
 
 ### Ingredients & Pantry
 - **Ingredients**: name, unit (kg, pieces, slices, L) and Active / Inactive. Only the owner adds or edits. Inactive ingredients keep their history but disappear from Pantry and every dropdown.
-- **Pantry** (landing page): stock on hand, alert level, latest cost per unit and status (OK / Low / Negative). The owner sets each alert level right in the table.
+- **Pantry** (landing page), **On hand** view: expected stock, last counted amount and date, the gap that count found, alert level, latest cost per unit and status (OK / Low / Negative). The owner sets each alert level right in the table. A banner shows when the weekly count is due, with a "Count now" button.
 - New ingredients start at 0. First stock comes from Stock In or a Stock Count.
 
 ### Stock In
@@ -81,8 +88,9 @@ What the Melt KNK Inventory app can do, how it got there, and what's next.
 - Ingredient, quantity, reason (common reasons suggested, any text allowed) and date. Shows an estimated value.
 - Subtracts from stock. The owner can edit or delete.
 
-### Stock Count
-- A count sheet of every active ingredient: type what's on the shelf (blank = skip) and see the difference live. All counts save together.
+### Stock count (Pantry › Count and History)
+- A **blind** count sheet of every active ingredient: type what's on the shelf (blank = skip). The expected stock isn't shown while counting. Must-count ingredients come first, and saving without them asks for confirmation. All counts save together, then the result shows expected, counted and difference.
+- A banner says when the last count was and when the next is due (every 7 days).
 - A count **resets** stock to the counted amount and records expected vs counted. The owner can correct or delete a count.
 - Count at **closing time**: Food Cost treats counts as end-of-day.
 - Known limitation: entries apply in the order they're saved, not by their date.
@@ -105,5 +113,6 @@ What the Melt KNK Inventory app can do, how it got there, and what's next.
 - **Menu & recipes, Petpooja upload, automatic consumption**: not wanted for now (owner prefers total food cost). Notes for later (modifiers, combos, inconsistent Petpooja names, order types) are in CLAUDE.md under "Food cost approach".
 
 ## Next
+- **Run the 29 Nov migration** (`20261129000001_pantry_count_merge.sql`) for Last counted, Gap and Must count on Pantry.
 - **Run the phase 2 migration** in Supabase (`20261127000001_phase2_daily_sales_food_cost.sql`) if it hasn't been run. Daily Sales and Food Cost need it.
 - Build phase 3: Dashboard, Reports, low-stock alerts.

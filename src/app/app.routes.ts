@@ -1,4 +1,5 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { Router, Routes } from '@angular/router';
 import { authGuard, guestGuard, ownerGuard } from './guards/auth.guards';
 
 // Every screen is lazy-loaded (loadComponent): its code is downloaded only
@@ -30,11 +31,6 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/waste-log/waste-log.component').then(m => m.WasteLogComponent)
   },
   {
-    path: 'stock-count',
-    canActivate: [authGuard],
-    loadComponent: () => import('./pages/stock-count/stock-count.component').then(m => m.StockCountComponent)
-  },
-  {
     path: 'daily-sales',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/daily-sales/daily-sales.component').then(m => m.DailySalesComponent)
@@ -46,6 +42,11 @@ export const routes: Routes = [
   },
   // Old address, kept so saved links/bookmarks still work.
   { path: 'raw-materials', redirectTo: 'pantry' },
+  // Stock Count is now the Count view inside Pantry (merged 2026-11-29).
+  {
+    path: 'stock-count',
+    redirectTo: () => inject(Router).createUrlTree(['/pantry'], { queryParams: { view: 'count' } })
+  },
   // Pantry is the landing page until the Dashboard (build phase 3) exists.
   { path: '', redirectTo: 'pantry', pathMatch: 'full' },
   { path: '**', redirectTo: 'pantry' }

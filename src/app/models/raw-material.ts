@@ -27,11 +27,14 @@ export interface RawMaterial {
   low_stock_threshold: number;
   cost_per_unit: number;
   is_active: boolean;
+  // The weekly count must include this one (shown as "Must count").
+  // Set in SQL; see migration 20261129000001.
+  must_count: boolean;
   created_at: string;
 }
 
 // Ingredients tab: an ingredient is defined by its name and unit only.
-// New ingredients start with 0 stock; Stock In / Stock Count add stock.
+// New ingredients start with 0 stock; Stock In / a Pantry count add stock.
 export type NewRawMaterial = Pick<RawMaterial, 'name' | 'unit'>;
 
 // What the owner can change:

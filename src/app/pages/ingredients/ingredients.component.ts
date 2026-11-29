@@ -21,7 +21,7 @@ import { MATERIAL_FORM_PROVIDERS } from '../../utils/material-forms';
 
 // Ingredients = the master list of what the shop uses (Beef, Buns, ...):
 // name, unit and status. Stored in the raw_materials table. Every other
-// screen (Stock In, Waste, Stock Count, Recipes) picks from this list.
+// screen (Stock In, Waste, the Pantry count) picks from this list.
 // Inactive ingredients are kept (their history stays intact) but are
 // hidden from Pantry and from the entry screens' dropdowns.
 // Stock levels and alert levels live on the Pantry tab.

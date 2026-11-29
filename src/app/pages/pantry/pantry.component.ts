@@ -1,138 +1,51 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { CurrencyPipe } from '@angular/common';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AuthService } from '../../services/auth.service';
-import { RawMaterialsService } from '../../services/raw-materials.service';
-import { RawMaterial } from '../../models/raw-material';
-import { UnitLabelPipe } from '../../pipes/unit-label.pipe';
-import { QtyComponent } from '../../components/qty/qty.component';
-import { MatPaginatorModule } from '@angular/material/paginator';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
+import { Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { map } from 'rxjs';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatCardModule } from '@angular/material/card';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatTableModule } from '@angular/material/table';
-import { StatusChipComponent } from '../../components/status-chip/status-chip.component';
-import { NotifyService } from '../../services/notify.service';
-import { PAGE_SIZE_OPTIONS, clientPager } from '../../utils/pagination';
-import { MATERIAL_FORM_PROVIDERS } from '../../utils/material-forms';
+import { OnHandComponent } from './on-hand/on-hand.component';
+import { CountSheetComponent } from './count-sheet/count-sheet.component';
+import { CountHistoryComponent } from './count-history/count-history.component';
 
-type StockStatus = 'negative' | 'low' | 'ok';
+export type PantryView = 'on-hand' | 'count' | 'history';
+const VIEWS: PantryView[] = ['on-hand', 'count', 'history'];
 
-// Pantry = what is on hand right now. Stock itself is read-only here: it
-// changes only through Stock In, Waste Log and Stock Count.
-// The owner can set each ingredient's low-stock alert level here.
+// Pantry: the app's number vs the shelf's number, in one tab.
+//   On hand  what the app expects (deliveries − waste since the last count),
+//            with the last count and the gap it found
+//   Count    the blind weekly count of the shelf
+//   History  every saved count (owner can correct or delete)
+// The view is kept in the address (?view=count) so it survives a refresh
+// and old /stock-count links can open it.
 @Component({
   selector: 'app-pantry',
-  imports: [
-    CurrencyPipe,
-    ReactiveFormsModule,
-    UnitLabelPipe,
-    MatPaginatorModule,
-    MatButtonModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatInputModule,
-    MatCardModule,
-    MatProgressBarModule,
-    MatTableModule,
-    StatusChipComponent,
-    QtyComponent
-  ],
+  imports: [MatButtonToggleModule, MatIconModule, OnHandComponent, CountSheetComponent, CountHistoryComponent],
   templateUrl: './pantry.component.html',
-  styleUrl: './pantry.component.scss',
-  providers: [MATERIAL_FORM_PROVIDERS]
+  styleUrl: './pantry.component.scss'
 })
-export class PantryComponent implements OnInit {
-  private readonly service = inject(RawMaterialsService);
-  private readonly notify = inject(NotifyService);
-  readonly isOwner = inject(AuthService).isOwner;
+export class PantryComponent {
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
-  // Table columns; the "Edit alert" column only for the owner.
-  readonly columns = computed(() => [
-    'name',
-    'onHand',
-    'alertAt',
-    'cost',
-    'status',
-    ...(this.isOwner() ? ['actions'] : [])
-  ]);
+  readonly views = [
+    { value: 'on-hand', label: 'On hand', icon: 'inventory_2' },
+    { value: 'count', label: 'Count', icon: 'fact_check' },
+    { value: 'history', label: 'History', icon: 'history' }
+  ] as const;
 
-  readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
-  private readonly ingredients = signal<RawMaterial[]>([]);
+  private readonly viewParam = toSignal(this.route.queryParamMap.pipe(map(p => p.get('view'))));
+  readonly view = computed<PantryView>(() => {
+    const v = this.viewParam() as PantryView;
+    return VIEWS.includes(v) ? v : 'on-hand';
+  });
 
-  // Active ingredients only, each with its stock status worked out once
-  // here (not in the template).
-  readonly rows = computed(() =>
-    this.ingredients()
-      .filter(m => m.is_active)
-      .map(m => ({ ...m, status: statusOf(m) }))
-  );
-
-  readonly lowCount = computed(() => this.rows().filter(r => r.status !== 'ok').length);
-
-  readonly pager = clientPager(this.rows);
-  readonly pageSizeOptions = PAGE_SIZE_OPTIONS;
-
-  // Inline editing of the alert level (owner only; RLS enforces it too).
-  readonly editingId = signal<number | null>(null);
-  readonly saving = signal(false);
-  readonly editError = signal<string | null>(null);
-  readonly alertControl = new FormControl<number | null>(null, [Validators.required, Validators.min(0)]);
-
-  ngOnInit(): void {
-    this.load();
+  show(view: PantryView): void {
+    // replaceUrl: switching views doesn't fill the browser's Back history.
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { view: view === 'on-hand' ? null : view },
+      replaceUrl: true
+    });
   }
-
-  async load(): Promise<void> {
-    this.loading.set(true);
-    this.error.set(null);
-    try {
-      this.ingredients.set(await this.service.list());
-    } catch (e) {
-      this.error.set((e as Error).message);
-    } finally {
-      this.loading.set(false);
-    }
-  }
-
-  startEdit(m: RawMaterial): void {
-    this.editingId.set(m.id);
-    this.alertControl.reset(m.low_stock_threshold);
-    this.editError.set(null);
-  }
-
-  cancelEdit(): void {
-    this.editingId.set(null);
-    this.editError.set(null);
-  }
-
-  async saveAlert(id: number): Promise<void> {
-    if (this.alertControl.invalid) {
-      this.alertControl.markAsTouched();
-      return;
-    }
-
-    this.saving.set(true);
-    this.editError.set(null);
-    try {
-      const updated = await this.service.update(id, { low_stock_threshold: this.alertControl.value! });
-      this.ingredients.update(list => list.map(m => (m.id === id ? updated : m)));
-      this.editingId.set(null);
-      this.notify.success(`Alert level for ${updated.name} saved.`);
-    } catch (e) {
-      this.editError.set((e as Error).message);
-    } finally {
-      this.saving.set(false);
-    }
-  }
-}
-
-function statusOf(m: RawMaterial): StockStatus {
-  if (m.current_stock < 0) return 'negative';
-  if (m.low_stock_threshold > 0 && m.current_stock <= m.low_stock_threshold) return 'low';
-  return 'ok';
 }
