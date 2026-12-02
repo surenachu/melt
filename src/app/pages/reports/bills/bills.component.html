@@ -1,0 +1,60 @@
+@if (loading()) {
+  <mat-progress-bar class="page-progress" mode="indeterminate" />
+} @else if (error()) {
+  <p class="alert">{{ error() }} <button mat-stroked-button type="button" (click)="load(month())">Retry</button></p>
+} @else {
+  <div class="filters">
+    <mat-form-field class="search">
+      <mat-label>Search</mat-label>
+      <input matInput [value]="search()" (input)="search.set($any($event.target).value)" placeholder="Supplier, bill no., item…" />
+      <mat-icon matIconSuffix>search</mat-icon>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Heading</mat-label>
+      <mat-select [value]="head()" (selectionChange)="head.set($event.value)">
+        <mat-option [value]="null">All headings</mat-option>
+        @for (h of heads(); track h) {
+          <mat-option [value]="h">{{ h }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Type</mat-label>
+      <mat-select [value]="kind()" (selectionChange)="kind.set($event.value)">
+        <mat-option [value]="null">All</mat-option>
+        <mat-option value="Purchase">Purchases</mat-option>
+        <mat-option value="Expense">Expenses</mat-option>
+        <mat-option value="Salary">Salaries</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Bill status</mat-label>
+      <mat-select [value]="status()" (selectionChange)="status.set($event.value)">
+        <mat-option [value]="null">All</mat-option>
+        <mat-option value="Matches">Matches</mat-option>
+        <mat-option value="Needs review">Needs review</mat-option>
+        <mat-option value="No bill">No bill</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <button mat-button type="button" (click)="clear()">Clear</button>
+  </div>
+  <p class="muted small">
+    {{ rows().length }} entries · total
+    <strong>{{ total() | currency: 'INR' : 'symbol' : '1.0-2' }}</strong>
+  </p>
+  @if (rows().length === 0) {
+    <p class="muted">No entries match.</p>
+  } @else {
+    <app-transactions-table [rows]="pager.page()" [showHead]="true" [showFooter]="false" />
+    <mat-paginator
+      class="floating-paginator"
+      [length]="pager.length()"
+      [pageIndex]="pager.pageIndex()"
+      [pageSize]="pager.pageSize()"
+      [pageSizeOptions]="pageSizeOptions"
+      [showFirstLastButtons]="true"
+      (page)="pager.onPage($event)"
+      aria-label="Bills pages"
+    />
+  }
+}

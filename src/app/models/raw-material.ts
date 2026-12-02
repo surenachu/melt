@@ -37,6 +37,8 @@ export interface RawMaterial {
   is_active: boolean;
   // Set by the monthly workbook import (migration 20261129000002); null for older ingredients.
   category?: string | null;
+  // Heading its purchases are reported under (Chicken, Beef, Groceries ...); migration 20261202000001.
+  report_head?: string | null;
   pack_name?: string | null;
   pack_size?: number | null;
   pack_unit?: string | null;
@@ -49,7 +51,7 @@ export interface RawMaterial {
 // Ingredients tab: an ingredient is defined by its name and unit only.
 // New ingredients start with 0 stock; Stock In / a Pantry count add stock.
 export type NewRawMaterial = Pick<RawMaterial, 'name' | 'unit'> &
-  Partial<Pick<RawMaterial, 'category' | 'pack_name' | 'pack_size' | 'pack_unit'>>;
+  Partial<Pick<RawMaterial, 'category' | 'pack_name' | 'pack_size' | 'pack_unit' | 'report_head'>>;
 
 // What the owner can change:
 //   Ingredients tab -> name, unit, is_active (status)
@@ -57,5 +59,5 @@ export type NewRawMaterial = Pick<RawMaterial, 'name' | 'unit'> &
 // current_stock and cost_per_unit are never sent: database triggers keep
 // them up to date.
 export type RawMaterialUpdate = Partial<
-  Pick<RawMaterial, 'name' | 'unit' | 'is_active' | 'low_stock_threshold' | 'category' | 'pack_name' | 'pack_size' | 'pack_unit'>
+  Pick<RawMaterial, 'name' | 'unit' | 'is_active' | 'low_stock_threshold' | 'category' | 'pack_name' | 'pack_size' | 'pack_unit' | 'report_head'>
 >;

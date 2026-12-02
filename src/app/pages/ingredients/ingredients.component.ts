@@ -1,3 +1,4 @@
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
@@ -11,6 +12,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatCardModule } from '@angular/material/card';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
@@ -37,6 +39,7 @@ import { MATERIAL_FORM_PROVIDERS } from '../../utils/material-forms';
     MatIconModule,
     MatInputModule,
     MatSelectModule,
+    MatAutocompleteModule,
     MatCardModule,
     MatProgressBarModule,
     MatTableModule,
@@ -52,6 +55,12 @@ export class IngredientsComponent implements OnInit {
   readonly isOwner = inject(AuthService).isOwner;
   readonly units = UNITS;
   readonly categories = INGREDIENT_CATEGORIES;
+  /** Report headings already in use, suggested while typing (filtered by what's typed). */
+  readonly headSuggestions = computed(() => {
+    const typed = (this.headTyped() ?? '').trim().toLowerCase();
+    const all = [...new Set(this.ingredients().map(m => m.report_head).filter((h): h is string => !!h))].sort();
+    return typed ? all.filter(h => h.toLowerCase().includes(typed)) : all;
+  });
 
   // Table columns; the Edit column only for the owner.
   readonly columns = computed(() => ['name', 'unit', 'status', ...(this.isOwner() ? ['actions'] : [])]);
@@ -74,10 +83,13 @@ export class IngredientsComponent implements OnInit {
     is_active: [true], // shown on Edit only; new ingredients are active
     // Form only, not table columns (decided 2026-11-29). Used by uploads and reports.
     category: [null as string | null],
+    report_head: [''], // heading in Reports (Chicken, Beef, Groceries ...); empty = use the category
     pack_name: [''], // how it is bought, e.g. tin
     pack_size: [null as number | null, Validators.min(0)],
     pack_unit: [null as string | null]
   });
+
+  private readonly headTyped = toSignal(this.form.controls.report_head.valueChanges, { initialValue: '' });
 
   ngOnInit(): void {
     this.load();
@@ -97,7 +109,7 @@ export class IngredientsComponent implements OnInit {
 
   openAdd(): void {
     this.editingId.set(null);
-    this.form.reset({ name: '', unit: 'kg', is_active: true, category: null, pack_name: '', pack_size: null, pack_unit: null });
+    this.form.reset({ name: '', unit: 'kg', is_active: true, category: null, report_head: '', pack_name: '', pack_size: null, pack_unit: null });
     this.formError.set(null);
     this.formOpen.set(true);
   }
@@ -105,7 +117,7 @@ export class IngredientsComponent implements OnInit {
   openEdit(m: RawMaterial): void {
     this.editingId.set(m.id);
     this.form.reset({
-      name: m.name, unit: m.unit, is_active: m.is_active, category: m.category ?? null,
+      name: m.name, unit: m.unit, is_active: m.is_active, category: m.category ?? null, report_head: m.report_head ?? '',
       pack_name: m.pack_name ?? '', pack_size: m.pack_size ?? null, pack_unit: m.pack_unit ?? null
     });
     this.formError.set(null);
@@ -126,7 +138,7 @@ export class IngredientsComponent implements OnInit {
     this.formError.set(null);
     const v = this.form.getRawValue();
     const name = v.name.trim();
-    const extra = { category: v.category, pack_name: v.pack_name.trim() || null, pack_size: v.pack_size, pack_unit: v.pack_unit };
+    const extra = { category: v.category, report_head: v.report_head.trim() || null, pack_name: v.pack_name.trim() || null, pack_size: v.pack_size, pack_unit: v.pack_unit };
     const byName = (a: RawMaterial, b: RawMaterial) => a.name.localeCompare(b.name);
 
     try {

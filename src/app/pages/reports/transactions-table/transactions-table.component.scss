@@ -1,0 +1,10 @@
+// Long descriptions and notes wrap (table cells don't wrap by default).
+.mat-mdc-cell.wrap {
+  min-width: 160px;
+  max-width: 280px;
+  white-space: normal;
+}
+
+.small {
+  font-size: 0.8rem;
+}

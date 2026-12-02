@@ -1,0 +1,101 @@
+@let r = report();
+
+@if (!hasOrders()) {
+  <p class="note warn"><mat-icon>warning_amber</mat-icon>
+    <span>Data not imported: no Petpooja order list for this month, so order counts by channel aren't known.
+      Upload the order list on the Upload tab.</span></p>
+} @else {
+  <h2 class="section-title first">Orders by channel</h2>
+  <mat-card appearance="outlined" class="table-card">
+    <div class="table-wrap">
+      <table mat-table [dataSource]="channels()">
+        <ng-container matColumnDef="channel">
+          <th mat-header-cell *matHeaderCellDef>Channel</th>
+          <td mat-cell *matCellDef="let c">{{ c.channel }}</td>
+          <td mat-footer-cell *matFooterCellDef>Total</td>
+        </ng-container>
+        <ng-container matColumnDef="orders">
+          <th mat-header-cell *matHeaderCellDef class="num">Orders</th>
+          <td mat-cell *matCellDef="let c" class="num">{{ c.orders | number }}</td>
+          <td mat-footer-cell *matFooterCellDef class="num">{{ totals().orders | number }}</td>
+        </ng-container>
+        <ng-container matColumnDef="gross">
+          <th mat-header-cell *matHeaderCellDef class="num">Sales incl. GST</th>
+          <td mat-cell *matCellDef="let c" class="num">{{ c.gross | currency: 'INR' : 'symbol' : '1.0-0' }}</td>
+          <td mat-footer-cell *matFooterCellDef class="num">{{ totals().gross | currency: 'INR' : 'symbol' : '1.0-0' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="share">
+          <th mat-header-cell *matHeaderCellDef>Share</th>
+          <td mat-cell *matCellDef="let c"><span class="bar-cell"><span class="track"><span class="bar" [style.width.%]="c.bar"></span></span>{{ c.share | percent }}</span></td>
+          <td mat-footer-cell *matFooterCellDef></td>
+        </ng-container>
+        <ng-container matColumnDef="avg">
+          <th mat-header-cell *matHeaderCellDef class="num">Avg bill</th>
+          <td mat-cell *matCellDef="let c" class="num">{{ c.avg !== null ? (c.avg | currency: 'INR' : 'symbol' : '1.0-0') : '—' }}</td>
+          <td mat-footer-cell *matFooterCellDef class="num">{{ totals().avg !== null ? (totals().avg | currency: 'INR' : 'symbol' : '1.0-0') : '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="discount">
+          <th mat-header-cell *matHeaderCellDef class="num">Discounts</th>
+          <td mat-cell *matCellDef="let c" class="num">{{ c.discount | currency: 'INR' : 'symbol' : '1.0-0' }}</td>
+          <td mat-footer-cell *matFooterCellDef class="num">{{ totals().discount | currency: 'INR' : 'symbol' : '1.0-0' }}</td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="channelColumns"></tr>
+        <tr mat-row *matRowDef="let c; columns: channelColumns"></tr>
+        <tr mat-footer-row *matFooterRowDef="channelColumns"></tr>
+      </table>
+    </div>
+  </mat-card>
+  <p class="muted facts">
+    Cancelled orders are left out.
+    @if (busiest()) { Busiest hours: {{ busiest() }}. }
+    @if (r.cancelled.orders > 0) { {{ r.cancelled.orders }} cancelled orders worth {{ r.cancelled.value | currency: 'INR' : 'symbol' : '1.0-0' }}. }
+  </p>
+}
+
+<h2 class="section-title">Day by day</h2>
+@if (hasOrders() && !r.channel_days) {
+  <p class="note warn"><mat-icon>warning_amber</mat-icon>
+    <span>Run migration <strong>20261202000001_reports_phase1.sql</strong> in Supabase to split each day by channel.</span></p>
+}
+<mat-card appearance="outlined" class="table-card">
+  <div class="table-wrap">
+    <table mat-table [dataSource]="days()" class="days">
+      <ng-container matColumnDef="date">
+        <th mat-header-cell *matHeaderCellDef>Day</th>
+        <td mat-cell *matCellDef="let d" [class.weekend]="d.weekend">{{ d.date | date: 'EEE d' }}</td>
+      </ng-container>
+      @for (name of channelNames(); track name; let i = $index) {
+        <ng-container [matColumnDef]="'c' + i">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ name }}</th>
+          <td mat-cell *matCellDef="let d" class="num">
+            @if (!d.noOrders && hasOrders()) {
+              {{ d.perChannel[i] | number }}
+            }
+          </td>
+        </ng-container>
+      }
+      <ng-container matColumnDef="total">
+        <th mat-header-cell *matHeaderCellDef class="num">Total orders</th>
+        <td mat-cell *matCellDef="let d" class="num">
+          @if (!hasOrders()) {
+            <span class="muted">—</span>
+          } @else if (d.noOrders) {
+            <app-status-chip tone="warn" label="Data not imported" />
+          } @else {
+            <strong>{{ d.orders | number }}</strong>
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="sales">
+        <th mat-header-cell *matHeaderCellDef>Sales incl. GST</th>
+        <td mat-cell *matCellDef="let d"><span class="bar-cell"><span class="track"><span class="bar sales" [style.width.%]="d.salesBar"></span></span>{{ d.sales | currency: 'INR' : 'symbol' : '1.0-0' }}</span></td>
+      </ng-container>
+      <ng-container matColumnDef="purchases">
+        <th mat-header-cell *matHeaderCellDef>Purchases</th>
+        <td mat-cell *matCellDef="let d"><span class="bar-cell"><span class="track"><span class="bar buy" [style.width.%]="d.buyBar"></span></span>{{ d.purchases | currency: 'INR' : 'symbol' : '1.0-0' }}</span></td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="dayColumns()"></tr>
+      <tr mat-row *matRowDef="let d; columns: dayColumns()"></tr>
+    </table>
+  </div>
+</mat-card>

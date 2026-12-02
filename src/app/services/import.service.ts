@@ -4,6 +4,7 @@ import { toError } from './supabase-errors';
 import { SheetRows } from '../import/excel-cells';
 import { OrdersPayload, WorkbookPayload } from '../import/import-types';
 import { ImportRecord } from '../models/import-record';
+import { ReportService } from './report.service';
 
 /** Excel files bigger than this are refused before reading (the October workbook is 0.2 MB). */
 const MAX_FILE_MB = 20;
@@ -14,6 +15,7 @@ const MAX_FILE_MB = 20;
 @Injectable({ providedIn: 'root' })
 export class ImportService {
   private readonly supabase = inject(SupabaseService).client;
+  private readonly reports = inject(ReportService);
 
   /** Reads every tab of an .xlsx file into rows of cell values. */
   async readExcel(file: File): Promise<SheetRows> {
@@ -40,12 +42,14 @@ export class ImportService {
 
   async importWorkbook(payload: WorkbookPayload): Promise<Record<string, number>> {
     const { data, error } = await this.supabase.rpc('import_workbook', { p_payload: payload });
+    this.reports.clearCache();
     if (error) throw toError(error);
     return data as Record<string, number>;
   }
 
   async importOrders(payload: OrdersPayload): Promise<Record<string, number>> {
     const { data, error } = await this.supabase.rpc('import_orders', { p_payload: payload });
+    this.reports.clearCache();
     if (error) throw toError(error);
     return data as Record<string, number>;
   }
@@ -62,6 +66,7 @@ export class ImportService {
   /** Removes the upload and every row it added (master lists are kept). */
   async undo(id: number): Promise<void> {
     const { error } = await this.supabase.rpc('undo_import', { p_import_id: id });
+    this.reports.clearCache();
     if (error) throw toError(error);
   }
 }

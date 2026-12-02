@@ -20,7 +20,7 @@ What the Melt KNK Inventory app can do, how it got there, and what's next.
 | Daily Sales | ✅ Built (migration to run) | Type in each day's Net Sales and bill count from Petpooja |
 | Food Cost | ✅ Built (migration to run) | Food cost % per week or month, per ingredient, with a 6-week trend |
 | Monthly upload (workbook + Petpooja orders) | ✅ Built (migration to run) | Upload two Excel files a month; preview, checks, one-step import, undo |
-| Reports | ✅ Built (migration to run) | Sales vs spend, profit before commission, channels, bill checks, prices, suppliers, day by day |
+| Reports | ✅ Phase 1 built (migration to run) | Overview, Expenses (click a heading → its bills), Orders by channel and day, Compare any two months, Bills register |
 | Menu, recipes, automatic consumption | ⏸ Parked | Dropped after talking to the owner (see the 27 Nov milestone) |
 | Dashboard, Reports, Low-stock alerts | ⏳ Next | Build phase 3 |
 
@@ -62,6 +62,13 @@ What the Melt KNK Inventory app can do, how it got there, and what's next.
 - Plan changed: each month the owner uploads **two files**: the **monthly workbook** (one Excel file, one tab per kind of record: Purchases, Bill Totals, Supplier Payments, Expenses, Salaries, Daily Sales + master lists) and **Petpooja's order list**. Bills come on paper from 14+ suppliers, so they are typed into the workbook, not imported from Petpooja.
 - Built: the **Upload** tab (preview with checks, then one-step import, undo per upload) and the **Reports** tab. Migration `20261129000002_monthly_upload.sql` adds the tables and functions.
 - Decisions: uploads never change Pantry stock; ingredient category and buying pack live in the Ingredients form only; oil tins are 1 L for now (to confirm).
+
+### 2 Dec 2026: Reports phase 1 (owner's requirements document)
+- The owner asked for two jobs: **view one month's records** and **compare two months**. Reports became one tab with five views: Overview, Expenses, Orders, Compare, Bills.
+- New **report headings** for purchases (Chicken, Beef, Buns, Groceries, Packaging…), set per ingredient and editable by the owner, so totals match how the owner reads the books. Every heading can be opened to show the exact entries behind it.
+- Missing data shows as "Not imported", never as ₹0.
+- Demo September and November files (made-up, marked DEMO) were made for testing Compare; remove them with Undo before real data for those months.
+- Migration `20261202000001_reports_phase1.sql`. Phase 2 (supplier comparison, exports, more filters) and phase 3 (bill attachments, change history, month closing) are next.
 
 ---
 
@@ -110,10 +117,12 @@ What the Melt KNK Inventory app can do, how it got there, and what's next.
 - Uploads history with **Undo** (removes everything that upload added; ingredients, suppliers and staff are kept) and a link to that month's report.
 
 ### Reports (owner only)
-- Pick a month. Headline numbers: net sales before GST (and incl. GST), total spend, **profit before Swiggy/Zomato commission** (red when it's a loss), food purchases ÷ net sales, orders and average bill.
-- Sales by channel (Dine In, Swiggy, Zomato, Pick Up) with discounts, busiest hours, share after midnight, cancelled orders.
-- A warning (and "Not in totals" rows in Day by day) when some days have Daily Sales but no Petpooja orders, e.g. an order list downloaded before the month's last trading day ended.
-- Where the money went (purchases by category, expenses by category, salaries), bill checks, price changes, suppliers (billed vs payments recorded), the top 15 things bought, and day by day sales vs purchases.
+- One tab, five views; the month (or months) and view stay in the address.
+- **Overview**: headline numbers (net sales before/incl. GST, total spend, profit before Swiggy/Zomato commission, food purchases ÷ net sales, orders and average bill), warnings (no orders for some days, profit before commission), sales by channel, the six biggest spend headings, bill checks and price changes.
+- **Expenses**: every heading with amount, share, number of bills/entries, suppliers and bill status (all recorded / without bill / needs review). Click a heading for its entries: date, supplier, bill no., item, quantity, amount, payment, bill status, notes and source file, with a check that they add up to the heading total. Also suppliers (billed vs payments recorded) and the top 15 things bought.
+- **Orders**: Dine In, Swiggy, Zomato and Pick Up with orders, sales, share, average bill and discounts, plus a Total row; then each day split by channel, with sales and purchases. Days without an order list say "Data not imported".
+- **Compare**: pick Month A and Month B (swap button). Summary (net sales, spend, profit, orders, average bill), spend by heading (sort by biggest spend, increase or decrease; "New in …" when a heading wasn't there before), orders and sales per channel with totals, and purchase spend per order (an indicator, not food cost). Click a heading to see its entries in both months. Nothing is saved.
+- **Bills**: every purchase line, expense and salary of the month, with search, heading, type and bill-status filters and the total of what's shown.
 
 ### Daily Sales
 - One entry per day: Net Sales (₹) and bill count from Petpooja's Day End Summary, with the average per bill shown.

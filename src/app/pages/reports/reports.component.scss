@@ -62,3 +62,71 @@
 .days .weekend {
   font-weight: 600;
 }
+
+// ---- Reports shell: view switch (like Pantry's)
+.view-switch {
+  margin-bottom: 16px;
+  max-width: 100%;
+  overflow-x: auto;
+
+  .mat-button-toggle {
+    font-size: 0.85rem;
+  }
+
+  mat-icon {
+    margin-right: 4px;
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    vertical-align: -4px;
+  }
+}
+
+// A heading or row name that opens its details.
+button.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand-strong);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.more {
+  margin: 12px 0 0;
+}
+
+.back {
+  margin: 0 0 8px;
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+.section-title.first {
+  margin-top: 0;
+}
+
+.mat-mdc-cell.wrap {
+  max-width: 280px;
+  white-space: normal;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+
+  .mat-mdc-form-field {
+    width: 180px;
+  }
+
+  .search {
+    width: 260px;
+  }
+}

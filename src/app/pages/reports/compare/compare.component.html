@@ -1,0 +1,148 @@
+<!-- Month A and Month B -->
+<mat-card appearance="outlined" class="pickers">
+  <mat-form-field>
+    <mat-label>Month A</mat-label>
+    <mat-select [value]="a()" (selectionChange)="setMonth('a', $event.value)">
+      @for (m of months(); track m) {
+        <mat-option [value]="m">{{ m | date: 'MMMM y' }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <button mat-icon-button type="button" (click)="swap()" aria-label="Swap the months"><mat-icon>swap_horiz</mat-icon></button>
+  <mat-form-field>
+    <mat-label>Month B</mat-label>
+    <mat-select [value]="b()" (selectionChange)="setMonth('b', $event.value)">
+      @for (m of months(); track m) {
+        <mat-option [value]="m">{{ m | date: 'MMMM y' }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <p class="muted small hint">Change = Month B − Month A. Nothing is changed or saved by comparing.</p>
+</mat-card>
+
+@if (loading()) {
+  <mat-progress-bar class="page-progress" mode="indeterminate" />
+} @else if (error()) {
+  <p class="alert">{{ error() }} <button mat-stroked-button type="button" (click)="loadReports(a(), b())">Retry</button></p>
+} @else if (a() === b()) {
+  <p class="note"><mat-icon>info</mat-icon><span>Pick two different months.</span></p>
+} @else {
+  @let n = names();
+  @for (w of [{ name: n.aName, spend: spendA(), orders: ordersA() }, { name: n.bName, spend: spendB(), orders: ordersB() }]; track w.name) {
+    @if (!w.spend || !w.orders) {
+      <p class="note warn"><mat-icon>warning_amber</mat-icon>
+        <span>{{ w.name }}: {{ !w.spend && !w.orders ? 'no workbook or order list' : !w.spend ? 'no workbook' : 'no order list' }}
+          imported. Those figures show as "Not imported", not ₹0.</span></p>
+    }
+  }
+
+  @let h = head();
+  @if (h) {
+    <!-- One heading in both months -->
+    <p class="back"><button mat-button type="button" (click)="open(null)"><mat-icon>arrow_back</mat-icon> Back to comparison</button></p>
+    <h2 class="section-title first">{{ h }}</h2>
+    @if (txLoading()) {
+      <mat-progress-bar class="page-progress" mode="indeterminate" />
+    } @else if (txError()) {
+      <p class="alert">{{ txError() }}</p>
+    } @else {
+      <h3 class="month-title">{{ n.aName }}</h3>
+      @if (txA().length) { <app-transactions-table [rows]="txA()" /> } @else { <p class="muted">No entries.</p> }
+      <h3 class="month-title">{{ n.bName }}</h3>
+      @if (txB().length) { <app-transactions-table [rows]="txB()" /> } @else { <p class="muted">No entries.</p> }
+    }
+  } @else {
+    <h2 class="section-title first">Summary</h2>
+    <ng-container *ngTemplateOutlet="table; context: { rows: summary(), clickable: false }" />
+
+    <div class="title-row">
+      <h2 class="section-title">Spend by heading</h2>
+      <mat-button-toggle-group [value]="sort()" (change)="sort.set($event.value)" hideSingleSelectionIndicator aria-label="Sort">
+        <mat-button-toggle value="spend">Biggest spend</mat-button-toggle>
+        <mat-button-toggle value="increase">Biggest increase</mat-button-toggle>
+        <mat-button-toggle value="decrease">Biggest decrease</mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+    <p class="muted small">Click a heading to see its bills in both months.</p>
+    <ng-container *ngTemplateOutlet="table; context: { rows: heads(), clickable: true, up: false }" />
+
+    <h2 class="section-title">Orders by channel</h2>
+    <ng-container *ngTemplateOutlet="table; context: { rows: channelRows('orders'), clickable: false, up: true }" />
+    <h2 class="section-title">Sales by channel (incl. GST)</h2>
+    <ng-container *ngTemplateOutlet="table; context: { rows: channelRows('sales'), clickable: false, up: true }" />
+
+    <h2 class="section-title">Purchase spend per order</h2>
+    <p class="note"><mat-icon>info</mat-icon>
+      <span>What was <strong>bought</strong> under a heading ÷ all orders that month. It shows direction only: it is not
+        food cost, because stock left over at the start and end of the month isn't counted.</span></p>
+    <ng-container *ngTemplateOutlet="table; context: { rows: perOrder(), clickable: false, up: false, decimals: true }" />
+  }
+}
+
+<!-- A comparison table: name | Month A | Month B | difference | change -->
+<ng-template #table let-rows="rows" let-clickable="clickable" let-up="up" let-decimals="decimals">
+  <mat-card appearance="outlined" class="table-card">
+    <div class="table-wrap">
+      <table mat-table [dataSource]="rows">
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let r" [class.total]="r.name === 'Total'">
+            @if (clickable) {
+              <button type="button" class="link" (click)="open(r.name)">{{ r.name }}</button>
+            } @else {
+              {{ r.name }}
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="a">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ names().aName }}</th>
+          <td mat-cell *matCellDef="let r" class="num" [class.total]="r.name === 'Total'">
+            <ng-container *ngTemplateOutlet="value; context: { v: r.a, kind: r.kind, decimals }" />
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="b">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ names().bName }}</th>
+          <td mat-cell *matCellDef="let r" class="num" [class.total]="r.name === 'Total'">
+            <ng-container *ngTemplateOutlet="value; context: { v: r.b, kind: r.kind, decimals }" />
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="diff">
+          <th mat-header-cell *matHeaderCellDef class="num">Difference</th>
+          <td mat-cell *matCellDef="let r" class="num" [class.total]="r.name === 'Total'"
+              [class.good]="r.diff !== null && r.diff !== 0 && (r.diff > 0) === (r.up ?? up)"
+              [class.bad]="r.diff !== null && r.diff !== 0 && (r.diff > 0) !== (r.up ?? up)">
+            @if (r.diff === null) {
+              <span class="muted">—</span>
+            } @else {
+              {{ r.diff > 0 ? '▲ +' : r.diff < 0 ? '▼ ' : '' }}<ng-container *ngTemplateOutlet="value; context: { v: r.diff, kind: r.kind, decimals }" />
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="change">
+          <th mat-header-cell *matHeaderCellDef class="num">Change</th>
+          <td mat-cell *matCellDef="let r" class="num" [class.total]="r.name === 'Total'">
+            @if (r.label) {
+              <span class="muted">{{ r.label }}</span>
+            } @else if (r.change !== null) {
+              {{ r.change > 0 ? '+' : '' }}{{ r.change | percent: '1.0-1' }}
+            } @else {
+              <span class="muted">—</span>
+            }
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let r; columns: columns"></tr>
+      </table>
+    </div>
+  </mat-card>
+</ng-template>
+
+<ng-template #value let-v="v" let-kind="kind" let-decimals="decimals">
+  @if (v === null) {
+    <span class="muted">Not imported</span>
+  } @else if (kind === 'count') {
+    {{ v | number: '1.0-0' }}
+  } @else {
+    {{ v | currency: 'INR' : 'symbol' : (decimals ? '1.2-2' : '1.0-0') }}
+  }
+</ng-template>

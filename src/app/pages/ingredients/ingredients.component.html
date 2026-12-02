@@ -50,6 +50,17 @@
             </mat-form-field>
 
             <mat-form-field>
+              <mat-label>Report heading</mat-label>
+              <input matInput type="text" formControlName="report_head" maxlength="40" [matAutocomplete]="headAuto" />
+              <mat-autocomplete #headAuto="matAutocomplete">
+                @for (h of headSuggestions(); track h) {
+                  <mat-option [value]="h">{{ h }}</mat-option>
+                }
+              </mat-autocomplete>
+              <mat-hint>Where its bills show in Reports, e.g. Chicken</mat-hint>
+            </mat-form-field>
+
+            <mat-form-field>
               <mat-label>Bought as</mat-label>
               <input matInput type="text" formControlName="pack_name" maxlength="20" placeholder="tin, pack, bottle…" />
             </mat-form-field>

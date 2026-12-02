@@ -1,0 +1,87 @@
+<mat-card appearance="outlined" class="table-card">
+  <div class="table-wrap">
+    <table mat-table [dataSource]="rows()">
+      <ng-container matColumnDef="date">
+        <th mat-header-cell *matHeaderCellDef>Date</th>
+        <td mat-cell *matCellDef="let t">{{ t.date | date: 'd MMM' }}</td>
+        <td mat-footer-cell *matFooterCellDef>{{ rows().length | number }} entries</td>
+      </ng-container>
+      <ng-container matColumnDef="head">
+        <th mat-header-cell *matHeaderCellDef>Heading</th>
+        <td mat-cell *matCellDef="let t">{{ t.head }}</td>
+        <td mat-footer-cell *matFooterCellDef></td>
+      </ng-container>
+      <ng-container matColumnDef="party">
+        <th mat-header-cell *matHeaderCellDef>Supplier / paid to</th>
+        <td mat-cell *matCellDef="let t">{{ t.party || '—' }}</td>
+        <td mat-footer-cell *matFooterCellDef></td>
+      </ng-container>
+      <ng-container matColumnDef="ref">
+        <th mat-header-cell *matHeaderCellDef>Bill no.</th>
+        <td mat-cell *matCellDef="let t" class="muted">{{ t.ref || '—' }}</td>
+        <td mat-footer-cell *matFooterCellDef></td>
+      </ng-container>
+      <ng-container matColumnDef="description">
+        <th mat-header-cell *matHeaderCellDef>Item / description</th>
+        <td mat-cell *matCellDef="let t" class="wrap">{{ t.description || '—' }}</td>
+        <td mat-footer-cell *matFooterCellDef></td>
+      </ng-container>
+      <ng-container matColumnDef="qty">
+        <th mat-header-cell *matHeaderCellDef class="num">Quantity</th>
+        <td mat-cell *matCellDef="let t" class="num">
+          @if (t.qty !== null) {
+            {{ t.qty | number: '1.0-3' }} <span class="muted">{{ unitText(t) }}</span>
+          } @else {
+            <span class="muted">—</span>
+          }
+        </td>
+        <td mat-footer-cell *matFooterCellDef></td>
+      </ng-container>
+      <ng-container matColumnDef="amount">
+        <th mat-header-cell *matHeaderCellDef class="num">Amount</th>
+        <td mat-cell *matCellDef="let t" class="num">{{ t.amount | currency: 'INR' : 'symbol' : '1.0-2' }}</td>
+        <td mat-footer-cell *matFooterCellDef class="num">{{ total() | currency: 'INR' : 'symbol' : '1.0-2' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="payment">
+        <th mat-header-cell *matHeaderCellDef>Payment</th>
+        <td mat-cell *matCellDef="let t" class="muted">{{ t.payment || '—' }}</td>
+        <td mat-footer-cell *matFooterCellDef></td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Bill</th>
+        <td mat-cell *matCellDef="let t">
+          @switch (t.bill_status) {
+            @case ('Matches') {
+              <app-status-chip tone="ok" icon="check" label="Matches" />
+            }
+            @case ('Needs review') {
+              <app-status-chip tone="danger" icon="priority_high" label="Needs review" />
+            }
+            @case ('No bill') {
+              <app-status-chip tone="warn" label="No bill" />
+            }
+            @default {
+              <span class="muted">—</span>
+            }
+          }
+        </td>
+        <td mat-footer-cell *matFooterCellDef></td>
+      </ng-container>
+      <ng-container matColumnDef="source">
+        <th mat-header-cell *matHeaderCellDef>Notes / file</th>
+        <td mat-cell *matCellDef="let t" class="wrap small muted">
+          @if (t.notes) {
+            {{ t.notes }}<br />
+          }
+          {{ t.source || '' }}
+        </td>
+        <td mat-footer-cell *matFooterCellDef></td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+      <tr mat-row *matRowDef="let t; columns: columns()"></tr>
+      @if (showFooter()) {
+        <tr mat-footer-row *matFooterRowDef="columns()"></tr>
+      }
+    </table>
+  </div>
+</mat-card>
